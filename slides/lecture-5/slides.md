@@ -28,7 +28,7 @@ import PolynomialBiasVarianceDemo3 from './components/PolynomialBiasVarianceDemo
 
 # Generalization
 
-## How Can a Model Generalize?
+## from data distributions to Bias-Variance the interpolation threshold
 
 <!--
 Lecture 4 ended with gradient-based learning and minimizing a training loss.
@@ -77,7 +77,7 @@ Students rate their understanding now and again at the end of the lecture.
 -->
 
 ---
-section: approximation
+section: opening
 layout: bonn-two-cols-header
 ---
 
@@ -134,7 +134,44 @@ Today: generalization, i.e. how well the fitted model works on data it has not s
 -->
 
 ---
-section: approximation
+section: opening
+---
+
+# Today: Three Parts
+
+<div class="grid grid-cols-3 gap-5 mt-8">
+
+<Link to="part-1" class="!border-0 no-underline text-current">
+<div class="h-full p-4 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100">
+<div class="w-9 h-9 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold">1</div>
+<div class="font-semibold text-[1.05rem] mt-3 leading-snug text-[#00457c]">Data Samples and Distributions</div>
+<div class="text-sm italic mt-2 opacity-80">How does a dataset relate to the world?</div>
+<div class="text-sm mt-3 leading-relaxed">Distributions and the i.i.d. assumption · train, validation, test · in- vs. out-of-distribution · distribution shifts</div>
+</div>
+</Link>
+
+<Link to="part-2" class="!border-0 no-underline text-current">
+<div class="h-full p-4 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100">
+<div class="w-9 h-9 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold">2</div>
+<div class="font-semibold text-[1.05rem] mt-3 leading-snug text-[#00457c]">Classical Generalization Theory</div>
+<div class="text-sm italic mt-2 opacity-80">When does fitting the training data generalize?</div>
+<div class="text-sm mt-3 leading-relaxed">Hypothesis space · Occam’s razor · bias–variance trade-off · VC dimension</div>
+</div>
+</Link>
+
+<Link to="part-3" class="!border-0 no-underline text-current">
+<div class="h-full p-4 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100">
+<div class="w-9 h-9 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold">3</div>
+<div class="font-semibold text-[1.05rem] mt-3 leading-snug text-[#00457c]">Generalization beyond the Interpolation Threshold</div>
+<div class="text-sm italic mt-2 opacity-80">Why do huge models still generalize?</div>
+<div class="text-sm mt-3 leading-relaxed">Double descent · effective capacity · inductive biases · scaling laws and the modern AI acceleration</div>
+</div>
+</Link>
+
+</div>
+
+---
+section: opening
 layout: bonn-two-cols-header
 ---
 
@@ -169,7 +206,7 @@ $$
 </div>
 
 ---
-section: approximation
+section: opening
 layout: bonn-two-cols-header
 ---
 
@@ -193,7 +230,7 @@ layout: bonn-two-cols-header
 </div>
 
 ---
-section: approximation
+section: opening
 ---
 
 # What is needed for a system to learn?
@@ -210,10 +247,11 @@ Model and learning algorithm: Lecture 4 (linear models to MLPs, gradient descent
 layout: bonn-section
 sectionColor: "#00457c"
 section: data
-sectionTitle: Data
+sectionTitle: 1 Data
+routeAlias: part-1
 ---
 
-# Data Samples and Distributions
+# <span class="block text-[1.05rem] font-semibold opacity-75 mb-3">Part 1</span>Data Samples and Distributions
 
 <div class="flex flex-col items-center justify-center h-[100%] gap-6">
   <img
@@ -345,10 +383,11 @@ the i.i.d. assumption behind random train/val/test splits, and the distribution 
 layout: bonn-section
 sectionColor: "#00457c"
 section: classical-generalization
-sectionTitle: Classical Generalization
+sectionTitle: 2 Classical Theory
+routeAlias: part-2
 ---
 
-# Classical Generalization Theory
+# <span class="block text-[1.05rem] font-semibold opacity-75 mb-3">Part 2</span>Classical Generalization Theory
 
 
 <img src="./assets/bias_variance_belkin.svg" />
@@ -852,11 +891,12 @@ layout: bonn-two-cols-header
 layout: bonn-section-image-right
 sectionColor: "#00457c"
 section: modern-generalization
-sectionTitle: Modern Generalization
+sectionTitle: 3 Beyond Interpolation
+routeAlias: part-3
 image: /images/lecture-5-sailor.jpg
 ---
 
-# Generalization beyond the Interpolation Threshold
+# <span class="block text-[1.05rem] font-semibold opacity-75 mb-3">Part 3</span>Generalization beyond the Interpolation Threshold
 
 <div class="bonn-section-citation">
 <a href="https://www.pexels.com/@ludvighedenborg/" target="_blank" rel="noopener noreferrer">
@@ -1214,15 +1254,14 @@ MIT 6.7960 Deep Learning, Fall 2024.
 ---
 layout: bonn-section
 sectionColor: "#00457c"
-section: ai-acceleration
-sectionTitle: Modern AI Acceleration
+section: modern-generalization
 ---
 
 # The Modern AI Acceleration
 
 
 ---
-section: ai-acceleration
+section: modern-generalization
 layout: bonn-two-cols-header
 ---
 
@@ -1291,7 +1330,7 @@ Kaplan et al. (2020).
 
 
 ---
-section: ai-acceleration
+section: modern-generalization
 layout: bonn-two-cols-header
 ---
 
@@ -1306,7 +1345,7 @@ Epoch AI Database provided with CC-BY License
 </div>
 
 ---
-section: ai-acceleration
+section: modern-generalization
 layout: bonn-two-cols-header
 ---
 
@@ -1321,8 +1360,9 @@ Epoch AI Database provided with CC-BY License
 </div>
 
 ---
-section: ai-acceleration
+section: modern-generalization
 layout: bonn-two-cols-header
+hide: true 
 ---
 
 # LLMs and Next Token Prediction
@@ -1352,8 +1392,9 @@ Copyright NVIDIA: <a href="https://resources.nvidia.com/en-us-summer-of-learning
 
 
 ---
-section: ai-acceleration
+section: modern-generalization
 layout: bonn-two-cols-header
+hide: true
 ---
 
 # ... and the murderer is ___!
