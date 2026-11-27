@@ -135,6 +135,41 @@ Today: generalization, i.e. how well the fitted model works on data it has not s
 
 ---
 section: opening
+layout: bonn-two-cols-header
+---
+
+# Approximation vs Generalization
+
+::left::
+
+## Approximation
+
+When training, we minimize the empirical risk
+
+$$
+\widehat{\mathcal{R}}(\theta)
+= \frac{1}{N}\sum_{i=1}^{N}
+\mathcal{L}\bigl(f_{\theta}(\mathbf{x}_i), \mathbf{y}_i\bigr)
+$$
+
+## Generalization
+
+But in practice, we want the population (test) risk to be small
+
+$$
+\mathcal{R}(\theta)
+= \mathbb{E}_{(\mathbf{x},\mathbf{y}) \sim \mathcal{P}}
+\mathcal{L}\bigl(f_\theta(\mathbf{x}),\mathbf{y}\bigr)
+$$
+
+::right::
+
+<div class="flex flex-col justify-center">
+    <OverfittingDemo />
+</div>
+
+---
+section: opening
 ---
 
 # Today: Three Parts
@@ -168,41 +203,6 @@ section: opening
 </div>
 </Link>
 
-</div>
-
----
-section: opening
-layout: bonn-two-cols-header
----
-
-# Approximation vs Generalization
-
-::left::
-
-## Approximation
-
-When training, we minimize the empirical risk
-
-$$
-\widehat{\mathcal{R}}(\theta)
-= \frac{1}{N}\sum_{i=1}^{N}
-\mathcal{L}\bigl(f_{\theta}(\mathbf{x}_i), \mathbf{y}_i\bigr)
-$$
-
-## Generalization
-
-But in practice, we want the population (test) risk to be small
-
-$$
-\mathcal{R}(\theta)
-= \mathbb{E}_{(\mathbf{x},\mathbf{y}) \sim \mathcal{P}}
-\mathcal{L}\bigl(f_\theta(\mathbf{x}),\mathbf{y}\bigr)
-$$
-
-::right::
-
-<div class="flex flex-col justify-center">
-    <OverfittingDemo />
 </div>
 
 ---
