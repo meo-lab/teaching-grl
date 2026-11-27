@@ -18,7 +18,7 @@ home: ../../
 
 ## Current research in geospatial representation learning
 
-Three sessions, three papers per session, author teams of six, and a simulated peer review
+Three sessions, four papers per session, author teams of five, and a simulated peer review
 
 <!--
 Overview deck for the Paper Analysis phase of the GRL course.
@@ -95,14 +95,9 @@ At ICLR, and for accepted NeurIPS papers, the reviews and rebuttals are public o
 
 <div>
 
-Each paper has an **author team of six** that creates the slides for its paper **together**. The other teams are its **reviewers**.
+Each paper has an **author team of five** that creates the slides for its paper **together**. The other teams are its **reviewers**.
 
-<div class="grid grid-cols-6 gap-2 mt-4 mb-5 text-xs">
-
-<div class="p-1.5 rounded-lg border border-sky-400 bg-sky-50 text-sky-950">
-<div class="text-center uppercase opacity-75 font-semibold">First author</div>
-<div class="i-carbon:user-avatar-filled-alt mx-auto mt-1 text-3xl opacity-75"></div>
-</div>
+<div class="grid grid-cols-5 gap-2 mt-4 mb-5 text-xs">
 
 <div class="p-1.5 rounded-lg border border-sky-400 bg-sky-50 text-sky-950">
 <div class="text-center uppercase opacity-75 font-semibold">First author</div>
@@ -216,9 +211,9 @@ Every first author takes part in the defense. Be ready to answer questions on **
 Find your **paper**, your **role** (first or last author), and the **paper you review** for each session.
 
 - Everyone serves as **both first and last author** across the three sessions
-- Each session: **three papers**, each with **three first and three last authors**
+- Each session: **four papers**, each with **two first and three last authors**
 - You keep the **same team** for all sessions; **roles rotate** each session
-- Each paper is reviewed by last authors from **both other teams**
+- Each paper is reviewed by one last author from **each of the three other teams**
 - If you cannot attend a session, you are a last author that day with no review task
 
 <div class="flex justify-center mt-8">
@@ -239,10 +234,11 @@ Sessions take place in the lab slot, **13:00–15:00**, Seminarraum 2.003.
 | Time | Activity |
 | --- | --- |
 | **13:00–13:05** | Topic framing |
-| **13:05–13:40** | Paper 1: presentation (15 min), review and defense (20 min) |
-| **13:40–14:15** | Paper 2: presentation (15 min), review and defense (20 min) |
-| **14:15–14:50** | Paper 3: presentation (15 min), review and defense (20 min) |
-| **14:50–15:00** | Synthesis across the three papers |
+| **13:05–13:30** | Paper 1: presentation (10 min), review and defense (15 min) |
+| **13:30–13:55** | Paper 2: presentation (10 min), review and defense (15 min) |
+| **13:55–14:20** | Paper 3: presentation (10 min), review and defense (15 min) |
+| **14:20–14:45** | Paper 4: presentation (10 min), review and defense (15 min) |
+| **14:45–15:00** | Synthesis across the four papers |
 
 ---
 
@@ -252,33 +248,42 @@ Sessions take place in the lab slot, **13:00–15:00**, Seminarraum 2.003.
 
 *How should a machine-learning model represent a location on Earth?*
 
-<div class="flex flex-col gap-2 mt-3">
+<div class="flex flex-col gap-1.5 mt-2">
 
-<div class="flex gap-3 items-start px-3 py-2 rounded-lg border border-slate-200 bg-slate-50">
+<div class="flex gap-3 items-start px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50">
 <div class="shrink-0 w-7 h-7 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold text-sm">1</div>
-<div class="min-w-0 leading-snug text-[0.92rem]">
+<div class="min-w-0 leading-snug text-[0.85rem]">
 <div><strong>Sphere2Vec:</strong> <a href="https://arxiv.org/abs/2306.17624" target="_blank">Sphere2Vec: A General-Purpose Location Representation Learning over a Spherical Surface for Large-Scale Geospatial Predictions</a></div>
-<div class="text-xs mt-1 opacity-85">Mai, Xuan, Zuo, He et al. <em>ISPRS J. Photogramm. Remote Sens.</em> 2023 · <a href="https://openreview.net/forum?id=FS0XKbpkdOu" target="_blank">OpenReview (ICLR 2022)</a> · <a href="https://docs.google.com/presentation/d/1rBrZIs7N-wG-NiPvUVZ8oHcs5pxp6E6OE57ssX_rF-k/edit" target="_blank"><strong>Team slides</strong></a></div>
+<div class="text-xs mt-0.5 opacity-85">Mai, Xuan, Zuo, He et al. <em>ISPRS J. Photogramm. Remote Sens.</em> 2023 · <a href="https://openreview.net/forum?id=FS0XKbpkdOu" target="_blank">OpenReview (ICLR 2022)</a> · <a href="https://docs.google.com/presentation/d/1rBrZIs7N-wG-NiPvUVZ8oHcs5pxp6E6OE57ssX_rF-k/edit" target="_blank"><strong>Team slides</strong></a></div>
 </div>
-<a href="https://arxiv.org/abs/2306.17624" target="_blank" class="shrink-0 ml-auto !border-0"><img src="./figures/papers/s1p1-sphere2vec.png" alt="First page of the paper" class="h-[3.9rem] w-auto rounded-sm border border-slate-300 bg-white shadow-sm" /></a>
+<a href="https://arxiv.org/abs/2306.17624" target="_blank" class="shrink-0 ml-auto !border-0"><img src="./figures/papers/s1p1-sphere2vec.png" alt="First page of the paper" class="h-[3rem] w-auto rounded-sm border border-slate-300 bg-white shadow-sm" /></a>
 </div>
 
-<div class="flex gap-3 items-start px-3 py-2 rounded-lg border border-slate-200 bg-slate-50">
+<div class="flex gap-3 items-start px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50">
 <div class="shrink-0 w-7 h-7 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold text-sm">2</div>
-<div class="min-w-0 leading-snug text-[0.92rem]">
+<div class="min-w-0 leading-snug text-[0.85rem]">
 <div><strong>Spherical Harmonics and SIREN:</strong> <a href="https://proceedings.iclr.cc/paper_files/paper/2024/hash/073c8584ef86bee26fe9d639ec648e28-Abstract-Conference.html" target="_blank">Geographic Location Encoding with Spherical Harmonics and Sinusoidal Representation Networks</a></div>
-<div class="text-xs mt-1 opacity-85">Rußwurm, Klemmer, Rolf, Zbinden, Tuia. <em>ICLR 2024</em> · <a href="https://openreview.net/forum?id=PudduufFLa" target="_blank">OpenReview</a> · <a href="https://docs.google.com/presentation/d/1JjE6S-gJwhP3kjrpopHbiDrtwP6serknjt88dRxcCwg/edit" target="_blank"><strong>Team slides</strong></a></div>
+<div class="text-xs mt-0.5 opacity-85">Rußwurm, Klemmer, Rolf, Zbinden, Tuia. <em>ICLR 2024</em> · <a href="https://openreview.net/forum?id=PudduufFLa" target="_blank">OpenReview</a> · <a href="https://docs.google.com/presentation/d/1JjE6S-gJwhP3kjrpopHbiDrtwP6serknjt88dRxcCwg/edit" target="_blank"><strong>Team slides</strong></a></div>
 </div>
-<a href="https://proceedings.iclr.cc/paper_files/paper/2024/hash/073c8584ef86bee26fe9d639ec648e28-Abstract-Conference.html" target="_blank" class="shrink-0 ml-auto !border-0"><img src="./figures/papers/s1p2-sh-siren.png" alt="First page of the paper" class="h-[3.9rem] w-auto rounded-sm border border-slate-300 bg-white shadow-sm" /></a>
+<a href="https://proceedings.iclr.cc/paper_files/paper/2024/hash/073c8584ef86bee26fe9d639ec648e28-Abstract-Conference.html" target="_blank" class="shrink-0 ml-auto !border-0"><img src="./figures/papers/s1p2-sh-siren.png" alt="First page of the paper" class="h-[3rem] w-auto rounded-sm border border-slate-300 bg-white shadow-sm" /></a>
 </div>
 
-<div class="flex gap-3 items-start px-3 py-2 rounded-lg border border-slate-200 bg-slate-50">
+<div class="flex gap-3 items-start px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50">
 <div class="shrink-0 w-7 h-7 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold text-sm">3</div>
-<div class="min-w-0 leading-snug text-[0.92rem]">
+<div class="min-w-0 leading-snug text-[0.85rem]">
 <div><strong>Spatial INR:</strong> <a href="https://proceedings.mlr.press/v202/cole23a.html" target="_blank">Spatial Implicit Neural Representations for Global-Scale Species Mapping</a></div>
-<div class="text-xs mt-1 opacity-85">Cole, Van Horn, Lange, Shepard et al. <em>ICML 2023</em> · <a href="https://openreview.net/forum?id=C6IDiP5Or9" target="_blank">OpenReview</a> · <a href="https://docs.google.com/presentation/d/1X3S76md3QNBDZ5NttFmhigJs2tz3_Kqm1xARwsOmhu0/edit" target="_blank"><strong>Team slides</strong></a></div>
+<div class="text-xs mt-0.5 opacity-85">Cole, Van Horn, Lange, Shepard et al. <em>ICML 2023</em> · <a href="https://openreview.net/forum?id=C6IDiP5Or9" target="_blank">OpenReview</a> · <a href="https://docs.google.com/presentation/d/1X3S76md3QNBDZ5NttFmhigJs2tz3_Kqm1xARwsOmhu0/edit" target="_blank"><strong>Team slides</strong></a></div>
 </div>
-<a href="https://proceedings.mlr.press/v202/cole23a.html" target="_blank" class="shrink-0 ml-auto !border-0"><img src="./figures/papers/s1p3-sinr.png" alt="First page of the paper" class="h-[3.9rem] w-auto rounded-sm border border-slate-300 bg-white shadow-sm" /></a>
+<a href="https://proceedings.mlr.press/v202/cole23a.html" target="_blank" class="shrink-0 ml-auto !border-0"><img src="./figures/papers/s1p3-sinr.png" alt="First page of the paper" class="h-[3rem] w-auto rounded-sm border border-slate-300 bg-white shadow-sm" /></a>
+</div>
+
+<div class="flex gap-3 items-start px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50">
+<div class="shrink-0 w-7 h-7 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold text-sm">4</div>
+<div class="min-w-0 leading-snug text-[0.85rem]">
+<div><strong>Slepian Functions:</strong> <a href="https://openreview.net/forum?id=eWQQ0tO0kB" target="_blank">Localized, High-resolution Geographic Representations with Slepian Functions</a></div>
+<div class="text-xs mt-0.5 opacity-85">Rao, Crasto, Ooms, Rolnick, Klemmer, Rußwurm. <em>ICML 2026</em> · <a href="https://openreview.net/forum?id=eWQQ0tO0kB" target="_blank">OpenReview</a> · <a href="https://arxiv.org/abs/2602.00392" target="_blank">arXiv</a> · <a href="https://docs.google.com/presentation/d/1X99zpAqKA5jJzU-3mND5AcMf4QaGley8Uojq0qYlg7s/edit" target="_blank"><strong>Team slides</strong></a></div>
+</div>
+<a href="https://openreview.net/forum?id=eWQQ0tO0kB" target="_blank" class="shrink-0 ml-auto !border-0"><img src="./figures/papers/s1p4-slepian.png" alt="First page of the paper" class="h-[3rem] w-auto rounded-sm border border-slate-300 bg-white shadow-sm" /></a>
 </div>
 
 </div>
@@ -293,33 +298,42 @@ Sessions take place in the lab slot, **13:00–15:00**, Seminarraum 2.003.
 
 *Can a location encoder learn what is at a place, so that coordinates alone become a useful embedding?*
 
-<div class="flex flex-col gap-2 mt-3">
+<div class="flex flex-col gap-1.5 mt-2">
 
-<div class="flex gap-3 items-start px-3 py-2 rounded-lg border border-slate-200 bg-slate-50">
+<div class="flex gap-3 items-start px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50">
 <div class="shrink-0 w-7 h-7 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold text-sm">1</div>
-<div class="min-w-0 leading-snug text-[0.92rem]">
+<div class="min-w-0 leading-snug text-[0.85rem]">
 <div><strong>GeoCLIP:</strong> <a href="https://proceedings.neurips.cc/paper_files/paper/2023/hash/1b57aaddf85ab01a2445a79c9edc1f4b-Abstract-Conference.html" target="_blank">GeoCLIP: Clip-Inspired Alignment between Locations and Images for Effective Worldwide Geo-localization</a></div>
-<div class="text-xs mt-1 opacity-85">Vivanco Cepeda, Nayak, Shah. <em>NeurIPS 2023</em> · <a href="https://openreview.net/forum?id=I18BXotQ7j" target="_blank">OpenReview</a> · <a href="https://docs.google.com/presentation/d/1yVfmgpWnce2Jk8uXuYHa2Ba7LyEwk9OEwihFVZ2pesA/edit" target="_blank"><strong>Team slides</strong></a></div>
+<div class="text-xs mt-0.5 opacity-85">Vivanco Cepeda, Nayak, Shah. <em>NeurIPS 2023</em> · <a href="https://openreview.net/forum?id=I18BXotQ7j" target="_blank">OpenReview</a> · <a href="https://docs.google.com/presentation/d/1yVfmgpWnce2Jk8uXuYHa2Ba7LyEwk9OEwihFVZ2pesA/edit" target="_blank"><strong>Team slides</strong></a></div>
 </div>
-<a href="https://proceedings.neurips.cc/paper_files/paper/2023/hash/1b57aaddf85ab01a2445a79c9edc1f4b-Abstract-Conference.html" target="_blank" class="shrink-0 ml-auto !border-0"><img src="./figures/papers/s2p1-geoclip.png" alt="First page of the paper" class="h-[3.9rem] w-auto rounded-sm border border-slate-300 bg-white shadow-sm" /></a>
+<a href="https://proceedings.neurips.cc/paper_files/paper/2023/hash/1b57aaddf85ab01a2445a79c9edc1f4b-Abstract-Conference.html" target="_blank" class="shrink-0 ml-auto !border-0"><img src="./figures/papers/s2p1-geoclip.png" alt="First page of the paper" class="h-[3rem] w-auto rounded-sm border border-slate-300 bg-white shadow-sm" /></a>
 </div>
 
-<div class="flex gap-3 items-start px-3 py-2 rounded-lg border border-slate-200 bg-slate-50">
+<div class="flex gap-3 items-start px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50">
 <div class="shrink-0 w-7 h-7 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold text-sm">2</div>
-<div class="min-w-0 leading-snug text-[0.92rem]">
+<div class="min-w-0 leading-snug text-[0.85rem]">
 <div><strong>SatCLIP:</strong> <a href="https://ojs.aaai.org/index.php/AAAI/article/view/32457" target="_blank">SatCLIP: Global, General-Purpose Location Embeddings with Satellite Imagery</a></div>
-<div class="text-xs mt-1 opacity-85">Klemmer, Rolf, Robinson, Mackey, Rußwurm. <em>AAAI 2025</em> · <a href="https://openreview.net/forum?id=8fKaSNB0nX" target="_blank">OpenReview (workshop version)</a> · <a href="https://docs.google.com/presentation/d/15M25e9r5joA2nQzY5zXRAdDZ0DRySITyzRjiRaackAM/edit" target="_blank"><strong>Team slides</strong></a></div>
+<div class="text-xs mt-0.5 opacity-85">Klemmer, Rolf, Robinson, Mackey, Rußwurm. <em>AAAI 2025</em> · <a href="https://openreview.net/forum?id=8fKaSNB0nX" target="_blank">OpenReview (workshop version)</a> · <a href="https://docs.google.com/presentation/d/15M25e9r5joA2nQzY5zXRAdDZ0DRySITyzRjiRaackAM/edit" target="_blank"><strong>Team slides</strong></a></div>
 </div>
-<a href="https://ojs.aaai.org/index.php/AAAI/article/view/32457" target="_blank" class="shrink-0 ml-auto !border-0"><img src="./figures/papers/s2p2-satclip.png" alt="First page of the paper" class="h-[3.9rem] w-auto rounded-sm border border-slate-300 bg-white shadow-sm" /></a>
+<a href="https://ojs.aaai.org/index.php/AAAI/article/view/32457" target="_blank" class="shrink-0 ml-auto !border-0"><img src="./figures/papers/s2p2-satclip.png" alt="First page of the paper" class="h-[3rem] w-auto rounded-sm border border-slate-300 bg-white shadow-sm" /></a>
 </div>
 
-<div class="flex gap-3 items-start px-3 py-2 rounded-lg border border-slate-200 bg-slate-50">
+<div class="flex gap-3 items-start px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50">
 <div class="shrink-0 w-7 h-7 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold text-sm">3</div>
-<div class="min-w-0 leading-snug text-[0.92rem]">
+<div class="min-w-0 leading-snug text-[0.85rem]">
 <div><strong>TTE:</strong> <a href="https://arxiv.org/abs/2606.27514" target="_blank">Tessellating The Earth</a></div>
-<div class="text-xs mt-1 opacity-85">Cher, Iqbal, Xing, Wei, Jacobs. <em>ECCV 2026</em> · <a href="https://docs.google.com/presentation/d/1VjG_IeBf0dljEU1XReVJ6VGHviB0o6_iCDBklYo6FX8/edit" target="_blank"><strong>Team slides</strong></a></div>
+<div class="text-xs mt-0.5 opacity-85">Cher, Iqbal, Xing, Wei, Jacobs. <em>ECCV 2026</em> · <a href="https://docs.google.com/presentation/d/1VjG_IeBf0dljEU1XReVJ6VGHviB0o6_iCDBklYo6FX8/edit" target="_blank"><strong>Team slides</strong></a></div>
 </div>
-<a href="https://arxiv.org/abs/2606.27514" target="_blank" class="shrink-0 ml-auto !border-0"><img src="./figures/papers/s2p3-tte.png" alt="First page of the paper" class="h-[3.9rem] w-auto rounded-sm border border-slate-300 bg-white shadow-sm" /></a>
+<a href="https://arxiv.org/abs/2606.27514" target="_blank" class="shrink-0 ml-auto !border-0"><img src="./figures/papers/s2p3-tte.png" alt="First page of the paper" class="h-[3rem] w-auto rounded-sm border border-slate-300 bg-white shadow-sm" /></a>
+</div>
+
+<div class="flex gap-3 items-start px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50">
+<div class="shrink-0 w-7 h-7 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold text-sm">4</div>
+<div class="min-w-0 leading-snug text-[0.85rem]">
+<div><strong>Chronosphere:</strong> <a href="https://arxiv.org/abs/2609.21872" target="_blank">Chronosphere: Space-Time Tessellation of Local Climate Experts</a></div>
+<div class="text-xs mt-0.5 opacity-85">Cher, Xing, Li, Wei, Corley, Jacobs. <em>arXiv 2026</em> · <a href="https://docs.google.com/presentation/d/1IwAYCY_7jRwMW2mxGxqEN8OPVdDkbbZFRUhcPpZeOE4/edit" target="_blank"><strong>Team slides</strong></a></div>
+</div>
+<a href="https://arxiv.org/abs/2609.21872" target="_blank" class="shrink-0 ml-auto !border-0"><img src="./figures/papers/s2p4-chronosphere.png" alt="First page of the paper" class="h-[3rem] w-auto rounded-sm border border-slate-300 bg-white shadow-sm" /></a>
 </div>
 
 </div>
@@ -334,33 +348,42 @@ Sessions take place in the lab slot, **13:00–15:00**, Seminarraum 2.003.
 
 *How do geospatial foundation models turn satellite observations into reusable embeddings?*
 
-<div class="flex flex-col gap-2 mt-3">
+<div class="flex flex-col gap-1.5 mt-2">
 
-<div class="flex gap-3 items-start px-3 py-2 rounded-lg border border-slate-200 bg-slate-50">
+<div class="flex gap-3 items-start px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50">
 <div class="shrink-0 w-7 h-7 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold text-sm">1</div>
-<div class="min-w-0 leading-snug text-[0.92rem]">
+<div class="min-w-0 leading-snug text-[0.85rem]">
 <div><strong>Galileo:</strong> <a href="https://proceedings.mlr.press/v267/tseng25a.html" target="_blank">Galileo: Learning Global & Local Features of Many Remote Sensing Modalities</a></div>
-<div class="text-xs mt-1 opacity-85">Tseng, Fuller, Reil, Herzog et al. <em>ICML 2025</em> · <a href="https://openreview.net/forum?id=gqZO3eSZRy" target="_blank">OpenReview</a> · <a href="https://docs.google.com/presentation/d/1RKqMxKBMWyjUFN6aoo7dnEKGiBdqyeb1m03nSvx1Lbw/edit" target="_blank"><strong>Team slides</strong></a></div>
+<div class="text-xs mt-0.5 opacity-85">Tseng, Fuller, Reil, Herzog et al. <em>ICML 2025</em> · <a href="https://openreview.net/forum?id=gqZO3eSZRy" target="_blank">OpenReview</a> · <a href="https://docs.google.com/presentation/d/1RKqMxKBMWyjUFN6aoo7dnEKGiBdqyeb1m03nSvx1Lbw/edit" target="_blank"><strong>Team slides</strong></a></div>
 </div>
-<a href="https://proceedings.mlr.press/v267/tseng25a.html" target="_blank" class="shrink-0 ml-auto !border-0"><img src="./figures/papers/s3p1-galileo.png" alt="First page of the paper" class="h-[3.9rem] w-auto rounded-sm border border-slate-300 bg-white shadow-sm" /></a>
+<a href="https://proceedings.mlr.press/v267/tseng25a.html" target="_blank" class="shrink-0 ml-auto !border-0"><img src="./figures/papers/s3p1-galileo.png" alt="First page of the paper" class="h-[3rem] w-auto rounded-sm border border-slate-300 bg-white shadow-sm" /></a>
 </div>
 
-<div class="flex gap-3 items-start px-3 py-2 rounded-lg border border-slate-200 bg-slate-50">
+<div class="flex gap-3 items-start px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50">
 <div class="shrink-0 w-7 h-7 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold text-sm">2</div>
-<div class="min-w-0 leading-snug text-[0.92rem]">
+<div class="min-w-0 leading-snug text-[0.85rem]">
 <div><strong>TESSERA:</strong> <a href="https://openaccess.thecvf.com/content/CVPR2026/papers/Feng_TESSERA_Temporal_Embeddings_of_Surface_Spectra_for_Earth_Representation_and_CVPR_2026_paper.pdf" target="_blank">TESSERA: Temporal Embeddings of Surface Spectra for Earth Representation and Analysis</a></div>
-<div class="text-xs mt-1 opacity-85">Feng, Atzberger, Jaffer, Knezevic et al. <em>CVPR 2026</em> · <a href="https://openreview.net/forum?id=hu1mqEnbmU" target="_blank">OpenReview</a> · <a href="https://docs.google.com/presentation/d/1PsxPccOBEonr0M9rnuThNhSNlSLUBpyTk3aCmMQcwqk/edit" target="_blank"><strong>Team slides</strong></a></div>
+<div class="text-xs mt-0.5 opacity-85">Feng, Atzberger, Jaffer, Knezevic et al. <em>CVPR 2026</em> · <a href="https://openreview.net/forum?id=hu1mqEnbmU" target="_blank">OpenReview</a> · <a href="https://docs.google.com/presentation/d/1PsxPccOBEonr0M9rnuThNhSNlSLUBpyTk3aCmMQcwqk/edit" target="_blank"><strong>Team slides</strong></a></div>
 </div>
-<a href="https://openaccess.thecvf.com/content/CVPR2026/papers/Feng_TESSERA_Temporal_Embeddings_of_Surface_Spectra_for_Earth_Representation_and_CVPR_2026_paper.pdf" target="_blank" class="shrink-0 ml-auto !border-0"><img src="./figures/papers/s3p2-tessera.png" alt="First page of the paper" class="h-[3.9rem] w-auto rounded-sm border border-slate-300 bg-white shadow-sm" /></a>
+<a href="https://openaccess.thecvf.com/content/CVPR2026/papers/Feng_TESSERA_Temporal_Embeddings_of_Surface_Spectra_for_Earth_Representation_and_CVPR_2026_paper.pdf" target="_blank" class="shrink-0 ml-auto !border-0"><img src="./figures/papers/s3p2-tessera.png" alt="First page of the paper" class="h-[3rem] w-auto rounded-sm border border-slate-300 bg-white shadow-sm" /></a>
 </div>
 
-<div class="flex gap-3 items-start px-3 py-2 rounded-lg border border-slate-200 bg-slate-50">
+<div class="flex gap-3 items-start px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50">
 <div class="shrink-0 w-7 h-7 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold text-sm">3</div>
-<div class="min-w-0 leading-snug text-[0.92rem]">
+<div class="min-w-0 leading-snug text-[0.85rem]">
 <div><strong>Intrinsic Dimension:</strong> <a href="https://arxiv.org/abs/2511.02101" target="_blank">Measuring the Intrinsic Dimension of Earth Representations</a></div>
-<div class="text-xs mt-1 opacity-85">Rao, Rußwurm, Klemmer, Rolf. <em>ICLR 2026</em> · <a href="https://openreview.net/forum?id=gQPD83DrGp" target="_blank">OpenReview</a> · <a href="https://docs.google.com/presentation/d/1xD41VDXdN845ILBfFly7EvbuhbXWVoho0KHNQPUrQvo/edit" target="_blank"><strong>Team slides</strong></a></div>
+<div class="text-xs mt-0.5 opacity-85">Rao, Rußwurm, Klemmer, Rolf. <em>ICLR 2026</em> · <a href="https://openreview.net/forum?id=gQPD83DrGp" target="_blank">OpenReview</a> · <a href="https://docs.google.com/presentation/d/1xD41VDXdN845ILBfFly7EvbuhbXWVoho0KHNQPUrQvo/edit" target="_blank"><strong>Team slides</strong></a></div>
 </div>
-<a href="https://arxiv.org/abs/2511.02101" target="_blank" class="shrink-0 ml-auto !border-0"><img src="./figures/papers/s3p3-intrinsic-dim.png" alt="First page of the paper" class="h-[3.9rem] w-auto rounded-sm border border-slate-300 bg-white shadow-sm" /></a>
+<a href="https://arxiv.org/abs/2511.02101" target="_blank" class="shrink-0 ml-auto !border-0"><img src="./figures/papers/s3p3-intrinsic-dim.png" alt="First page of the paper" class="h-[3rem] w-auto rounded-sm border border-slate-300 bg-white shadow-sm" /></a>
+</div>
+
+<div class="flex gap-3 items-start px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50">
+<div class="shrink-0 w-7 h-7 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold text-sm">4</div>
+<div class="min-w-0 leading-snug text-[0.85rem]">
+<div><strong>AlphaEarth Foundations:</strong> <a href="https://arxiv.org/abs/2507.22291" target="_blank">AlphaEarth Foundations: An Embedding Field Model for Accurate and Efficient Global Mapping from Sparse Label Data</a></div>
+<div class="text-xs mt-0.5 opacity-85">Brown, Kazmierski, Pasquarella, Rucklidge et al. <em>arXiv 2025</em> · <a href="https://docs.google.com/presentation/d/1OL7Gv1N-ALLiIxmIQoBIam26-dJlLn9QQZWnyLWXXxs/edit" target="_blank"><strong>Team slides</strong></a></div>
+</div>
+<a href="https://arxiv.org/abs/2507.22291" target="_blank" class="shrink-0 ml-auto !border-0"><img src="./figures/papers/s3p4-alphaearth.png" alt="First page of the paper" class="h-[3rem] w-auto rounded-sm border border-slate-300 bg-white shadow-sm" /></a>
 </div>
 
 </div>
