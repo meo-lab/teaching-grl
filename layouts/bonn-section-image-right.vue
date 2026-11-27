@@ -2,6 +2,9 @@
 import { computed } from 'vue'
 import logoUrl from '../assets/uni-bonn-logo.svg'
 import BonnSectionNav from './BonnSectionNav.vue'
+// Shares the section panel styles defined in bonn-section.vue; import them so this
+// layout renders correctly even when it is the first section slide loaded.
+import './bonn-section.vue'
 
 const props = withDefaults(defineProps<{
   sectionColor?: string
@@ -34,9 +37,15 @@ const style = computed(() => ({
   '--bonn-section-text-color': props.sectionTextColor || readableTextColor(props.sectionColor || '#00457c'),
 }))
 
+// Paths starting with "/" point into public/; prefix the deck's base URL so they
+// also resolve when the deck is deployed under a sub-path.
+function resolveImage(src: string) {
+  return src.startsWith('/') ? `${import.meta.env.BASE_URL.replace(/\/$/, '')}${src}` : src
+}
+
 const imageStyle = computed(() => props.image
   ? {
-      backgroundImage: `url(${props.image})`,
+      backgroundImage: `url(${resolveImage(props.image)})`,
       backgroundSize: props.backgroundSize,
       backgroundPosition: 'center',
       backgroundRepeat: 'no-repeat',

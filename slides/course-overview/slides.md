@@ -40,7 +40,7 @@ Mobile Robotics, Geodesy and Geoinformation & Geodetic Engineering
 <div class="p-4 rounded-xl border box-card box-2">
 <h3>Phase 2: Paper Analysis <span class="box-icon i-carbon:search-locate"></span></h3>
 
-<div class="box-body">Analyze and review recent research papers in student groups.</div>
+<div class="box-body">Analyze recent geospatial research papers in a simulated peer review: defend your own paper and review others.</div>
 
 <div class="box-body"><strong>Examination:</strong> pass/fail paper presentation with questions.</div>
 </div>
@@ -74,7 +74,7 @@ Mobile Robotics, Geodesy and Geoinformation & Geodetic Engineering
 
 # Timeline at a Glance
 
-<p class="course-meeting-times"><strong>Fridays:</strong> Lectures 10:00–12:00 in HS VIII (Meckenheimer Allee 172)*<br>Labs 13:00–15:00 in Seminarraum 2.003 (Nußallee 1)<br><small>* Lectures 2 (October 30) and 7 (December 11) are in HS IX (same floor).</small></p>
+<p class="course-meeting-times"><strong>Fridays:</strong> Lectures 10:00–12:00 in HS VIII (Meckenheimer Allee 172)*<br>Labs / Paper analysis 13:00–15:00 in Seminarraum 2.003 (Nußallee 1)<br><small>* Lectures 2 (October 30) and 7 (December 11) are in HS IX (same floor).</small></p>
 
 <div class="course-gantt">
 
@@ -98,8 +98,8 @@ Mobile Robotics, Geodesy and Geoinformation & Geodetic Engineering
 <CourseResource resource="lecture-3" href="./3-data-representations/" class="course-gantt-bar course-gantt-event phase-1" style="grid-column: 5;" title="Lecture 3">L3</CourseResource>
 <CourseResource resource="lecture-4" href="./4-machine-learning-on-data-representations/" class="course-gantt-bar course-gantt-event phase-1" style="grid-column: 6;" title="Lecture 4">L4</CourseResource>
 <div class="course-gantt-cancelled" style="grid-column: 7;">No class</div>
-<CourseResource resource="lecture-5" href="./5-deep-representation-learning-i/" class="course-gantt-bar course-gantt-event phase-1" style="grid-column: 8;" title="Lecture 5">L5</CourseResource>
-<CourseResource resource="lecture-6" href="./6-deep-representation-learning-ii/" class="course-gantt-bar course-gantt-event phase-1" style="grid-column: 9;" title="Lecture 6">L6</CourseResource>
+<CourseResource resource="lecture-5" href="./5-generalization/" class="course-gantt-bar course-gantt-event phase-1" style="grid-column: 8;" title="Lecture 5">L5</CourseResource>
+<CourseResource resource="lecture-6" href="./6-self-supervised-learning/" class="course-gantt-bar course-gantt-event phase-1" style="grid-column: 9;" title="Lecture 6">L6</CourseResource>
 <CourseResource resource="lecture-7" href="./7-earth-embeddings/" class="course-gantt-bar course-gantt-event phase-1" style="grid-column: 10;" title="Lecture 7 — December 11, HS IX (same floor)">L7*</CourseResource>
 <div class="course-gantt-bar course-gantt-event phase-1" style="grid-column: 11;" title="Guest Lecture Frank Feng (Tessera) — December 18, 10:00–12:00">Guest</div>
 </div>
@@ -116,10 +116,10 @@ Mobile Robotics, Geodesy and Geoinformation & Geodetic Engineering
 <div class="course-gantt-grid course-gantt-row">
 <div class="course-gantt-label">Phase 2: Papers</div>
 <div class="course-gantt-cancelled" style="grid-column: 7;" aria-hidden="true"></div>
-<div class="course-gantt-bar course-gantt-event phase-2" style="grid-column: 8;" title="Paper analysis 1">P1</div>
-<div class="course-gantt-bar course-gantt-event phase-2" style="grid-column: 9;" title="Paper analysis 2">P2</div>
-<div class="course-gantt-bar course-gantt-event phase-2" style="grid-column: 10;" title="Paper analysis 3">P3</div>
-<div class="course-gantt-bar course-gantt-event phase-2" style="grid-column: 11;" title="Paper analysis 4">P4</div>
+<a href="./slides/paper-analysis/" class="course-gantt-bar course-gantt-event phase-2 no-underline" style="grid-column: 8;" title="Paper analysis kick-off — Session 1 papers assigned">Start</a>
+<a href="./slides/paper-analysis/" class="course-gantt-bar course-gantt-event phase-2 no-underline" style="grid-column: 9;" title="Paper analysis 1 — Location Encoders and INRs">P1</a>
+<a href="./slides/paper-analysis/" class="course-gantt-bar course-gantt-event phase-2 no-underline" style="grid-column: 10;" title="Paper analysis 2 — Implicit Earth Embeddings">P2</a>
+<a href="./slides/paper-analysis/" class="course-gantt-bar course-gantt-event phase-2 no-underline" style="grid-column: 11;" title="Paper analysis 3 — Explicit Earth Embeddings">P3</a>
 </div>
 
 <div class="course-gantt-grid course-gantt-row">
@@ -135,7 +135,7 @@ Mobile Robotics, Geodesy and Geoinformation & Geodetic Engineering
 <div class="course-gantt-exams">
   <div class="course-gantt-exam phase-2">
     <strong>Paper Presentations pass/fail</strong>
-    <span>Nov 27, Dec 4, 11 &amp; 18, 2026</span>
+    <span>Dec 4, 11 &amp; 18, 2026</span>
   </div>
   <div class="course-gantt-exam phase-1">
     <strong>Phase 1 Written exam</strong>
@@ -211,14 +211,14 @@ Interactive activities reinforce the lecture through self-directed, collaborativ
 <strong>Machine Learning on Data Representations</strong><br><span class="text-[.58rem] leading-snug text-gray-500 italic font-normal">Learning on fixed representations</span>
 </CourseResource>
 
-<CourseResource resource="lecture-5" href="./5-deep-representation-learning-i/" class="phase-content-tile no-underline text-current hover:bg-gray-50">
+<CourseResource resource="lecture-5" href="./5-generalization/" class="phase-content-tile no-underline text-current hover:bg-gray-50">
 <h3>Lecture 5</h3>
-<strong>Deep Representation Learning I</strong><br><span class="text-[.58rem] leading-snug text-gray-500 italic font-normal">Learning the representation itself</span>
+<strong>Generalization</strong><br><span class="text-[.58rem] leading-snug text-gray-500 italic font-normal">Learning beyond memorization</span>
 </CourseResource>
 
-<CourseResource resource="lecture-6" href="./6-deep-representation-learning-ii/" class="phase-content-tile no-underline text-current hover:bg-gray-50">
+<CourseResource resource="lecture-6" href="./6-self-supervised-learning/" class="phase-content-tile no-underline text-current hover:bg-gray-50">
 <h3>Lecture 6</h3>
-<strong>Deep Representation Learning II</strong><br><span class="text-[.58rem] leading-snug text-gray-500 italic font-normal">Learning beyond memorization</span>
+<strong>Self-Supervised Learning</strong><br><span class="text-[.58rem] leading-snug text-gray-500 italic font-normal">Learning representations without labels</span>
 </CourseResource>
 
 <CourseResource resource="lecture-7" href="./7-earth-embeddings/" class="phase-content-tile no-underline text-current hover:bg-gray-50">
@@ -313,35 +313,34 @@ layout: bonn-two-cols-header
 <span><strong>Paper Analysis slides</strong><br><span class="paper-analysis-resource-detail">Open the session deck</span></span>
 </a>
 
-<div class="phase-content-tile paper-analysis-resource paper-analysis-resource-pending">
-<carbon-template class="paper-analysis-resource-icon" aria-hidden="true" />
-<span><strong>PowerPoint presentation template</strong><br><span class="paper-analysis-resource-detail">Coming soon</span></span>
-</div>
+<a href="https://ecampus.uni-bonn.de/go/file/4363794/download" target="_blank" class="phase-content-tile paper-analysis-resource no-underline text-current hover:bg-gray-50">
+<carbon-document-pdf class="paper-analysis-resource-icon" aria-hidden="true" />
+<span><strong>Paper assignments</strong><br><span class="paper-analysis-resource-detail">PDF on eCampus</span></span>
+</a>
 
 </div>
 
 ::left::
 
-## Format
+## Format: A Simulated Peer Review
 
-Each topical session introduces a new research area and assigns papers to the student groups.
+Three teams of six keep their team; roles rotate each session.
 
-1. **Read (between classes):** Study the assigned paper with your group.
-2. **Analyze (between classes):** Identify the problem, method, evidence, limitations, and impact, and prepare your presentation.
-3. **Present (in class):** Present your analysis, answer questions, and discuss the paper with the class.
+1. **Prepare (one week):** Your team studies its paper and creates the slides together. First authors know the methods and experiments in depth; last authors know the introduction and related work.
+2. **Present (15 min):** Your team presents its paper.
+3. **Review and defend (20 min):** Last authors of the other teams ask critical questions; your team defends the paper.
 
 
 
 ::right::
 
-## Four Topics
+## Three Topics
 
-| Session | Topic |
-| --- | --- |
-| **1** | Implicit Neural Representations and Approximation |
-| **2** | Location Encoders |
-| **3** | Self-Supervised Representation Learning |
-| **4** | Geospatial Embeddings |
+| Session | Present | Topic and papers |
+| --- | --- | --- |
+| **1** | Dec 4 | **Location Encoders and INRs**<br>Sphere2Vec · SH + SIREN · Spatial INR |
+| **2** | Dec 11 | **Implicit Earth Embeddings**<br>GeoCLIP · SatCLIP · TTE |
+| **3** | Dec 18 | **Explicit Earth Embeddings**<br>Galileo · TESSERA · Intrinsic Dimension |
 
 ---
 

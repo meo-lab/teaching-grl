@@ -52,8 +52,8 @@ jobs:
             2-geospatial-data-images-maps-time-series \
             3-data-representations \
             4-machine-learning-on-data-representations \
-            5-deep-representation-learning-i \
-            6-deep-representation-learning-ii \
+            5-generalization \
+            6-self-supervised-learning \
             7-earth-embeddings \
             8-self-supervised-deep-learning \
             9-geospatial-embeddings \

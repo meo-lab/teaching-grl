@@ -470,7 +470,7 @@
            id="tspan6"
            style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:7.61496px;font-family:Arial;-inkscape-font-specification:'Arial Bold';fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.840493"
            x="1849.4647"
-           y="149.4783">dim(ℋ₃) = 4</tspan></text><text
+           y="149.4783">VCdim(ℋ₃) = 4</tspan></text><text
          xml:space="preserve"
          style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:7.61496px;font-family:Arial;-inkscape-font-specification:'Arial Bold';text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.840495;stroke-miterlimit:0.7;stroke-dasharray:none;stroke-opacity:0.476534"
          x="1807.712"
@@ -480,7 +480,7 @@
            id="tspan6-6"
            style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:7.61496px;font-family:Arial;-inkscape-font-specification:'Arial Bold';fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.840493"
            x="1807.712"
-           y="116.64385">dim(ℋ₂) </tspan><tspan
+           y="116.64385">VCdim(ℋ₂) </tspan><tspan
            sodipodi:role="line"
            style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:7.61496px;font-family:Arial;-inkscape-font-specification:'Arial Bold';fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.840493"
            x="1807.712"
@@ -495,7 +495,7 @@
            id="tspan9"
            style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:7.61496px;font-family:Arial;-inkscape-font-specification:'Arial Bold';stroke-width:0.840493"
            x="1776.4866"
-           y="96.352242">dim(ℋ₁) </tspan><tspan
+           y="96.352242">VCdim(ℋ₁) </tspan><tspan
            sodipodi:role="line"
            style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:7.61496px;font-family:Arial;-inkscape-font-specification:'Arial Bold';stroke-width:0.840493"
            x="1776.4866"

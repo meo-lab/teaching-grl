@@ -13,9 +13,15 @@ const props = withDefaults(defineProps<{
 })
 
 const gridStyle = computed(() => ({ '--bonn-image-right-template': props.columns }))
+// Paths starting with "/" point into public/; prefix the deck's base URL so they
+// also resolve when the deck is deployed under a sub-path.
+function resolveImage(src: string) {
+  return src.startsWith('/') ? `${import.meta.env.BASE_URL.replace(/\/$/, '')}${src}` : src
+}
+
 const imageStyle = computed(() => props.image
   ? {
-      backgroundImage: `url(${props.image})`,
+      backgroundImage: `url(${resolveImage(props.image)})`,
       backgroundSize: props.backgroundSize,
       backgroundPosition: 'center',
       backgroundRepeat: 'no-repeat',

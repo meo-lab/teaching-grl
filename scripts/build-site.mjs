@@ -26,11 +26,11 @@ const decks = [
   },
   {
     entry: 'slides/lecture-5/slides.md',
-    slug: '5-deep-representation-learning-i',
+    slug: '5-generalization',
   },
   {
     entry: 'slides/lecture-6/slides.md',
-    slug: '6-deep-representation-learning-ii',
+    slug: '6-self-supervised-learning',
   },
   {
     entry: 'slides/lecture-7/slides.md',
@@ -63,22 +63,6 @@ const decks = [
   {
     entry: 'slides/lab-4/slides.md',
     slug: 'labs/lab-4',
-  },
-  {
-    entry: 'slides/lab-5/slides.md',
-    slug: 'labs/lab-5',
-  },
-  {
-    entry: 'slides/lab-6/slides.md',
-    slug: 'labs/lab-6',
-  },
-  {
-    entry: 'slides/lab-7/slides.md',
-    slug: 'labs/lab-7',
-  },
-  {
-    entry: 'slides/lab-8/slides.md',
-    slug: 'labs/lab-8',
   },
   {
     entry: 'slides/paper-analysis/slides.md',

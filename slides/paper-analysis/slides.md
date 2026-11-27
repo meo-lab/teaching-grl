@@ -16,156 +16,353 @@ home: ../../
 
 # Paper Analysis
 
-## From foundations to current research in representation learning
+## Current research in geospatial representation learning
 
-Four sessions, five papers per session, group presentations, and joint synthesis
+Three sessions, three papers per session, author teams of six, and a simulated peer review
 
 <!--
 Overview deck for the Paper Analysis phase of the GRL course.
-Sessions: Nov 27, Dec 4, Dec 11, and Dec 18.
+Papers are assigned one week ahead: read from Nov 27, Dec 4, Dec 11; present on Dec 4, Dec 11, Dec 18 (lab slot, 13:00–15:00).
 -->
 
 ---
 
-# Four Paper Analysis Sessions
+# Peer Review in Machine Learning
 
-| Session | Topic | Focus |
-| --- | --- | --- |
-| **1 · Nov 27** | Implicit Neural Representations and Approximation | Continuous representations, function approximation, coordinate networks, Fourier features, neural fields |
-| **2 · Dec 4** | Location Encoders | Geographic coordinates, spatial inductive biases, spherical geometry, learned location representations |
-| **3 · Dec 11** | Self-Supervised Representation Learning | Contrastive learning, self-distillation, masked reconstruction, multimodal learning |
-| **4 · Dec 18** | Geospatial Embeddings | Earth representations, explicit and implicit embeddings, global embedding systems, embedding spaces |
+Conferences such as **NeurIPS, ICML, ICLR, CVPR, and ECCV** decide on papers in a multi-stage review.
 
-**Progression:** INRs → Location Encoders → Self-Supervised Learning → Geospatial Embeddings
+<svg viewBox="0 0 960 330" class="w-full mt-4" font-family="inherit">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+</defs>
+<!-- simulated part -->
+<rect x="3" y="6" width="530" height="314" rx="14" fill="none" stroke="#0369a1" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="18" y="30" style="font-size:14px" font-weight="700" fill="#0369a1">Simulated in this phase</text>
+<!-- author-reviewer exchanges -->
+<g stroke="#64748b" stroke-width="1.6" fill="none">
+<path d="M190,150 C250,150 260,55 330,55" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<path d="M190,165 L330,165" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<path d="M190,180 C250,180 260,275 330,275" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<!-- reviews to meta-reviewer -->
+<path d="M520,55 C590,55 590,150 640,150" marker-end="url(#ah)"/>
+<path d="M520,165 L640,165" marker-end="url(#ah)"/>
+<path d="M520,275 C590,275 590,180 640,180" marker-end="url(#ah)"/>
+<path d="M800,165 L838,165" marker-end="url(#ah)"/>
+</g>
+<!-- reviewer discussion -->
+<path d="M425,85 L425,135 M425,195 L425,245" stroke="#d97706" stroke-width="1.6" stroke-dasharray="5 4" fill="none"/>
+<text x="433" y="114" style="font-size:12px" fill="#92400e">discussion</text>
+<text x="433" y="224" style="font-size:12px" fill="#92400e">discussion</text>
+<!-- edge labels -->
+<text x="255" y="157" style="font-size:12px" fill="#475569" text-anchor="middle">review ⇄ rebuttal</text>
+<text x="580" y="157" style="font-size:12px" fill="#475569" text-anchor="middle">scores</text>
+<!-- paper / authors -->
+<rect x="10" y="115" width="180" height="100" rx="10" fill="#f0f9ff" stroke="#38bdf8"/>
+<text x="100" y="150" style="font-size:17px" font-weight="600" text-anchor="middle" fill="#0c4a6e">Paper</text>
+<text x="100" y="172" style="font-size:13px" text-anchor="middle" fill="#0c4a6e">Authors submit,</text>
+<text x="100" y="190" style="font-size:13px" text-anchor="middle" fill="#0c4a6e">then write a rebuttal</text>
+<!-- reviewers -->
+<g style="font-size:13px" fill="#78350f">
+<rect x="330" y="25" width="190" height="60" rx="10" fill="#fffbeb" stroke="#fbbf24"/>
+<text x="425" y="50" style="font-size:16px" font-weight="600" text-anchor="middle">Reviewer 1</text>
+<text x="425" y="70" text-anchor="middle">reject … borderline … accept</text>
+<rect x="330" y="135" width="190" height="60" rx="10" fill="#fffbeb" stroke="#fbbf24"/>
+<text x="425" y="160" style="font-size:16px" font-weight="600" text-anchor="middle">Reviewer 2</text>
+<text x="425" y="180" text-anchor="middle">reject … borderline … accept</text>
+<rect x="330" y="245" width="190" height="60" rx="10" fill="#fffbeb" stroke="#fbbf24"/>
+<text x="425" y="270" style="font-size:16px" font-weight="600" text-anchor="middle">Reviewer 3</text>
+<text x="425" y="290" text-anchor="middle">reject … borderline … accept</text>
+</g>
+<!-- meta-reviewer -->
+<rect x="640" y="115" width="160" height="100" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="720" y="150" style="font-size:16px" font-weight="600" text-anchor="middle" fill="#1e293b">Meta-reviewer</text>
+<text x="720" y="170" style="font-size:13px" text-anchor="middle" fill="#334155">(area chair)</text>
+<text x="720" y="192" style="font-size:13px" text-anchor="middle" fill="#334155">recommends</text>
+<!-- decision -->
+<rect x="840" y="125" width="112" height="80" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="896" y="155" style="font-size:15px" font-weight="600" text-anchor="middle" fill="#1e293b">Decision</text>
+<text x="896" y="174" style="font-size:12px" text-anchor="middle" fill="#334155">senior area</text>
+<text x="896" y="190" style="font-size:12px" text-anchor="middle" fill="#334155">chairs</text>
+</svg>
+
+At ICLR, and for accepted NeurIPS papers, the reviews and rebuttals are public on **OpenReview**. In our sessions, you play the **rebuttal** (authors) and the **discussion** (reviewers) live.
 
 ---
 
-# Your Paper Presentation
+# Author Roleplay: A Simulated Peer Review
 
-Each group presents one paper for approximately **20 minutes**. Explain the paper rather than only summarizing it.
+<div class="grid grid-cols-[1.25fr_0.75fr] gap-7 mt-2 items-start">
 
-1. **Problem and motivation:** What problem does the paper address, and why does it matter?
-2. **Main idea:** What is the central contribution? Explain it in your own words.
-3. **Technical method:** Explain the key mechanism, representation, architecture, or mathematical idea. Focus on why it works.
-4. **Evidence and results:** Which experiments support the claims? What are the most important results?
-5. **Limitations:** What does the method leave unresolved? Which assumptions or weaknesses matter?
-6. **Technical impact:** What did the paper introduce, popularize, clarify, or enable? How does it connect to the other papers?
-7. **Two exam questions:** Write open-ended questions with answer sketches that test concepts rather than facts.
+<div>
 
-> Prefer “Why does the method need this representation, and what would likely happen without it?” over “Which dataset did the authors use?”
+Each paper has an **author team of six** that creates the slides for its paper **together**. The other teams are its **reviewers**.
+
+<div class="grid grid-cols-6 gap-2 mt-4 mb-5 text-xs">
+
+<div class="p-1.5 rounded-lg border border-sky-400 bg-sky-50 text-sky-950">
+<div class="text-center uppercase opacity-75 font-semibold">First author</div>
+<div class="i-carbon:user-avatar-filled-alt mx-auto mt-1 text-3xl opacity-75"></div>
+</div>
+
+<div class="p-1.5 rounded-lg border border-sky-400 bg-sky-50 text-sky-950">
+<div class="text-center uppercase opacity-75 font-semibold">First author</div>
+<div class="i-carbon:user-avatar-filled-alt mx-auto mt-1 text-3xl opacity-75"></div>
+</div>
+
+<div class="p-1.5 rounded-lg border border-sky-400 bg-sky-50 text-sky-950">
+<div class="text-center uppercase opacity-75 font-semibold">First author</div>
+<div class="i-carbon:user-avatar-filled-alt mx-auto mt-1 text-3xl opacity-75"></div>
+</div>
+
+<div class="p-1.5 rounded-lg border border-amber-400 bg-amber-50 text-amber-950">
+<div class="text-center uppercase opacity-75 font-semibold">Last author</div>
+<div class="i-carbon:user-avatar-filled-alt mx-auto mt-1 text-3xl opacity-75"></div>
+</div>
+
+<div class="p-1.5 rounded-lg border border-amber-400 bg-amber-50 text-amber-950">
+<div class="text-center uppercase opacity-75 font-semibold">Last author</div>
+<div class="i-carbon:user-avatar-filled-alt mx-auto mt-1 text-3xl opacity-75"></div>
+</div>
+
+<div class="p-1.5 rounded-lg border border-amber-400 bg-amber-50 text-amber-950">
+<div class="text-center uppercase opacity-75 font-semibold">Last author</div>
+<div class="i-carbon:user-avatar-filled-alt mx-auto mt-1 text-3xl opacity-75"></div>
+</div>
+
+</div>
+
+- **First authors** know the paper **in depth** (methods and experiments), present it, and defend it against the reviewers
+- **Last authors** know the paper **in overview** (introduction and related work), help defend it, and review one other paper with critical questions
+
+</div>
+
+<div>
+
+<img src="./figures/paper.jpg" class="w-full max-h-[420px] object-contain rounded-lg border shadow-sm" />
+
+</div>
+
+</div>
+
+---
+
+# Your Role as First Author
+
+**You own the paper.**
+
+### Prepare
+
+- Know your paper **in depth**, focusing on the **methods and experiments**: how it works and why
+- Create the slides **together with the last authors** of your team, and present them
+- Anticipate critical questions
+
+### In the session
+
+- **Defend the paper** with arguments and evidence from the paper
+- Admitting a limitation is fine. Explain why it matters or why it does not
+
+<div class="mt-6 p-3 rounded-lg border border-sky-400 bg-sky-50 text-sky-950">
+
+Every first author takes part in the defense. Be ready to answer questions on **any part** of the paper.
+
+</div>
+
+---
+
+# Your Role as Last Author
+
+**You know the context, and you review.**
+
+### Prepare
+
+- Know your own paper **in overview**, focusing on the **introduction and related work**: where it sits in the field
+- Create the slides **together with the first authors** of your team
+- Read the paper you review until you understand it, then prepare critical questions
+
+### In the session
+
+- **Review:** ask critical questions about strengths, limitations, and weaknesses
+- **Support:** help defend your own paper
+
+<div class="mt-4 p-3 rounded-lg border border-amber-400 bg-amber-50 text-amber-950">
+
+**Ask critical questions, not understanding questions:** probe a specific choice, assumption, or claim.<br>
+“Why only evaluate on X? Would it work on Y?”, not “Can you explain the method again?”
+
+</div>
+
+<div class="mt-3">
+
+**Tip:** Study the OpenReview discussions, with the reviewers’ comments and the authors’ responses. They are linked on the session slides.
+
+</div>
+
+---
+
+# Three Paper Analysis Sessions
+
+| Session | Read | Present | Topic | Focus |
+| --- | --- | --- | --- | --- |
+| **1** | from Nov 27 | **Dec 4** | Location Encoders and INRs | Encoding coordinates on the sphere, spherical harmonics, neural fields over the globe |
+| **2** | from Dec 4 | **Dec 11** | Implicit Earth Embeddings | Location encoders pre-trained by contrastive alignment with images: embeddings you query by coordinates |
+| **3** | from Dec 11 | **Dec 18** | Explicit Earth Embeddings | Geospatial foundation models that turn observations into embeddings: embeddings you compute from data |
+
+**Progression:** how to encode a location → learning *what is at* a location → learning *from what we observe* there
+
+---
+
+# Look Up Your Paper Assignments
+
+Find your **paper**, your **role** (first or last author), and the **paper you review** for each session.
+
+- Everyone serves as **both first and last author** across the three sessions
+- Each session: **three papers**, each with **three first and three last authors**
+- You keep the **same team** for all sessions; **roles rotate** each session
+- Each paper is reviewed by last authors from **both other teams**
+- If you cannot attend a session, you are a last author that day with no review task
+
+<div class="flex justify-center mt-8">
+
+<a href="https://ecampus.uni-bonn.de/go/file/4363794/download" target="_blank" class="flex items-center gap-4 px-8 py-5 rounded-xl border-2 !border-solid border-amber-400 bg-amber-50 text-amber-950 no-underline hover:bg-amber-100 shadow-sm">
+<div class="i-carbon:document-pdf text-5xl shrink-0"></div>
+<div><div class="text-2xl font-semibold">Paper assignments</div><div class="text-base mt-1">PDF on eCampus (login required)</div></div>
+</a>
+
+</div>
 
 ---
 
 # Paper Analysis Session Timeline
 
+Sessions take place in the lab slot, **13:00–15:00**, Seminarraum 2.003.
+
 | Time | Activity |
 | --- | --- |
-| **10:00–10:10** | Topic framing and introduction |
-| **10:10–10:40** | Group 1 presentation and discussion |
-| **10:40–11:10** | Group 2 presentation and discussion |
-| **11:10–11:40** | Group 3 presentation and discussion |
-| **11:40–12:00** | Cross-paper discussion and buffer |
-| **12:00–13:00** | Break |
-| **13:00–13:30** | Group 4 presentation and discussion |
-| **13:30–14:00** | Group 5 presentation and discussion |
-| **14:00–14:50** | Synthesis across all five papers: shared findings, differences, and impact on the field |
-| **14:50–15:00** | Wrap-up and assignment of the next session’s papers |
+| **13:00–13:05** | Topic framing |
+| **13:05–13:40** | Paper 1: presentation (15 min), review and defense (20 min) |
+| **13:40–14:15** | Paper 2: presentation (15 min), review and defense (20 min) |
+| **14:15–14:50** | Paper 3: presentation (15 min), review and defense (20 min) |
+| **14:50–15:00** | Synthesis across the three papers |
 
 ---
 
-# Session 1: Implicit Neural Representations
+# Session 1: Location Encoders and INRs
 
-**November 27**
-
-*How can neural networks represent continuous signals, functions, and scenes?*
-
-1. **Review:** [Neural Fields in Visual Computing and Beyond](https://doi.org/10.1111/cgf.14505)  
-   Xie, Takikawa, Saito, Litany et al. *Computer Graphics Forum* 41(2), 2022.
-
-2. **SIREN:** [Implicit Neural Representations with Periodic Activation Functions](https://arxiv.org/abs/2006.09661)  
-   Sitzmann, Martel, Bergman, Lindell, Wetzstein. *NeurIPS 2020*.
-
-3. **Fourier Features:** [Fourier Features Let Networks Learn High Frequency Functions in Low Dimensional Domains](https://arxiv.org/abs/2006.10739)  
-   Tancik, Srinivasan, Mildenhall, Fridovich-Keil et al. *NeurIPS 2020*.
-
-4. **NeRF:** [NeRF: Representing Scenes as Neural Radiance Fields for View Synthesis](https://www.ecva.net/papers/eccv_2020/papers_ECCV/html/1473_ECCV_2020_paper.php)  
-   Mildenhall, Srinivasan, Tancik, Barron, Ramamoorthi, Ng. *ECCV 2020*.
-
-5. **Generalisation:** [Generalised Implicit Neural Representations](https://arxiv.org/abs/2205.15674)  
-   Grattarola, Vandergheynst. 2022.
-
-**Synthesis:** representation, frequency, architecture, application, and generalization
-
----
-
-# Session 2: Location Encoders
-
-**December 4**
+**Read from November 27 · Present December 4**
 
 *How should a machine-learning model represent a location on Earth?*
 
-1. **Review:** [A Review of Location Encoding for GeoAI: Methods and Applications](https://doi.org/10.1080/13658816.2021.2004602)  
-   Mai, Janowicz, Hu, Gao et al. *International Journal of Geographical Information Science* 36(4), 2022.
+<div class="flex flex-col gap-2 mt-3">
 
-2. **Spherical Harmonics and SIREN:** [Geographic Location Encoding with Spherical Harmonics and Sinusoidal Representation Networks](https://proceedings.iclr.cc/paper_files/paper/2024/hash/073c8584ef86bee26fe9d639ec648e28-Abstract-Conference.html)  
-   Rußwurm, Klemmer, Rolf, Zbinden, Tuia. *ICLR 2024*.
+<div class="flex gap-3 items-start px-3 py-2 rounded-lg border border-slate-200 bg-slate-50">
+<div class="shrink-0 w-7 h-7 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold text-sm">1</div>
+<div class="min-w-0 leading-snug text-[0.92rem]">
+<div><strong>Sphere2Vec:</strong> <a href="https://arxiv.org/abs/2306.17624" target="_blank">Sphere2Vec: A General-Purpose Location Representation Learning over a Spherical Surface for Large-Scale Geospatial Predictions</a></div>
+<div class="text-xs mt-1 opacity-85">Mai, Xuan, Zuo, He et al. <em>ISPRS J. Photogramm. Remote Sens.</em> 2023 · <a href="https://openreview.net/forum?id=FS0XKbpkdOu" target="_blank">OpenReview (ICLR 2022)</a> · <a href="https://docs.google.com/presentation/d/1rBrZIs7N-wG-NiPvUVZ8oHcs5pxp6E6OE57ssX_rF-k/edit" target="_blank"><strong>Team slides</strong></a></div>
+</div>
+<a href="https://arxiv.org/abs/2306.17624" target="_blank" class="shrink-0 ml-auto !border-0"><img src="./figures/papers/s1p1-sphere2vec.png" alt="First page of the paper" class="h-[3.9rem] w-auto rounded-sm border border-slate-300 bg-white shadow-sm" /></a>
+</div>
 
-3. **Spatial INR:** [Spatial Implicit Neural Representations for Global-Scale Species Mapping](https://proceedings.mlr.press/v202/cole23a.html)  
-   Cole, Van Horn, Lange, Shepard et al. *ICML 2023*, PMLR 202:6320–6342.
+<div class="flex gap-3 items-start px-3 py-2 rounded-lg border border-slate-200 bg-slate-50">
+<div class="shrink-0 w-7 h-7 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold text-sm">2</div>
+<div class="min-w-0 leading-snug text-[0.92rem]">
+<div><strong>Spherical Harmonics and SIREN:</strong> <a href="https://proceedings.iclr.cc/paper_files/paper/2024/hash/073c8584ef86bee26fe9d639ec648e28-Abstract-Conference.html" target="_blank">Geographic Location Encoding with Spherical Harmonics and Sinusoidal Representation Networks</a></div>
+<div class="text-xs mt-1 opacity-85">Rußwurm, Klemmer, Rolf, Zbinden, Tuia. <em>ICLR 2024</em> · <a href="https://openreview.net/forum?id=PudduufFLa" target="_blank">OpenReview</a> · <a href="https://docs.google.com/presentation/d/1JjE6S-gJwhP3kjrpopHbiDrtwP6serknjt88dRxcCwg/edit" target="_blank"><strong>Team slides</strong></a></div>
+</div>
+<a href="https://proceedings.iclr.cc/paper_files/paper/2024/hash/073c8584ef86bee26fe9d639ec648e28-Abstract-Conference.html" target="_blank" class="shrink-0 ml-auto !border-0"><img src="./figures/papers/s1p2-sh-siren.png" alt="First page of the paper" class="h-[3.9rem] w-auto rounded-sm border border-slate-300 bg-white shadow-sm" /></a>
+</div>
 
-4. **Spherical Attention:** [Attention on the Sphere](https://proceedings.neurips.cc/paper_files/paper/2025/hash/58fb4d7e4e5e6e03ff244b5e39805e98-Abstract-Conference.html)  
-   Bonev, Rietmann, Paris, Carpentieri, Kurth. *NeurIPS 2025*.
+<div class="flex gap-3 items-start px-3 py-2 rounded-lg border border-slate-200 bg-slate-50">
+<div class="shrink-0 w-7 h-7 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold text-sm">3</div>
+<div class="min-w-0 leading-snug text-[0.92rem]">
+<div><strong>Spatial INR:</strong> <a href="https://proceedings.mlr.press/v202/cole23a.html" target="_blank">Spatial Implicit Neural Representations for Global-Scale Species Mapping</a></div>
+<div class="text-xs mt-1 opacity-85">Cole, Van Horn, Lange, Shepard et al. <em>ICML 2023</em> · <a href="https://openreview.net/forum?id=C6IDiP5Or9" target="_blank">OpenReview</a> · <a href="https://docs.google.com/presentation/d/1X3S76md3QNBDZ5NttFmhigJs2tz3_Kqm1xARwsOmhu0/edit" target="_blank"><strong>Team slides</strong></a></div>
+</div>
+<a href="https://proceedings.mlr.press/v202/cole23a.html" target="_blank" class="shrink-0 ml-auto !border-0"><img src="./figures/papers/s1p3-sinr.png" alt="First page of the paper" class="h-[3.9rem] w-auto rounded-sm border border-slate-300 bg-white shadow-sm" /></a>
+</div>
 
-5. **To be announced:** Paper 5
+</div>
 
-**Synthesis:** Where should spatial geometry enter the model: encoding, representation, or architecture?
-
----
-
-# Session 3: Self-Supervised Learning
-
-**December 11**
-
-*How can useful representations emerge without task-specific labels?*
-
-1. **SimCLR:** [A Simple Framework for Contrastive Learning of Visual Representations](https://proceedings.mlr.press/v119/chen20j.html)  
-   Chen, Kornblith, Norouzi, Hinton. *ICML 2020*, PMLR 119:1597–1607.
-
-2. **DINO:** [Emerging Properties in Self-Supervised Vision Transformers](https://openaccess.thecvf.com/content/ICCV2021/html/Caron_Emerging_Properties_in_Self-Supervised_Vision_Transformers_ICCV_2021_paper.html)  
-   Caron, Touvron, Misra, Jégou et al. *ICCV 2021*, pp. 9650–9660.
-
-3. **MAE:** [Masked Autoencoders Are Scalable Vision Learners](https://openaccess.thecvf.com/content/CVPR2022/html/He_Masked_Autoencoders_Are_Scalable_Vision_Learners_CVPR_2022_paper.html)  
-   He, Chen, Xie, Li, Dollár, Girshick. *CVPR 2022*, pp. 16000–16009.
-
-4. **CLIP:** [Learning Transferable Visual Models From Natural Language Supervision](https://proceedings.mlr.press/v139/radford21a.html)  
-   Radford, Kim, Hallacy, Ramesh et al. *ICML 2021*, PMLR 139:8748–8763.
-
-5. **Analysis:** [What Do Self-Supervised Vision Transformers Learn?](https://openreview.net/forum?id=azCKuYyS74)  
-   Park, Kim, Heo, Kim, Yun. *ICLR 2023*.
-
-**Synthesis:** contrastive learning, self-distillation, masked reconstruction, multimodal learning, and representation analysis
+**Synthesis:** How should the sphere enter the model: through the encoding, the basis functions, or the network?
 
 ---
 
-# Session 4: Geospatial Embeddings
+# Session 2: Implicit Earth Embeddings
 
-**December 18**
+**Read from December 4 · Present December 11**
 
-*Can information about the Earth be compressed into reusable embedding spaces?*
+*Can a location encoder learn what is at a place, so that coordinates alone become a useful embedding?*
 
-1. **Perspective:** [Earth Embeddings: Toward Artificial Intelligence-Centric Representations of Our Planet](https://doi.org/10.1109/MGRS.2026.3710416)  
-   Klemmer, Rolf, Rußwurm, Camps-Valls et al. *IEEE Geoscience and Remote Sensing Magazine*, 2026.
+<div class="flex flex-col gap-2 mt-3">
 
-2. **AlphaEarth:** [AlphaEarth Foundations: An Embedding Field Model for Accurate and Efficient Global Mapping from Sparse Label Data](https://arxiv.org/abs/2507.22291)  
-   Brown, Kazmierski, Pasquarella et al. 2025.
+<div class="flex gap-3 items-start px-3 py-2 rounded-lg border border-slate-200 bg-slate-50">
+<div class="shrink-0 w-7 h-7 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold text-sm">1</div>
+<div class="min-w-0 leading-snug text-[0.92rem]">
+<div><strong>GeoCLIP:</strong> <a href="https://proceedings.neurips.cc/paper_files/paper/2023/hash/1b57aaddf85ab01a2445a79c9edc1f4b-Abstract-Conference.html" target="_blank">GeoCLIP: Clip-Inspired Alignment between Locations and Images for Effective Worldwide Geo-localization</a></div>
+<div class="text-xs mt-1 opacity-85">Vivanco Cepeda, Nayak, Shah. <em>NeurIPS 2023</em> · <a href="https://openreview.net/forum?id=I18BXotQ7j" target="_blank">OpenReview</a> · <a href="https://docs.google.com/presentation/d/1yVfmgpWnce2Jk8uXuYHa2Ba7LyEwk9OEwihFVZ2pesA/edit" target="_blank"><strong>Team slides</strong></a></div>
+</div>
+<a href="https://proceedings.neurips.cc/paper_files/paper/2023/hash/1b57aaddf85ab01a2445a79c9edc1f4b-Abstract-Conference.html" target="_blank" class="shrink-0 ml-auto !border-0"><img src="./figures/papers/s2p1-geoclip.png" alt="First page of the paper" class="h-[3.9rem] w-auto rounded-sm border border-slate-300 bg-white shadow-sm" /></a>
+</div>
 
-3. **Analysis:** [Measuring the Intrinsic Dimension of Earth Representations](https://arxiv.org/abs/2511.02101)  
-   Rao, Rußwurm, Klemmer, Rolf. 2025/2026.
+<div class="flex gap-3 items-start px-3 py-2 rounded-lg border border-slate-200 bg-slate-50">
+<div class="shrink-0 w-7 h-7 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold text-sm">2</div>
+<div class="min-w-0 leading-snug text-[0.92rem]">
+<div><strong>SatCLIP:</strong> <a href="https://ojs.aaai.org/index.php/AAAI/article/view/32457" target="_blank">SatCLIP: Global, General-Purpose Location Embeddings with Satellite Imagery</a></div>
+<div class="text-xs mt-1 opacity-85">Klemmer, Rolf, Robinson, Mackey, Rußwurm. <em>AAAI 2025</em> · <a href="https://openreview.net/forum?id=8fKaSNB0nX" target="_blank">OpenReview (workshop version)</a> · <a href="https://docs.google.com/presentation/d/15M25e9r5joA2nQzY5zXRAdDZ0DRySITyzRjiRaackAM/edit" target="_blank"><strong>Team slides</strong></a></div>
+</div>
+<a href="https://ojs.aaai.org/index.php/AAAI/article/view/32457" target="_blank" class="shrink-0 ml-auto !border-0"><img src="./figures/papers/s2p2-satclip.png" alt="First page of the paper" class="h-[3.9rem] w-auto rounded-sm border border-slate-300 bg-white shadow-sm" /></a>
+</div>
 
-4. **SatCLIP:** [SatCLIP: Global, General-Purpose Location Embeddings with Satellite Imagery](https://ojs.aaai.org/index.php/AAAI/article/view/32457)  
-   Klemmer, Rolf, Robinson, Mackey, Rußwurm. *AAAI 2025*, 39(4):4347–4355.
+<div class="flex gap-3 items-start px-3 py-2 rounded-lg border border-slate-200 bg-slate-50">
+<div class="shrink-0 w-7 h-7 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold text-sm">3</div>
+<div class="min-w-0 leading-snug text-[0.92rem]">
+<div><strong>TTE:</strong> <a href="https://arxiv.org/abs/2606.27514" target="_blank">Tessellating The Earth</a></div>
+<div class="text-xs mt-1 opacity-85">Cher, Iqbal, Xing, Wei, Jacobs. <em>ECCV 2026</em> · <a href="https://docs.google.com/presentation/d/1VjG_IeBf0dljEU1XReVJ6VGHviB0o6_iCDBklYo6FX8/edit" target="_blank"><strong>Team slides</strong></a></div>
+</div>
+<a href="https://arxiv.org/abs/2606.27514" target="_blank" class="shrink-0 ml-auto !border-0"><img src="./figures/papers/s2p3-tte.png" alt="First page of the paper" class="h-[3.9rem] w-auto rounded-sm border border-slate-300 bg-white shadow-sm" /></a>
+</div>
 
-5. **TESSERA:** [TESSERA: Temporal Embeddings of Surface Spectra for Earth Representation and Analysis](https://openaccess.thecvf.com/content/CVPR2026/papers/Feng_TESSERA_Temporal_Embeddings_of_Surface_Spectra_for_Earth_Representation_and_CVPR_2026_paper.pdf)  
-   Feng, Atzberger, Jaffer, Knezevic et al. *CVPR 2026*.
+</div>
 
-**Synthesis:** What is an Earth embedding, what information does it contain, and how should we evaluate it?
+**Synthesis:** What does the paired modality teach the location encoder, and what does it miss?
+
+---
+
+# Session 3: Explicit Earth Embeddings
+
+**Read from December 11 · Present December 18**
+
+*How do geospatial foundation models turn satellite observations into reusable embeddings?*
+
+<div class="flex flex-col gap-2 mt-3">
+
+<div class="flex gap-3 items-start px-3 py-2 rounded-lg border border-slate-200 bg-slate-50">
+<div class="shrink-0 w-7 h-7 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold text-sm">1</div>
+<div class="min-w-0 leading-snug text-[0.92rem]">
+<div><strong>Galileo:</strong> <a href="https://proceedings.mlr.press/v267/tseng25a.html" target="_blank">Galileo: Learning Global & Local Features of Many Remote Sensing Modalities</a></div>
+<div class="text-xs mt-1 opacity-85">Tseng, Fuller, Reil, Herzog et al. <em>ICML 2025</em> · <a href="https://openreview.net/forum?id=gqZO3eSZRy" target="_blank">OpenReview</a> · <a href="https://docs.google.com/presentation/d/1RKqMxKBMWyjUFN6aoo7dnEKGiBdqyeb1m03nSvx1Lbw/edit" target="_blank"><strong>Team slides</strong></a></div>
+</div>
+<a href="https://proceedings.mlr.press/v267/tseng25a.html" target="_blank" class="shrink-0 ml-auto !border-0"><img src="./figures/papers/s3p1-galileo.png" alt="First page of the paper" class="h-[3.9rem] w-auto rounded-sm border border-slate-300 bg-white shadow-sm" /></a>
+</div>
+
+<div class="flex gap-3 items-start px-3 py-2 rounded-lg border border-slate-200 bg-slate-50">
+<div class="shrink-0 w-7 h-7 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold text-sm">2</div>
+<div class="min-w-0 leading-snug text-[0.92rem]">
+<div><strong>TESSERA:</strong> <a href="https://openaccess.thecvf.com/content/CVPR2026/papers/Feng_TESSERA_Temporal_Embeddings_of_Surface_Spectra_for_Earth_Representation_and_CVPR_2026_paper.pdf" target="_blank">TESSERA: Temporal Embeddings of Surface Spectra for Earth Representation and Analysis</a></div>
+<div class="text-xs mt-1 opacity-85">Feng, Atzberger, Jaffer, Knezevic et al. <em>CVPR 2026</em> · <a href="https://openreview.net/forum?id=hu1mqEnbmU" target="_blank">OpenReview</a> · <a href="https://docs.google.com/presentation/d/1PsxPccOBEonr0M9rnuThNhSNlSLUBpyTk3aCmMQcwqk/edit" target="_blank"><strong>Team slides</strong></a></div>
+</div>
+<a href="https://openaccess.thecvf.com/content/CVPR2026/papers/Feng_TESSERA_Temporal_Embeddings_of_Surface_Spectra_for_Earth_Representation_and_CVPR_2026_paper.pdf" target="_blank" class="shrink-0 ml-auto !border-0"><img src="./figures/papers/s3p2-tessera.png" alt="First page of the paper" class="h-[3.9rem] w-auto rounded-sm border border-slate-300 bg-white shadow-sm" /></a>
+</div>
+
+<div class="flex gap-3 items-start px-3 py-2 rounded-lg border border-slate-200 bg-slate-50">
+<div class="shrink-0 w-7 h-7 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold text-sm">3</div>
+<div class="min-w-0 leading-snug text-[0.92rem]">
+<div><strong>Intrinsic Dimension:</strong> <a href="https://arxiv.org/abs/2511.02101" target="_blank">Measuring the Intrinsic Dimension of Earth Representations</a></div>
+<div class="text-xs mt-1 opacity-85">Rao, Rußwurm, Klemmer, Rolf. <em>ICLR 2026</em> · <a href="https://openreview.net/forum?id=gQPD83DrGp" target="_blank">OpenReview</a> · <a href="https://docs.google.com/presentation/d/1xD41VDXdN845ILBfFly7EvbuhbXWVoho0KHNQPUrQvo/edit" target="_blank"><strong>Team slides</strong></a></div>
+</div>
+<a href="https://arxiv.org/abs/2511.02101" target="_blank" class="shrink-0 ml-auto !border-0"><img src="./figures/papers/s3p3-intrinsic-dim.png" alt="First page of the paper" class="h-[3.9rem] w-auto rounded-sm border border-slate-300 bg-white shadow-sm" /></a>
+</div>
+
+</div>
+
+**Synthesis:** Implicit vs. explicit: what does each kind of embedding contain, and how do we evaluate it?

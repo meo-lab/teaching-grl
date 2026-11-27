@@ -15,9 +15,12 @@
           <rect x="26" y="19" width="20" height="16" rx="3" stroke="currentColor" stroke-width="2.5"/>
           <polyline points="29,27 33,23 37,30 41,25 43,27" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <h3>Experiences</h3>
+        <h3>Experiences &amp; Data</h3>
         <p>Examples from the environment</p>
-        <span class="aol-chip aol-chip-l5">Lecture 6 &middot; Data</span>
+        <div class="aol-chips">
+          <span class="aol-chip aol-chip-l5-outline">Lectures 2&ndash;3 &middot; Geospatial data</span>
+          <span class="aol-chip aol-chip-l5">Today &middot; Block 1: Data as distributions</span>
+        </div>
       </div>
 
       <!-- connector: experiences -> model -->
@@ -47,7 +50,10 @@
         </svg>
         <h3>Learnable model</h3>
         <p>Can adapt its internal parameters</p>
-        <span class="aol-chip aol-chip-strong">Lecture 5 &middot; Deep Representation Learning I</span>
+        <div class="aol-chips">
+          <span class="aol-chip aol-chip-strong">Lecture 4 &middot; From linear models to MLPs</span>
+          <span class="aol-chip aol-chip-strong">Lecture 6 &middot; Self-supervised learning</span>
+        </div>
       </div>
 
       <!-- connector: model -> generalization -->
@@ -64,7 +70,11 @@
         </svg>
         <h3>Generalization</h3>
         <p>Performs well in new, unseen situations</p>
-        <span class="aol-chip aol-chip-l5-outline">Lecture 6 &middot; Deep Representation Learning II</span>
+        <div class="aol-chips">
+          <span class="aol-chip aol-chip-l5">Today &middot; Blocks 2&ndash;3</span>
+          <span class="aol-chip aol-chip-l5-outline">Bias&ndash;variance trade-off</span>
+          <span class="aol-chip aol-chip-l5-outline">Interpolation regime</span>
+        </div>
       </div>
 
       <!-- Learning algorithm loop (beneath model) -->
@@ -81,7 +91,10 @@
         </svg>
         <h3>Learning algorithm</h3>
         <p>Uses experience to adjust the model</p>
-        <span class="aol-chip aol-chip-strong">Lecture 5 &middot; Deep Representation Learning I</span>
+        <div class="aol-chips">
+          <span class="aol-chip aol-chip-strong">Lecture 4 &middot; Gradient descent &amp; backprop</span>
+          <span class="aol-chip aol-chip-strong">Lecture 6 &middot; Self-supervised objectives</span>
+        </div>
       </div>
 
       <!-- Ingredients vs. success criterion -->
@@ -96,8 +109,8 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  /* Lecture 5 uses the standard Bonn blue; Lecture 6 gets its own green accent
-     so the two lecture groups are distinguishable at a glance, not just by label. */
+  /* Model and algorithm (Lectures 4 and 6) use the standard Bonn blue; today's topics
+     (Lecture 5: data as distributions, generalization) get a green accent so they stand out. */
   --aol-l5: #0f7d5c;
   --aol-l5-tint: #eaf5f1;
   --aol-l5-dark: #0b5c44;
@@ -225,6 +238,13 @@
   height: auto;
   margin: 0 auto;
   color: var(--bonn-blue);
+}
+
+.aol-chips {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
 }
 
 .aol-chip {
