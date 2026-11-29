@@ -7,3 +7,4 @@ tmp-course-info
 *.log
 .vscode
 .DS_Store
+__pycache__/
