@@ -14,342 +14,596 @@ subhead: Lecture 6
 home: ../
 ---
 
-<script setup>
-import AspectsOfLearningDiagram from '../../components/AspectsOfLearningDiagram.vue'
-import PixelReshape from '../../components/PixelReshape.vue'
-import Lecture1AppleMatrixRepresentation from './components/Lecture1AppleMatrixRepresentation.vue'
-</script>
+# Deep Architectures and Self-Supervised Learning
 
-# Self-Supervised Learning
-
-## Learning Representations without Labels
+## How do we learn general-purpose representations from geospatial data?
 
 <!--
-This lecture formalizes supervised learning on structured inputs before introducing deep learning on raw data.
+Lecture 5 ended with scaling laws and next-token prediction as a self-supervised objective.
+Lecture 6 brings together three dimensions of designing a representation learning model:
+architecture (how do we process structured data?), learning objective (which learning signal?),
+and training data and modalities (what do we learn from?). Geospatial foundation models combine all three.
+Lecture 7 (Earth Embeddings) follows: how the Earth itself is represented through learned embeddings.
 -->
 
 ---
+layout: learning-outcomes
+mode: before
+meeting: lecture-06
+section: opening
+sectionTitle: Opening
+---
 
-# Two Questions for Lectures 4–5
+# Learning outcomes
 
-<div class="grid grid-cols-2 gap-8 mt-8">
-  <div class="rounded-xl border border-blue-200 bg-blue-50 p-6">
-    <div class="text-[.6rem] uppercase tracking-widest text-blue-600 font-bold mb-3">Lecture 4</div>
-    <div class="text-[1.05rem] leading-snug font-semibold text-blue-900">How does a neural network learn?</div>
-  </div>
-  <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-6">
-    <div class="text-[.6rem] uppercase tracking-widest text-emerald-600 font-bold mb-3">Lecture 5</div>
-    <div class="text-[1.05rem] leading-snug font-semibold text-emerald-900">Why should what it learns work beyond the training data?</div>
-  </div>
-</div>
+<LearningOutcome id="cnn-rnn-structure">
+<strong>Explain</strong> how convolutional and recurrent neural networks exploit spatial and temporal data structures.
+</LearningOutcome>
+
+<LearningOutcome id="self-attention-transformers">
+<strong>Explain</strong> the principle of self-attention and how transformers process language and image tokens.
+</LearningOutcome>
+
+<LearningOutcome id="supervised-vs-self-supervised">
+<strong>Distinguish</strong> supervised from self-supervised representation learning.
+</LearningOutcome>
+
+<LearningOutcome id="reconstruction-masked-prediction">
+<strong>Explain</strong> how autoencoders and masked prediction learn representations through reconstruction.
+</LearningOutcome>
+
+<LearningOutcome id="contrastive-learning">
+<strong>Explain</strong> how contrastive learning constructs embedding spaces from similarities and differences between observations.
+</LearningOutcome>
+
+<LearningOutcome id="geospatial-foundation-models">
+<strong>Explain</strong> how geospatial foundation models combine architectures, self-supervision and multimodal data into reusable representations.
+</LearningOutcome>
 
 <!--
-Set up the Lecture 4 → Lecture 5 bridge before technical detail.
-Lecture 4 asks how learning works; Lecture 5 asks why learned structure can generalize.
+Outcomes 1–2: Part 1, deep neural network architectures. Outcomes 3–5: Part 2, supervised and self-supervised learning.
+Outcome 6: Part 3, geospatial foundation models.
+Students rate their understanding now and again at the end of the lecture.
 -->
 
 ---
-
-# Learning Outcomes Roadmap
-
-<div class="mt-3 text-[.64rem] leading-tight whitespace-nowrap">
-
-| | Learning outcome | Block |
-|---|---|---|
-| ⬜ | Explain why representation choice determines task difficulty. | Why Learn Representations? |
-| ⬜ | Distinguish representation learner vs final decision layer in a network. | Why Learn Representations? |
-
-</div>
-
-<!--
-This table is the map for today's three blocks.
-We will revisit it as a progress tracker while moving through the lecture.
-The ⬜ markers can be swapped to ✅ as outcomes are reached.
--->
-
+section: opening
 ---
 
-# Today: Lecture Structure
+# Today: Three Parts
 
-<div class="text-[.85rem] text-gray-600 mb-5">Builds on Lecture 4: linear and logistic regression, MLPs, gradient descent and backpropagation.</div>
+<div class="grid grid-cols-3 gap-5 mt-8">
 
-<div class="grid grid-cols-3 gap-4 mt-3">
-  <div class="rounded-xl border border-blue-200 bg-blue-50 p-4">
-    <div class="text-[.6rem] font-bold uppercase tracking-wide text-blue-700 mb-2">1</div>
-    <div class="text-[.78rem] font-semibold">Why Learn Representations?</div>
-  </div>
+<Link to="part-1" class="!border-0 no-underline text-current">
+<div class="h-full p-4 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100">
+<div class="w-9 h-9 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold">1</div>
+<div class="font-semibold text-[1.05rem] mt-3 leading-snug text-[#00457c]">Deep Neural Network Architectures</div>
+<div class="text-sm italic mt-2 opacity-80">How do we design neural networks that exploit the structure of data?</div>
+<div class="text-sm mt-3 leading-relaxed">MLPs · CNNs · RNNs · attention · transformers · vision transformers</div>
+</div>
+</Link>
+
+<Link to="part-2" class="!border-0 no-underline text-current">
+<div class="h-full p-4 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100">
+<div class="w-9 h-9 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold">2</div>
+<div class="font-semibold text-[1.05rem] mt-3 leading-snug text-[#00457c]">Supervised and Self-Supervised Learning</div>
+<div class="text-sm italic mt-2 opacity-80">How can we learn structure and patterns from the data itself?</div>
+<div class="text-sm mt-3 leading-relaxed">Autoencoders · masked language modeling · masked autoencoders · contrastive and multimodal contrastive learning</div>
+</div>
+</Link>
+
+<Link to="part-3" class="!border-0 no-underline text-current">
+<div class="h-full p-4 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100">
+<div class="w-9 h-9 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold">3</div>
+<div class="font-semibold text-[1.05rem] mt-3 leading-snug text-[#00457c]">Geospatial Foundation Models</div>
+<div class="text-sm italic mt-2 opacity-80">How can we learn reusable representations from large-scale, multimodal geospatial data?</div>
+<div class="text-sm mt-3 leading-relaxed">SatMAE · CROMA · MMEarth · DOFA · multimodal learning · using pretrained models</div>
+</div>
+</Link>
+
 </div>
 
-<div class="mt-4 text-[.7rem] text-gray-500">Start with representation quality and geometric separability.</div>
-
 <!--
-MLPs, gradient descent and backpropagation moved to Lecture 4 (block 3). This lecture builds on them.
-TODO: add the further blocks of this lecture.
+Three dimensions of model design: architecture (Part 1), learning objective (Part 2), training data and modalities (Part 3).
+Geospatial foundation models bring these dimensions together.
+The cards link to the part dividers via routeAlias, so inserting slides does not break them.
 -->
 
 ---
 layout: bonn-section
 sectionColor: "#00457c"
-section: why-learn-representations
-sectionTitle: Why Learn Representations?
+section: architectures
+sectionTitle: 1 Architectures
+routeAlias: part-1
 ---
 
-# Why Learn Representations?
+# <span class="block text-[1.05rem] font-semibold opacity-75 mb-3">Part 1</span>Deep Neural Network Architectures
 
-<div class="text-[.9rem] text-gray-700 mt-4">
-Good representations make hard problems easy.
-</div>
-
-<div class="text-[.72rem] text-gray-500 mt-6">From manual feature design to learned representations.</div>
-
----
-section: why-learn-representations
----
-
-# A difficult task is easy in the right form.
-
-## Recap Lecture 1
-
-<div class="grid grid-cols-[2fr_1fr] gap-6 items-start mt-5">
-
-<div class="flex flex-col gap-3">
-  <div v-click="1" class="grid grid-cols-[90px_1fr] items-center gap-5 border-b border-gray-200 pb-2">
-    <div class="text-[.55rem] font-bold uppercase tracking-wide text-gray-500">Chinese</div>
-    <div lang="zh" class="text-[1.05rem] leading-snug text-gray-800">我们的心智已经学会理解这个句子。</div>
-  </div>
-
-  <div v-click="2" class="grid grid-cols-[90px_1fr] items-center gap-5 border-b border-gray-200 pb-2">
-    <div class="text-[.55rem] font-bold uppercase tracking-wide text-gray-500">Arabic</div>
-    <div lang="ar" dir="rtl" class="text-[1.05rem] leading-snug text-gray-800">لقد تعلّم عقلنا أن يفهم هذه الجملة.</div>
-  </div>
-
-  <div v-click="3" class="grid grid-cols-[90px_1fr] items-center gap-5 border-b border-gray-200 pb-2">
-    <div class="text-[.55rem] font-bold uppercase tracking-wide text-gray-500">Hebrew</div>
-    <div lang="he" dir="rtl" class="text-[1.05rem] leading-snug text-gray-800">המוח שלנו למד להבין את המשפט הזה.</div>
-  </div>
-
-  <div v-click="4" class="grid grid-cols-[90px_1fr] items-center gap-5 border-b border-gray-200 pb-2">
-    <div class="text-[.55rem] font-bold uppercase tracking-wide text-gray-500">Korean</div>
-    <div lang="ko" class="text-[1.05rem] leading-snug text-gray-800">우리의 마음은 이 문장을 이해하는 법을 배웠습니다.</div>
-  </div>
-
-  <div v-click="5" class="grid grid-cols-[90px_1fr] items-center gap-5 pb-2">
-    <div class="text-[.55rem] font-bold uppercase tracking-wide text-gray-500">Latin</div>
-    <div lang="en" class="text-[1.05rem] leading-snug text-gray-800">Our mind has learned to understand this sentence.</div>
-  </div>
-</div>
-
-<div class="flex flex-col items-center">
-  <img src="./assets/reading.jpg" class="w-full rounded-lg object-cover max-h-[320px]" alt="A person reading a book, effortlessly parsing a complex language" />
-  <div class="text-[.5rem] text-gray-400 mt-2 text-center leading-tight">
-    Photo by <a href="https://www.pexels.com/@silverkblack/" target="_blank" rel="noopener noreferrer">Vitaly Gariev</a> on <a href="https://www.pexels.com/@silverkblack/" target="_blank" rel="noopener noreferrer">Pexels</a>
-  </div>
-</div>
-
-</div>
-
----
-section: why-learn-representations
----
-
-# Choosing Suitable Data Representations
-
-## Recap Lecture 1
-
-<div class="mt-8 grid grid-cols-3 gap-5">
-  <div class="min-h-[300px] rounded-xl border p-4">
-    <h3>Images</h3>
-    <Lecture1AppleMatrixRepresentation :click-index="1" />
-  </div>
-
-  <div class="min-h-[300px] rounded-xl border p-4">
-    <h3>Math</h3>
-    <div class="flex min-h-[238px] flex-col text-center">
-      <div class="flex flex-1 flex-col items-center justify-center">
-        <div v-click="2" class="rounded border border-gray-200 bg-gray-50 px-3 py-2 font-mono text-sm tracking-wide text-gray-700">
-          XLVII + LXXVIII = ?
-        </div>
-        <div v-click="3" class="mt-5 font-mono text-sm text-blue-800">
-          47 + 78 = 125
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="min-h-[300px] rounded-xl border p-4">
-    <h3>Places</h3>
-    <div v-click="4" class="flex min-h-[238px] flex-col items-center text-center">
-      <div class="mt-3 text-xs uppercase tracking-wide text-gray-500">
-        Coordinates
-      </div>
-      <div class="mt-1 break-all font-mono text-sm leading-tight text-gray-700">
-        50°43′57.73″ N,<br />
-        7°06′16.63″ E
-      </div>
-      <div v-click="5" class="mt-5">
-        <div class="text-xs uppercase tracking-wide text-gray-500">
-          Place
-        </div>
-        <div class="mt-1 text-lg font-semibold text-blue-800">
-          Hofgarten, Bonn, Germany
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+<div class="self-center px-16 text-[1.15rem] leading-snug italic text-[#00457c]">How do we design neural networks that exploit the structure of data?</div>
 
 <!--
-Let me show this with a few examples. A computer usually sees an image as a matrix of numbers, often between 0 and 255.
-[click]
-But when we represent those numbers as intensities of light, it becomes much easier for us to see structure in the raw data. Both are valid representations of the same underlying object.
-[click]
-What is the result of this addition in Roman numerals?
-[click]
-It is much easier to do math with Arabic numerals. And the shift from Roman numerals to Arabic numerals took roughly 300 to 600 years in the Western world. That gives us a sense of how hard it can be to move to a better but unfamiliar representation.
-[click]
-Similarly, coordinates are great for databases, but they are hard to read. Place descriptions are easier for people to understand, but they can be ambiguous.
+Block I: architectures. Dimension of model design: how do we process and represent structured data?
+Takeaway: transformers are general-purpose architectures for processing tokens (words, image patches, temporal observations, ...).
 -->
 
 ---
-section: why-learn-representations
+section: architectures
+routeAlias: s1-1
 ---
 
-# Learning Feature Representations
-
-<img
-  src="./assets/feature_learning.svg"
-  class="w-full h-[360px] object-contain"
-  alt="Training data guides a deep learning model to learn feature representations for classification"
-/>
-
----
-section: why-learn-representations
----
-
-# Timeline and Evolution of Deep Learning
-
-<div class="mt-4">
-  <div class="flex items-center mb-4">
-    <div class="flex-1 bg-[#00457c] text-white text-[.72rem] font-semibold px-4 py-1.5 rounded-l">&lt;2012</div>
-    <div class="flex-1 bg-[#0f7d5c] text-white text-[.72rem] font-semibold px-4 py-1.5 text-center border-l border-white/30">2015 onwards</div>
-    <div class="flex-1 bg-[#6f2d7f] text-white text-[.72rem] font-semibold px-4 py-1.5 text-right rounded-r border-l border-white/30">&gt;2020 →</div>
-  </div>
-
-  <table class="w-full text-[.75rem] border-collapse">
-    <thead>
-      <tr>
-        <th class="bg-[#00457c] !text-white text-left px-3 py-2 font-semibold w-1/3">Classic Machine Learning</th>
-        <th class="bg-[#0f7d5c] !text-white text-left px-3 py-2 font-semibold w-1/3 border-l border-white/30">Supervised Deep Learning</th>
-        <th class="bg-[#6f2d7f] !text-white text-left px-3 py-2 font-semibold w-1/3 border-l border-white/30">Self-Supervised Learning</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr class="border-b border-gray-200">
-        <td class="px-3 py-2 align-top bg-[#00457c]/5"><strong>Feature Design:</strong> Which features extract the most information?</td>
-        <td class="px-3 py-2 align-top border-l border-gray-200 bg-[#0f7d5c]/5"><strong>Model Design:</strong> Which architecture is best for my tensors?</td>
-        <td class="px-3 py-2 align-top border-l border-gray-200 bg-[#6f2d7f]/5"><strong>Loss Design:</strong> Which loss function or training strategy?</td>
-      </tr>
-      <tr class="border-b border-gray-200">
-        <td class="px-3 py-2 bg-[#00457c]/10"><strong>Data:</strong> small labelled</td>
-        <td class="px-3 py-2 border-l border-gray-200 bg-[#0f7d5c]/10"><strong>Data:</strong> large labelled</td>
-        <td class="px-3 py-2 border-l border-gray-200 bg-[#6f2d7f]/10"><strong>Data:</strong> large unlabelled</td>
-      </tr>
-      <tr class="border-b border-gray-200">
-        <td class="px-3 py-2 bg-[#00457c]/5"><strong>Models:</strong> Random Forest, Boosting, Lin. Regression</td>
-        <td class="px-3 py-2 border-l border-gray-200 bg-[#0f7d5c]/5"><strong>Models:</strong> MLPs, CNNs, RNNs</td>
-        <td class="px-3 py-2 border-l border-gray-200 bg-[#6f2d7f]/5"><strong>Model:</strong> Transformers</td>
-      </tr>
-      <tr>
-        <td class="px-3 py-2 text-[.68rem] italic font-semibold" style="color:#00457c">Covered in Lectures 3 &amp; 4</td>
-        <td class="px-3 py-2 border-l border-gray-200 text-[.68rem] italic font-semibold" style="color:#0f7d5c">Covered in Lectures 5 &amp; 6</td>
-        <td class="px-3 py-2 border-l border-gray-200 text-[.68rem] italic font-semibold" style="color:#6f2d7f">Covered from Lecture 7 onwards</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
+# Recap: Multilayer Perceptrons
 
 <!--
-Historical framing: three eras of machine learning, defined by the central design question.
-Classic ML: features are hand-designed. Supervised DL: architecture is the design choice. Self-supervised: the loss/training strategy is the key decision.
+1.1 placeholder. Intended content: Fully connected networks · intermediate representations · limits for structured data · architectural inductive biases.
+Insert content slides after this one with `section: architectures`.
 -->
 
 ---
-section: why-learn-representations
+section: architectures
+routeAlias: s1-2
 ---
 
-# Image Classification
+# Convolutional Neural Networks (CNNs)
 
-<img
-  src="./assets/classification.svg"
-  class="w-full h-[360px] object-contain"
-  alt="An image classification model maps an image tensor to a vector of class probabilities"
-/>
+<CnnIntro />
 
 ---
-section: why-learn-representations
+section: architectures
 ---
 
-# Image Segmentation
+# Multi-layer Perceptrons can’t process spatial context
 
-<img
-  src="./assets/segmentation.svg"
-  class="w-full h-[360px] object-contain"
-  alt="An image segmentation model maps an image tensor to class predictions at each pixel"
-/>
+<CnnMlpLimits />
 
 ---
-section: why-learn-representations
+section: architectures
 ---
 
-# Object Detection
+# Convolutions integrate data from neighboring pixels
 
-<img
-  src="./assets/object_detection.svg"
-  class="w-full h-[360px] object-contain"
-  alt="An object detection model maps an image tensor to bounding boxes described by position, height, and width"
-/>
+<CnnConvolution />
 
 ---
-section: why-learn-representations
+section: architectures
 ---
 
-# Time Series Classification
+# Pooling aggregate features from neighboring pixels
 
-<img
-  src="./assets/time_series.svg"
-  class="w-full h-[360px] object-contain"
-  alt="Models classify time series and image time series using their temporal and channel dimensions"
-/>
-
+<CnnPooling />
 
 ---
-section: why-learn-representations
+section: architectures
 ---
 
-# Overview: Deep Model Architectures
+# Convolutional Neural Network (CNNs) – 1990s to 2000s
 
-## Lab 4 Content
-
-<img src="./assets/architectures.svg" />
+<CnnArchitecture />
 
 ---
-section: why-learn-representations
+section: architectures
 ---
 
-# Recap: Learned Representations
+# Calculation Example: Convolution and Max Pooling
 
-<div class="grid grid-cols-2 gap-8 mt-6 items-center">
+<CnnExercise />
 
-<ul class="flex flex-col gap-4 text-[.85rem] leading-snug">
-  <li>Good representations make difficult problems easier.</li>
-  <li>In classic machine learning, we manually select data and engineer features to be a good representation of the problem.</li>
-  <li>Deep learning models learn a feature representation that is then well-suited for a final linear classification with logistic regression.</li>
-</ul>
+<!--
+Solution: convolution: 5
+Solution: pooling: 5-8-6-9
+-->
 
-<img
-  src="./assets/model.svg"
-  class="w-full h-[300px] object-contain"
-  alt="A deep learning model transforms an input tensor through layers into an output tensor"
-/>
+---
+section: architectures
+---
 
+# Calculation solution: Convolution and Max Pooling
+
+<CnnSolution />
+
+<!--
+Solution: convolution: 5
+Solution: pooling: 5-8-6-9
+convolution 39/9
+-->
+
+---
+section: architectures
+---
+
+# Batch Normalization and Residual Skip Connections
+
+<CnnBatchNormSkip />
+
+---
+section: architectures
+---
+
+# Residual Convolutional Neural Networks (ResNets) - 2015
+
+<CnnResNet />
+
+---
+section: architectures
+routeAlias: s1-3
+---
+
+# Recurrent Neural Networks (RNNs)
+
+<!--
+1.3 placeholder. Intended content: Sequential data · recurrence and hidden states · temporal representations · satellite image time series · limits of recurrent processing.
+Insert content slides after this one with `section: architectures`.
+-->
+
+---
+section: architectures
+routeAlias: s1-4
+---
+
+# From CNNs to Vision Transformers
+
+<VitFromCnns />
+
+---
+section: architectures
+---
+
+# One convolution sees only a local „field of view“
+
+<VitReceptiveField />
+
+---
+section: architectures
+---
+
+# Attention allows contextual information in one layer
+
+<VitAttentionContext />
+
+---
+section: architectures
+---
+
+# Vision Transformer Models (ViT) - 2020
+
+<VitModel />
+
+---
+section: architectures
+---
+
+# Transformer Attention – Keys Queries Values
+
+<VitKeysQueriesValues />
+
+---
+section: architectures
+---
+
+# Transformers – Attention Scores
+
+<VitAttentionScores />
+
+---
+section: architectures
+---
+
+# Transformers – Attention Calculation
+
+<VitAttentionCalculation />
+
+---
+section: architectures
+---
+
+# Transformers – Self-Attention Module
+
+<VitSelfAttention />
+
+---
+section: architectures
+---
+
+# Transformers – Multi-head Self-Attention MHSA
+
+<VitMultiHead />
+
+---
+section: architectures
+---
+
+# Transformers – Layers of MHSA & Feed Forward MLPs
+
+<VitTransformerBlock />
+
+---
+section: architectures
+routeAlias: s1-5
+---
+
+# Transformers – Full architecture
+
+<TransformerFull />
+
+---
+section: architectures
+routeAlias: s1-6
+---
+
+# Vision Transformers (ViTs)
+
+<!--
+1.6 placeholder. Intended content: Language tokens to image tokens · patch embeddings · spatial positional information · tokens for other modalities.
+Insert content slides after this one with `section: architectures`.
+-->
+
+---
+section: architectures
+routeAlias: takeaway-1
+---
+
+# Takeaway: Architectures
+
+<!--
+Block 1 takeaway placeholder.
+-->
+
+---
+layout: bonn-section
+sectionColor: "#00457c"
+section: self-supervised-learning
+sectionTitle: 2 Self-Supervision
+routeAlias: part-2
+---
+
+# <span class="block text-[1.05rem] font-semibold opacity-75 mb-3">Part 2</span>Supervised and Self-Supervised Learning
+
+<div class="self-center px-16 text-[1.15rem] leading-snug italic text-[#00457c]">How can we learn structure and patterns from the data itself?</div>
+
+<!--
+Block II: learning objectives, separate from architecture. A CNN or transformer can be trained supervised, by reconstruction, or contrastively.
+Two families: reconstruction-based (predict / reconstruct information) and contrastive (similarities and differences).
+Takeaway: the learning signal can be constructed from the data itself. Multimodal learning leads into Block III.
+-->
+
+---
+section: self-supervised-learning
+routeAlias: s2-1
+---
+
+# Recap: Supervised Representation Learning
+
+<!--
+2.1 placeholder. Intended content: Inputs and external labels · prediction and loss · intermediate representations · task-specific representations · cost of annotation.
+Insert content slides after this one with `section: self-supervised-learning`.
+-->
+
+---
+section: self-supervised-learning
+routeAlias: s2-2
+---
+
+# Autoencoders: Learning through Reconstruction
+
+<!--
+2.2 placeholder. Intended content: Encoder-decoder · latent representations · reconstruction objectives · link to PCA · learning without external labels.
+Insert content slides after this one with `section: self-supervised-learning`.
+-->
+
+---
+section: self-supervised-learning
+routeAlias: s2-3
+---
+
+# Masked Language Modeling
+
+<!--
+2.3 placeholder. Intended content: Learning from incomplete observations · masking tokens · predicting from context · BERT · (briefly) next-token prediction.
+Insert content slides after this one with `section: self-supervised-learning`.
+-->
+
+---
+section: self-supervised-learning
+routeAlias: s2-4
+---
+
+# Masked Autoencoding in Vision
+
+<!--
+2.4 placeholder. Intended content: Masking image patches · reconstructing missing information · MAE · relation to autoencoders and masked language modeling.
+Insert content slides after this one with `section: self-supervised-learning`.
+-->
+
+---
+section: self-supervised-learning
+routeAlias: s2-5
+---
+
+# Contrastive Learning
+
+<!--
+2.5 placeholder. Intended content: Similarity and dissimilarity · positive and negative pairs · augmentation · embedding similarity · contrastive objectives · SimCLR.
+Insert content slides after this one with `section: self-supervised-learning`.
+-->
+
+---
+section: self-supervised-learning
+routeAlias: s2-6
+---
+
+# Multimodal Contrastive Learning
+
+<!--
+2.6 placeholder. Intended content: Relationships across modalities · modality-specific encoders · shared embedding space · CLIP · transition to multimodal geospatial learning.
+Insert content slides after this one with `section: self-supervised-learning`.
+-->
+
+---
+section: self-supervised-learning
+routeAlias: takeaway-2
+---
+
+# Takeaway: Self-Supervised Learning
+
+<!--
+Block 2 takeaway placeholder.
+-->
+
+---
+layout: bonn-section
+sectionColor: "#00457c"
+section: foundation-models
+sectionTitle: 3 Foundation Models
+routeAlias: part-3
+---
+
+# <span class="block text-[1.05rem] font-semibold opacity-75 mb-3">Part 3</span>Geospatial Foundation Models
+
+<div class="self-center px-16 text-[1.15rem] leading-snug italic text-[#00457c]">How can we learn reusable representations from large-scale, multimodal geospatial data?</div>
+
+<!--
+Block III: brings architectures (Block I) and objectives (Block II) together with large-scale, multimodal geospatial data.
+Focus on the models: architecture choices, pretraining strategies, data modalities, learning objectives.
+Scope: Earth embeddings and location encoders belong to Lecture 7, not here.
+-->
+
+---
+section: foundation-models
+routeAlias: s3-1
+---
+
+# From Task-Specific Models to Foundation Models
+
+<!--
+3.1 placeholder. Intended content: Task-specific supervised learning · large-scale pretraining · general-purpose representations · reuse across downstream tasks.
+Insert content slides after this one with `section: foundation-models`.
+-->
+
+---
+section: foundation-models
+routeAlias: s3-2
+---
+
+# Self-Supervised Learning on Geospatial Data
+
+<!--
+3.2 placeholder. Intended content: Abundant observations, scarce labels · spatial, temporal and spectral structure · multiple sensors, same location · constructing learning signals.
+Insert content slides after this one with `section: foundation-models`.
+-->
+
+---
+section: foundation-models
+routeAlias: s3-3
+---
+
+# SatMAE
+
+<!--
+3.3 placeholder. Intended content: Masked autoencoding for satellite imagery · multispectral and temporal observations · adapting vision foundation models to remote sensing.
+Insert content slides after this one with `section: foundation-models`.
+-->
+
+---
+section: foundation-models
+routeAlias: s3-4
+---
+
+# CROMA
+
+<!--
+3.4 placeholder. Intended content: Optical and radar imagery · multimodal contrastive learning · masked reconstruction · combining objectives.
+Insert content slides after this one with `section: foundation-models`.
+-->
+
+---
+section: foundation-models
+routeAlias: s3-5
+---
+
+# MMEarth
+
+<!--
+3.5 placeholder. Intended content: Multimodal geospatial pretraining · predicting complementary modalities · multimodal reconstruction · convolutional alternative to transformers.
+Insert content slides after this one with `section: foundation-models`.
+-->
+
+---
+section: foundation-models
+routeAlias: s3-6
+---
+
+# DOFA
+
+<!--
+3.6 placeholder. Intended content: Different EO sensors · different bands and wavelengths · sensor-flexible architecture · wavelength-conditioned components.
+Insert content slides after this one with `section: foundation-models`.
+-->
+
+---
+section: foundation-models
+routeAlias: s3-7
+---
+
+# Geospatial Multimodal Learning
+
+<!--
+3.7 placeholder. Intended content: Many observations of one geographic reality · optical, radar, elevation, environmental variables · spatial, temporal, spectral relations · fusion and alignment · comparing approaches.
+Insert content slides after this one with `section: foundation-models`.
+-->
+
+---
+section: foundation-models
+routeAlias: s3-8
+---
+
+# Using Pretrained Foundation Models
+
+<!--
+3.8 placeholder. Intended content: Frozen encoders · feature extraction · linear probing · fine-tuning · transfer learning · downstream applications.
+Insert content slides after this one with `section: foundation-models`.
+-->
+
+---
+section: foundation-models
+routeAlias: takeaway-3
+---
+
+# Takeaway: Geospatial Foundation Models
+
+<!--
+Block 3 takeaway placeholder.
+-->
+
+---
+section: closing
+sectionTitle: Closing
+---
+
+# Summary
+
+<!--
+Summary placeholder: architecture, learning objective, and training data/modalities, and how geospatial foundation models combine them into reusable representations.
+-->
+
+---
+section: closing
+---
+
+# Next: Earth Embeddings
+
+<div class="mt-8 border-l-4 border-[#f2c300] pl-4 text-[1.2rem] leading-snug font-semibold text-[#00457c]">
+We have learned how to construct and train models that produce meaningful representations of geospatial observations. In the next lecture, we will investigate how these representations can be used to represent the Earth itself.
 </div>
+
+<!--
+Lecture 6: how representations are learned. Lecture 7: how the Earth itself is represented through learned embeddings.
+-->
+
+---
+layout: learning-outcomes
+mode: after
+meeting: lecture-06
+section: closing
+sectionTitle: Closing
+---
+
+# Revisit the learning outcomes

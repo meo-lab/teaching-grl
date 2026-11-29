@@ -1,0 +1,16 @@
+/* Diagrams converted from PowerPoint (components/architectures).
+   The figure takes the height left below the slide title. */
+.bonn-content:has(> .pptx-figure) {
+  display: flex;
+  flex-direction: column;
+}
+.pptx-figure {
+  display: block;
+  flex: 1 1 0;
+  min-height: 0;
+  /* use part of the slide's side padding: the diagrams are wide */
+  width: calc(100% + 80px);
+  margin: 0 -40px;
+  overflow: visible;
+}
+.pptx-figure text { font-family: 'Exo 2', Arial, sans-serif; }
