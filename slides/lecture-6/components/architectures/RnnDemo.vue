@@ -148,7 +148,6 @@ function pFill(p: number) {
         fill="none" stroke="#ff7900" stroke-width="1.5" marker-end="url(#rn-arrow)"
       />
       <text :x="RX + CH * C + 60 + H * C + 63" :y="IY + 20 + H * C + 32" class="sub" text-anchor="middle" fill="#b35500">next step</text>
-      <text :x="RX" :y="IY + 128" class="note">The same W, U, b at every time step: weight sharing over time.</text>
 
       <!-- output: mean of h → linear → softmax -->
       <text :x="RX" :y="PY - 5" class="hd">mean(h₁ … hₜ) → linear 4 → 4 → softmax</text>

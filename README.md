@@ -16,7 +16,7 @@ This checklist tracks the remaining work required to prepare the course.
 - [x] Lecture 3 — Data Representations
 - [x] Lecture 4 — Machine Learning on Data Representations
 - [x] Lecture 5 — Generalization
-- [ ] Lecture 6 — Deep Architectures and Self-Supervised Learning (scaffold)
+- [ ] Lecture 6 — Learning from Structured Data
 - [ ] Lecture 7 — Earth Embeddings
 - [ ] Lecture 8 — Self-Supervised Deep Learning (placeholder)
 - [ ] Lecture 9 — Geospatial Embeddings (placeholder)

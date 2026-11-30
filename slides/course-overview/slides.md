@@ -218,7 +218,7 @@ Interactive activities reinforce the lecture through self-directed, collaborativ
 
 <CourseResource resource="lecture-6" href="./6-self-supervised-learning/" class="phase-content-tile no-underline text-current hover:bg-gray-50">
 <h3>Lecture 6</h3>
-<strong>Deep Architectures and Self-Supervised Learning</strong><br><span class="text-[.58rem] leading-snug text-gray-500 italic font-normal">Learning general-purpose representations</span>
+<strong>Learning from Structured Data</strong><br><span class="text-[.58rem] leading-snug text-gray-500 italic font-normal">From deep architectures to self-supervised learning</span>
 </CourseResource>
 
 <CourseResource resource="lecture-7" href="./7-earth-embeddings/" class="phase-content-tile no-underline text-current hover:bg-gray-50">

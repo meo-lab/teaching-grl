@@ -111,9 +111,8 @@ import SvgMath from './SvgMath.vue'
     </div>
 
     <div class="gate-rule">
-      <span>Each sigmoid gate q has learned weights:</span>
+      <span>Each gate:</span>
       <SvgMath tex="q_t=\sigma(W_qx_t+U_qh_{t-1}+b_q)" :size="17" color="#00457c" />
-      <span>Gates can preserve information and gradient flow.</span>
     </div>
   </div>
 </template>

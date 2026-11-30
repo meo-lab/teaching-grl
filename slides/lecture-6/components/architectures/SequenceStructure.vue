@@ -85,11 +85,11 @@ const months = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D']
       <div class="seq">
         <span v-for="(v, i) in win" :key="i" :style="{ background: `rgb(${Math.round(255 - 211 * v)}, ${Math.round(255 - 95 * v)}, ${Math.round(255 - 211 * v)})`, color: v > 0.6 ? '#fff' : '#1f2328' }">{{ v.toFixed(2) }}</span>
       </div>
-      <span class="cap">window of 8 time steps · neighbours differ by <b>{{ neighbourDiff }}</b> on average</span>
+      <span class="cap">8 time steps · neighbours differ by <b>{{ neighbourDiff }}</b></span>
     </div>
     <div class="controls">
       <button class="btn" :class="{ on: shuffled }" @click="shuffled = !shuffled">{{ shuffled ? '↺ restore order' : '⤨ shuffle time steps' }}</button>
-      <span class="hint">{{ shuffled ? 'same 146 values, random order: no season, no trend' : 'synthetic NDVI of a crop field, every 5 days for two years · hover to move the window' }}</span>
+      <span class="hint">{{ shuffled ? 'random order: no season, no trend' : 'synthetic NDVI of a crop field, two years · hover to move the window' }}</span>
     </div>
   </div>
 </template>

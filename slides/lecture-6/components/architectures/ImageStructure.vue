@@ -102,12 +102,12 @@ const boxStyle = computed(() => ({
         <div class="zgrid">
           <span v-for="(v, i) in patch" :key="i" :style="{ background: `rgb(${v},${v},${v})`, color: v > 140 ? '#1f2328' : '#fff' }">{{ v }}</span>
         </div>
-        <div class="zcap">8 × 8 patch · neighbours differ by <b>{{ neighbourDiff }}</b> on average</div>
+        <div class="zcap">8 × 8 patch · neighbours differ by <b>{{ neighbourDiff }}</b></div>
       </div>
     </div>
     <div class="controls">
       <button class="btn" :class="{ on: shuffled }" @click="shuffled = !shuffled">{{ shuffled ? '↺ restore image' : '⤨ shuffle pixels' }}</button>
-      <span class="hint">{{ shuffled ? 'same 57,600 values, fixed random order: the structure is gone' : 'hover over the image to inspect pixel values' }}</span>
+      <span class="hint">{{ shuffled ? 'same values, random order: the structure is gone' : 'hover to inspect pixel values' }}</span>
     </div>
     <div class="credit">Photo (cropped): Poppelsdorfer Schloss, Wolkenkratzer, CC BY-SA 3.0, Wikimedia Commons</div>
   </div>

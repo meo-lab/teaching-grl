@@ -54,7 +54,7 @@ const sub = (n: number) => '₀₁₂₃₄₅₆'[n]
       <template v-if="mode === 'memory'">
         <rect x="34" y="326" width="772" height="72" rx="12" class="memory-note" />
         <text x="57" y="356" class="note-lead">A compact final memory</text>
-        <text x="57" y="382" class="note-text">Earlier information reaches the last step through repeated state updates.</text>
+        <text x="57" y="382" class="note-text">Earlier inputs reach the end only through repeated updates.</text>
       </template>
 
       <g v-if="mode === 'attention'" v-click="1" class="attention-layer">
@@ -89,11 +89,6 @@ const sub = (n: number) => '₀₁₂₃₄₅₆'[n]
           <div class="attention-vector"><i v-for="time in times" :key="`weight-${time}`">α{{ sub(time) }}</i></div>
         </div>
         <SvgMath tex="z=\alpha V=\sum_{i=1}^{6}\alpha_i h_i" :size="13" color="#153b65" />
-        <div class="mechanism-summary">
-          <SvgMath tex="z=\operatorname{softmax}(qK)V" :size="13" color="#153b65" />
-          <SvgMath tex="K=[h_1,\ldots,h_6],\quad V=K^\top" :size="10" color="#516575" />
-          <SvgMath tex="q=c_6^\top" :size="10" color="#516575" />
-        </div>
       </div>
     </aside>
   </div>

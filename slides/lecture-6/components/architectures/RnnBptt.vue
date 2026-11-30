@@ -91,7 +91,6 @@ const backwardPath = (step: number) => {
     <div class="equation">
       <SvgMath tex="U=\lambda I\quad\Longrightarrow\quad \lVert g_k\rVert=|\lambda|^{6-k}\lVert g_6\rVert" :size="17" color="#102c4b" />
       <div class="meaning"><strong :class="regime.toLowerCase()">{{ regime }}:</strong> |λ| &lt; 1 shrinks · |λ| = 1 preserves · |λ| &gt; 1 grows</div>
-      <div class="caveat">Linear toy model; nonlinear RNNs also multiply by activation derivatives.</div>
     </div>
   </div>
 </template>

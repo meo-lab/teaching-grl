@@ -13,7 +13,13 @@ const props = defineProps({
 // MathML output on purpose: KaTeX's HTML output uses position:relative spans, which Safari/WebKit
 // draws at the wrong place inside SVG <foreignObject> (formulas pile up in the figure's top-left corner).
 // Native MathML has no positioned boxes and renders correctly in Safari, Chrome and Firefox.
-const html = computed(() => katex.renderToString(props.tex, { throwOnError: false, displayMode: false, output: 'mathml' }))
+// Chrome's MathML ignores mathvariant="double-struck" (\mathbb{R} would show as R), so
+// replace such letters by their Unicode double-struck characters (ℝ, ℕ, ...).
+const doubleStruck = { C: 'ℂ', H: 'ℍ', N: 'ℕ', P: 'ℙ', Q: 'ℚ', R: 'ℝ', Z: 'ℤ' }
+const ds = c => doubleStruck[c] || String.fromCodePoint(0x1D538 + c.charCodeAt(0) - 65)
+const html = computed(() => katex
+  .renderToString(props.tex, { throwOnError: false, displayMode: false, output: 'mathml' })
+  .replace(/<mi mathvariant="double-struck">([A-Z])<\/mi>/g, (_, c) => `<mi mathvariant="normal">${ds(c)}</mi>`))
 </script>
 
 <template>

@@ -9,7 +9,7 @@ const lines = () => mlpCode.value.split('\n').length
 <template>
   <div class="mce" @click.stop @dblclick.stop>
     <div class="head">
-      <span>PyTorch: add nn.Linear / nn.Sigmoid lines, the graph follows</span>
+      <span>Edit the PyTorch code: the graph follows</span>
       <button @click.stop="mlpCode = DEFAULT_MLP_CODE">reset</button>
     </div>
     <textarea

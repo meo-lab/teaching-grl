@@ -227,7 +227,7 @@ const SEL = [
         <tspan> = </tspan><tspan font-weight="700">{{ output[pos] }}</tspan>
       </text>
     </template>
-    <text v-else x="0" :y="IY + IS + 42" class="sub">press ▶ play: the kernel slides over every position, multiplies and sums</text>
+    
 
     <!-- controls -->
     <g v-for="b in buttons" :key="b.x" class="btn" :class="{ accent: b.accent }" @click="b.fn">

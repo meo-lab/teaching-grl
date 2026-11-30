@@ -194,7 +194,6 @@ const isGlobal = computed(() => size.value === IN)
       <text :x="MX" :y="IY + 162" class="note">stride = size (no overlap)</text>
       <text :x="MX" :y="IY + 180" class="note">output: ⌊{{ IN }} / {{ size }}⌋ = <tspan font-weight="700">{{ OUT }}</tspan> per side</text>
     </template>
-    <text :x="MX" :y="IY + 216" class="note">learnable weights: <tspan font-weight="700">0</tspan></text>
 
     <!-- output -->
     <g v-for="(v, o) in output" :key="`o${OUT}-${o}`" style="cursor:pointer" @mouseenter="hoverOut = o" @mouseleave="hoverOut = -1" @click="clickOut(o)">
@@ -218,14 +217,14 @@ const isGlobal = computed(() => size.value === IN)
         <tspan> = </tspan><tspan font-weight="700">{{ fmt(output[pos]) }}</tspan>
       </text>
     </template>
-    <text v-else x="0" :y="IY + IS + 40" class="sub">press ▶ play: each window is reduced to a single number</text>
+    
 
     <!-- controls -->
     <g v-for="b in buttons" :key="b.x" class="btn" :class="{ accent: b.accent }" @click="b.fn">
       <rect :x="b.x" :y="IY + IS + 62" :width="b.w" height="26" rx="6" />
       <text :x="b.x + b.w / 2" :y="IY + IS + 80" text-anchor="middle">{{ b.label }}</text>
     </g>
-    <text x="238" :y="IY + IS + 80" class="note">click an output cell to compute just that one</text>
+    <text x="238" :y="IY + IS + 80" class="note">click an output cell to compute it</text>
   </svg>
 </template>
 

@@ -14,15 +14,16 @@ subhead: Lecture 6
 home: ../
 ---
 
-# Deep Architectures and Self-Supervised Learning
+# Learning from Structured Data
 
-## How do we learn general-purpose representations from geospatial data?
+## From Deep Architectures to Self-Supervised Learning
 
 <!--
+Guiding question: how do we learn general-purpose representations from geospatial data?
 Lecture 5 ended with scaling laws and next-token prediction as a self-supervised objective.
-Lecture 6 brings together three dimensions of designing a representation learning model:
-architecture (how do we process structured data?), learning objective (which learning signal?),
-and training data and modalities (what do we learn from?). Geospatial foundation models combine all three.
+Lecture 6 has two parts, two dimensions of designing a representation learning model:
+architecture (Part 1: how do we process structured data?) and learning objective
+(Part 2: which learning signal, if there are no labels?). Together with large data they give foundation models.
 Lecture 7 (Earth Embeddings) follows: how the Earth itself is represented through learned embeddings.
 -->
 
@@ -56,13 +57,12 @@ sectionTitle: Opening
 <strong>Explain</strong> how contrastive learning constructs embedding spaces from similarities and differences between observations.
 </LearningOutcome>
 
-<LearningOutcome id="geospatial-foundation-models">
-<strong>Explain</strong> how geospatial foundation models combine architectures, self-supervision and multimodal data into reusable representations.
+<LearningOutcome id="pretraining-transfer">
+<strong>Explain</strong> how self-supervised pre-training yields reusable representations for downstream tasks (linear probing, fine-tuning).
 </LearningOutcome>
 
 <!--
-Outcomes 1–2: Part 1, deep neural network architectures. Outcomes 3–5: Part 2, supervised and self-supervised learning.
-Outcome 6: Part 3, geospatial foundation models.
+Outcomes 1–2: Part 1, deep neural network architectures. Outcomes 3–6: Part 2, supervised and self-supervised learning (outcome 6: transfer of pre-trained representations).
 Students rate their understanding now and again at the end of the lecture.
 -->
 
@@ -70,16 +70,16 @@ Students rate their understanding now and again at the end of the lecture.
 section: opening
 ---
 
-# Today: Three Parts
+# Today: Two Parts
 
-<div class="grid grid-cols-3 gap-5 mt-8">
+<div class="grid grid-cols-2 gap-6 mt-8">
 
 <Link to="part-1" class="!border-0 no-underline text-current">
 <div class="h-full p-4 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100">
 <div class="w-9 h-9 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold">1</div>
 <div class="font-semibold text-[1.05rem] mt-3 leading-snug text-[#00457c]">Deep Neural Network Architectures</div>
 <div class="text-sm italic mt-2 opacity-80">How do we design neural networks that exploit the structure of data?</div>
-<div class="text-sm mt-3 leading-relaxed">MLPs · CNNs · RNNs · attention · transformers · vision transformers</div>
+<div class="text-sm mt-3 leading-relaxed">MLPs · CNNs · RNNs and LSTMs · attention · Transformer encoder · CNN vs. Vision Transformer</div>
 </div>
 </Link>
 
@@ -92,20 +92,11 @@ section: opening
 </div>
 </Link>
 
-<Link to="part-3" class="!border-0 no-underline text-current">
-<div class="h-full p-4 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100">
-<div class="w-9 h-9 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold">3</div>
-<div class="font-semibold text-[1.05rem] mt-3 leading-snug text-[#00457c]">Geospatial Foundation Models</div>
-<div class="text-sm italic mt-2 opacity-80">How can we learn reusable representations from large-scale, multimodal geospatial data?</div>
-<div class="text-sm mt-3 leading-relaxed">SatMAE · CROMA · MMEarth · DOFA · multimodal learning · using pretrained models</div>
-</div>
-</Link>
-
 </div>
 
 <!--
-Three dimensions of model design: architecture (Part 1), learning objective (Part 2), training data and modalities (Part 3).
-Geospatial foundation models bring these dimensions together.
+Two dimensions of model design: the architecture (Part 1) and the learning objective (Part 2).
+Together with large, diverse data they lead to foundation models (end of Part 2); geospatial models and Earth embeddings follow in Lecture 7.
 The cards link to the part dividers via routeAlias, so inserting slides does not break them.
 -->
 
@@ -134,7 +125,7 @@ layout: bonn-two-cols-header
 
 # Recap: Multilayer Perceptrons
 
-## Stack logistic regressions: the outputs of one layer are the inputs of the next.
+## Stacked logistic regressions: each layer feeds the next.
 
 ::left::
 
@@ -146,9 +137,9 @@ layout: bonn-two-cols-header
 
 <div class="text-[.78rem]">
 
-**Hidden layer:** $\mathbf h = \sigma\left(\mathbf W_1\mathbf x\right)$, logistic regressions on $\mathbf x$
+**Hidden layer:** $\mathbf h = \sigma\left(\mathbf W_1\mathbf x\right)$
 
-**Output layer:** $p = \sigma\left(\mathbf w_2^\top\mathbf h\right)$, a logistic regression on $\mathbf h$
+**Output layer:** $p = \sigma\left(\mathbf w_2^\top\mathbf h\right)$
 
 <div class="mt-3">
   <MlpCodeEditor />
@@ -170,7 +161,7 @@ layout: bonn-two-cols-header
 
 # Recap: Inductive Biases and Generalization
 
-## Generalization requires inductive bias: choose a model that suits the data.
+## Generalization needs inductive bias: a model that suits the data.
 
 ::left::
 
@@ -178,9 +169,9 @@ layout: bonn-two-cols-header
 
 **From lecture 5**
 
-- Training fit alone cannot explain generalization: many models fit the training data equally well.
-- **Inductive biases** decide which of these solutions training selects.
-- Sources: **architecture**, regularization, optimization, data and augmentation.
+- Many models fit the training data equally well.
+- **Inductive biases** decide which one training selects.
+- Sources: **architecture**, regularization, optimization, data.
 
 </div>
 
@@ -190,21 +181,15 @@ layout: bonn-two-cols-header
 
 **Today: the architecture as inductive bias**
 
-Images have structure: a pattern means the same, wherever it appears.
+A pattern means the same wherever it appears.
 
-- **Locality:** small kernels look at neighboring pixels.
-- **Weight sharing:** the same kernel at every position → **translation equivariance**.
-- **Pooling:** summarizes positions → (approximate) **translation invariance**.
-
-</div>
-
-::bottom::
-
-<div class="mt-2 rounded-lg bg-gray-100 px-5 py-2 text-center text-[.8rem]">
-
-One way to improve generalization: an **architecture that suits the data**. CNNs encode translation equivariance.
+- **Locality:** small kernels see neighboring pixels.
+- **Weight sharing:** same kernel everywhere → **translation equivariance**.
+- **Pooling:** approximate **translation invariance**.
 
 </div>
+
+
 
 <!--
 Bridge from lecture 5 (generalization, inductive biases) to today's architectures.
@@ -221,7 +206,7 @@ layout: bonn-two-cols-header
 
 # Structure in Data: Images
 
-## An image is not just a list of numbers: where a pixel is matters.
+## An image is more than a list of numbers: position matters.
 
 ::left::
 
@@ -231,11 +216,9 @@ layout: bonn-two-cols-header
 
 <div class="text-[.72rem]">
 
-**Images: pixels on a grid, with spatial structure**
-
-- **Neighboring pixels are similar** (hover over the photo)
+- **Neighboring pixels are similar**
 - **Local patterns:** edges, corners, textures
-- **Patterns appear anywhere:** a roof is a roof, wherever it is (translation)
+- **Patterns appear anywhere:** a roof is a roof
 - **Hierarchy:** edges → parts → objects
 - **Channels:** RGB or many spectral bands
 
@@ -245,7 +228,7 @@ layout: bonn-two-cols-header
 
 <div class="mt-2 rounded-lg bg-gray-100 px-5 py-2 text-center text-[.8rem]">
 
-Shuffle the pixels: the image is gone, yet an **MLP would learn just as well**. It ignores this structure.
+Shuffled pixels destroy the image, yet an **MLP learns just as well**: it ignores this structure.
 
 </div>
 
@@ -262,7 +245,7 @@ section: architectures
 
 # Flatten: from an image to a vector
 
-## A dimension of $\mathbf x$ does not have to be a separate variable: it can be a pixel.
+## Each pixel becomes one dimension of $\mathbf x$.
 
 <FlattenAnimation class="mt-2" />
 
@@ -278,7 +261,7 @@ section: architectures
 
 # Demo: an MLP classifies handwritten digits
 
-## Flatten the 28 × 28 image into a vector, then apply the MLP: 784 → 128 → 10.
+## Flatten 28 × 28 pixels, then an MLP: 784 → 128 → 10.
 
 <MnistMlpDemo class="mt-2" />
 
@@ -298,7 +281,7 @@ routeAlias: s1-2
 
 # Convolution: a kernel slides over the image
 
-## Multiply input values by the kernel weights and sum – the same weights everywhere.
+## Multiply by the kernel weights and sum – the same weights everywhere.
 
 <CnnConvolution />
 
@@ -323,7 +306,7 @@ section: architectures
 
 # Demo: what convolution kernels do
 
-## Common fixed kernels from computer vision: first and second derivatives, and blurring.
+## Classic hand-designed kernels: derivatives and blurring.
 
 <KernelPlayground class="mt-1" />
 
@@ -347,7 +330,7 @@ section: architectures
 
 # Pooling: summarize each neighborhood
 
-## Reduce every window to one number (max, min or average): no weights, smaller feature map.
+## Each window becomes one number: no weights, smaller map.
 
 <PoolingDemo class="pool-demo" />
 
@@ -371,7 +354,7 @@ section: architectures
 
 # Game: build a circle detector
 
-## Pick the 4 kernels that make the circle score high – and everything else low.
+## Pick 4 kernels: high score for circles, low for everything else.
 
 <CircleCnnDemo class="mt-1" />
 
@@ -394,7 +377,7 @@ section: architectures
 
 # Demo: a complete CNN on MNIST
 
-## Every kernel, activation map and weight of a 3-layer CNN with only 1,340 parameters.
+## All kernels and activations of a 3-layer CNN with 1,340 parameters.
 
 <MnistTinyCnnDemo class="mt-1" />
 
@@ -417,7 +400,7 @@ layout: bonn-two-cols-header
 
 # Structure in Data: Sequences
 
-## In a sequence, the order matters: time steps depend on what came before.
+## Order matters: each step depends on what came before.
 
 ::left::
 
@@ -427,17 +410,15 @@ layout: bonn-two-cols-header
 
 <div class="text-[.72rem]">
 
-**Sequences: ordered along time (or position)**
-
-- **Neighboring steps are similar** (hover over the series)
+- **Neighboring steps are similar**
 - **Order matters:** "dog bites man" ≠ "man bites dog"
-- **Patterns occur at any time:** green-up looks alike every year (translation in time)
-- **Long-range dependencies:** harvest depends on when the season started
+- **Patterns recur at any time:** green-up every year
+- **Long-range dependencies:** harvest depends on the season start
 - **Variable length:** sentences, trajectories, time series
 
 <div class="mt-3 rounded-lg bg-gray-100 px-3 py-2 text-center">
 
-Again an architecture that suits the data: **share weights over time** and carry information forward.
+Suitable architecture: **share weights over time** and carry information forward.
 
 </div>
 
@@ -457,22 +438,20 @@ layout: bonn-two-cols-header
 
 # Example: Activities from a Smart Watch
 
-## BasicMotions: 6 sensor channels over 10 seconds, four activities.
+## BasicMotions: 6 sensor channels, 10 seconds, four activities.
 
 ::left::
 
 <div class="text-[.72rem]">
 
-**Data:** four students performed four activities while wearing a smart watch.
-
 - **Sensors:** 3D accelerometer + 3D gyroscope → **6 channels**
-- **Sampling:** every 0.1 s for 10 s → **100 time steps**
-- **Classes:** walking, standing (resting), running, badminton
-- **Size:** 80 recordings (40 for training, 40 for testing)
+- **Sampling:** 10 s at 10 Hz → **100 time steps**
+- **Classes:** walking, standing, running, badminton
+- **Size:** 80 recordings (40 train, 40 test)
 
-Each recording is a sequence of 100 vectors with 6 values: $\mathbf x_1, \dots, \mathbf x_{100} \in \mathbb R^6$.
+Each recording: $\mathbf x_1, \dots, \mathbf x_{100} \in \mathbb R^6$
 
-Pick an activity: running and walking are periodic, standing is flat, badminton is irregular with bursts.
+Walking and running are periodic, standing is flat, badminton is bursty.
 
 <div class="mt-3 text-[.6rem] text-gray-500">
 Data: BasicMotions, UEA multivariate time series archive (Bagnall et al., 2018),
@@ -486,7 +465,7 @@ Data: BasicMotions, UEA multivariate time series archive (Bagnall et al., 2018),
 <BasicMotionsData />
 
 <!--
-A real, small sequence dataset for the next two slides (1D CNN and RNN).
+A real, small sequence dataset for the next two slides (1D CNN and RNN). Four students performed the four activities while wearing a smart watch.
 Every recording: 6 channels (acc x/y/z, gyro x/y/z), 10 Hz for 10 s → a 6 × 100 sequence. Values are standardised per channel (training mean / std).
 Use the picker: walking and running show periodic patterns (steps; running faster and larger), standing is almost flat, badminton has irregular bursts.
 The pattern that identifies the activity can occur anywhere in the 10 s → translation in time, just as a roof can be anywhere in an image.
@@ -517,12 +496,12 @@ section: architectures
 
 # From a Linear Layer to Recurrence
 
-## The same layer and weights are reused at every time step, even for longer sequences.
+## The same layer and weights at every time step.
 
 <LinearToRnn class="mt-3" />
 
 <div class="mt-1 mx-auto w-fit rounded-lg bg-[#e8f0f8] px-4 py-1 text-[.8rem] text-[#00457c]">
-<strong>Shared weights:</strong> more time steps repeat the computation without adding parameters.
+<strong>Shared weights:</strong> longer sequences, no extra parameters.
 </div>
 
 <!--
@@ -538,7 +517,7 @@ section: architectures
 
 # RNN on a Whole Recording
 
-## A hidden state carries information through time, with the same weights at every step.
+## A hidden state carries information through time.
 
 <RnnDemo class="mt-1" />
 
@@ -555,7 +534,7 @@ section: architectures
 
 # Training RNNs: Backpropagation Through Time
 
-## Change the recurrent eigenvalue magnitude to see gradients shrink or grow through time.
+## Gradients vanish or explode as they flow back through time.
 
 <RnnBptt class="mt-1" />
 
@@ -573,7 +552,7 @@ section: architectures
 
 # From RNNs to Gated Memory
 
-## LSTM and GRU gates learn when to keep or update information across time.
+## Gates learn when to keep or update information.
 
 <RnnGatedCells class="mt-1" />
 
@@ -591,7 +570,7 @@ section: architectures
 
 # LSTMs carry memory through time
 
-## Each step updates a hidden state and a cell state; the final state compresses the sequence.
+## The final state compresses the whole sequence.
 
 <LstmAttentionBridge mode="memory" class="mt-1" />
 
@@ -605,12 +584,12 @@ section: architectures
 routeAlias: convlstm-clouds
 ---
 
-# Example: A Convolutional LSTM Learns to Ignore Clouds
+# Example: A ConvLSTM Learns to Ignore Clouds
 
 <ConvLstmCloudActivations />
 
 <div v-click="4" class="mt-1 text-[.85rem] text-[#00457c]">
-The <strong>input gate i</strong> closes on cloudy pixels (t<sub>13</sub>, t<sub>26</sub>, t<sub>31</sub>, t<sub>33</sub>), so clouds do not overwrite the cell state c. Learned from crop-type labels only: <strong>no cloud labels</strong>.
+The <strong>input gate i</strong> closes on clouds, so they do not overwrite the cell state c – learned without <strong>cloud labels</strong>.
 </div>
 
 <div class="mt-1 text-[0.6rem] text-gray-500">
@@ -631,7 +610,7 @@ section: architectures
 
 # Attention lets the LSTM look back
 
-## The final cell state queries all stored hidden states to retrieve useful earlier information.
+## The final state queries all earlier hidden states.
 
 <LstmAttentionBridge mode="attention" class="mt-1" />
 
@@ -648,14 +627,27 @@ routeAlias: bahdanau-bleu
 
 # Attention Keeps Long Sentences Translatable
 
-<BleuSentenceLength />
+<div class="bahdanau-row">
+  <BleuSentenceLength />
+  <div v-click="1" class="bahdanau-model">
+    <RnnSearchDiagram />
+    <div class="max-w-[11rem] text-[0.62rem] text-gray-500 text-center leading-tight">RNNsearch: s<sub>t</sub> attends to all h<sub>i</sub></div>
+  </div>
+</div>
+
+<style>
+.bahdanau-row { display: flex; align-items: center; gap: 16px; height: 290px; margin: 0 -40px; }
+.bahdanau-row .pptx-figure { flex: 1 1 0; width: auto; height: 100%; margin: 0; }
+.bahdanau-model { flex: 0 0 auto; height: 100%; display: flex; flex-direction: column; align-items: center; }
+.bahdanau-model .rnnsearch-figure { height: calc(100% - 32px); width: auto; }
+</style>
 
 <div v-click="2" class="mt-1 text-[.85rem] text-[#00457c]">
-Without attention, the whole sentence must pass through <strong>one fixed-size vector</strong>, and quality drops for long sentences. With attention, the decoder <strong>looks back at all encoder states</strong>.
+Without attention, the whole sentence must fit into <strong>one fixed-size vector</strong>. With attention, the decoder <strong>looks back at every word</strong>.
 </div>
 
 <div class="mt-1 text-[0.6rem] text-gray-500">
-Bahdanau, Cho &amp; Bengio (2015): Neural Machine Translation by Jointly Learning to Align and Translate. ICLR. <a href="https://arxiv.org/abs/1409.0473" rel="noopener noreferrer">arXiv:1409.0473</a>, Fig. 2 (redrawn from the paper's data)
+Bahdanau, Cho &amp; Bengio (2015): Neural Machine Translation by Jointly Learning to Align and Translate. ICLR. <a href="https://arxiv.org/abs/1409.0473" rel="noopener noreferrer">arXiv:1409.0473</a>, Fig. 2 (redrawn from the paper's data) and Fig. 1
 </div>
 
 <!--
@@ -669,104 +661,195 @@ Click 2: the bottleneck is the fixed-size vector, not the RNN itself. Attention 
 
 ---
 section: architectures
-routeAlias: s1-4
+routeAlias: attention-is-all-you-need
+clicks: 5
 ---
 
-# From CNNs to Vision Transformers
+# Attention Is All You Need?
 
-<VitFromCnns />
+## Vaswani et al. (2017): what if we drop the recurrence entirely?
 
----
-section: architectures
----
-
-# One convolution sees only a local „field of view“
-
-<VitReceptiveField />
-
----
-section: architectures
----
-
-# Attention allows contextual information in one layer
-
-<VitAttentionContext />
-
----
-section: architectures
----
-
-# Vision Transformer Models (ViT) - 2020
-
-<VitModel />
-
----
-section: architectures
----
-
-# Transformer Attention – Keys Queries Values
-
-<VitKeysQueriesValues />
-
----
-section: architectures
----
-
-# Transformers – Attention Scores
-
-<VitAttentionScores />
-
----
-section: architectures
----
-
-# Transformers – Attention Calculation
-
-<VitAttentionCalculation />
-
----
-section: architectures
----
-
-# Transformers – Self-Attention Module
-
-<VitSelfAttention />
-
----
-section: architectures
----
-
-# Transformers – Multi-head Self-Attention MHSA
-
-<VitMultiHead />
-
----
-section: architectures
----
-
-# Transformers – Layers of MHSA & Feed Forward MLPs
-
-<VitTransformerBlock />
-
----
-section: architectures
-routeAlias: s1-5
----
-
-# Transformers – Full architecture
-
-<TransformerFull />
-
----
-section: architectures
-routeAlias: s1-6
----
-
-# Vision Transformers (ViTs)
+<AttentionIsAllYouNeed class="mt-1" />
 
 <!--
-1.6 placeholder. Intended content: Language tokens to image tokens · patch embeddings · spatial positional information · tokens for other modalities.
-Insert content slides after this one with `section: architectures`.
+Continues "Attention lets the LSTM look back" with the same diagram.
+Start: LSTM + attention as before: q = c6, K = V = the hidden states.
+Click 1: if attention does the work, do we still need the RNN? The recurrence is crossed out.
+Click 2: replace the LSTM with three linear layers per step, q_t = W_Q x_t, k_t = W_K x_t, v_t = W_V x_t. Same weights at every step, no connections between steps, so all steps can be computed in parallel.
+Click 3: the look-back of before: one query (q6) scores all keys, alpha = softmax(q6 K^T), and z6 = sum_i alpha_i v_i.
+Click 4: every token sends its own query: Z = softmax(Q K^T) V gives one output token per input token. This is self-attention, the core of a transformer layer (scaling by sqrt(d), multiple heads and the feed-forward layer follow later).
+Click 5: without recurrence the model sees a set, not a sequence: which token came first? This motivates positional encodings (later).
+Vaswani, A., et al. (2017): Attention Is All You Need. NeurIPS. arXiv:1706.03762.
+-->
+
+---
+section: architectures
+routeAlias: matrix-attention
+clicks: 5
+---
+
+# Self-Attention in Matrix Form
+
+## Stack the tokens as rows: all queries are answered at once.
+
+<MatrixAttention class="mt-1" />
+
+<!--
+Falk scheme: in each product, the second factor sits above the result and the first factor to its left; every result entry is where a row meets a column. Built backwards from the result (six tokens, d = 3; example values).
+Start: the attention row of token 6 (weights sum to 1) times the first column of V gives one entry of z6: z_{6,1} = sum_j alpha_6j v_j1 (the numbers add up).
+Click 1: the full attention matrix A (T x T) times V gives all outputs Z = A V; row t of Z is z_t.
+Click 2: A comes from Q (left, one query per row) and K^T (above, one key per column): a_tj compares q_t with k_j; softmax runs along each row.
+Click 3: scaled dot-product attention, Z = softmax(QK^T / sqrt(d)) V. The variance of q.k grows with d; large scores push the softmax towards one-hot and its gradients towards zero. Dividing by sqrt(d) keeps the scores at unit scale (Vaswani et al. 2017).
+Click 4: the inputs X (one token per row, T x D) pass through three linear layers W_Q, W_K, W_V (the same ones as on the previous slide): Q = XW_Q, K = XW_K, V = XW_V. Attention for all tokens is a handful of matrix products, computed in parallel on a GPU.
+Click 5: hide the internals and treat the layer as one function, Z = SelfAttention_{W_Q,W_K,W_V}(X): T tokens in, T tokens out; the learned parameters are W_Q, W_K, W_V. This notation is reused on the next slides.
+-->
+
+---
+section: architectures
+routeAlias: positional-encoding
+clicks: 3
+---
+
+# Positional Encoding
+
+## Without recurrence, the position has to be part of the input.
+
+<PositionalEncoding class="mt-1" />
+
+<!--
+Start: the indices t = 1..6 are fixed slots; the tokens x_t carry the content. Six tokens pass through one self-attention layer to six outputs.
+Click 1: swap the contents x2 and x5 (the indices stay). Because attention weights depend only on token contents, the outputs z2 and z5 swap in exactly the same way and nothing else changes: f(PX) = P f(X) for any permutation P. Self-attention sees a set, not a sequence; "dog bites man" and "man bites dog" look the same.
+Click 2: add a position vector p_t = PE(t) to every slot, x~_t = x_t + p_t; the centre box becomes SelfAttention(X + P). p_t depends only on the index t, not on the data, so the same content at another index becomes a different input.
+Click 3: the sinusoidal encoding of Vaswani et al. (2017) over the index t (d = 16, t = 0..63; the six slots are marked). Each pair of dimensions is a sine/cosine wave with its own frequency: fast waves separate neighbouring indices, slow waves encode the coarse position. Learned position embeddings (e.g. ViT) are a common alternative.
+-->
+
+---
+section: architectures
+routeAlias: multi-head-attention
+clicks: 3
+---
+
+# Multi-Head Attention
+
+## Different heads learn different relationships between the same tokens.
+
+<MultiHeadAttention class="mt-1" />
+
+<!--
+Start: one head, Z^1 = SelfAttention_{W_Q^1,W_K^1,W_V^1}(X), as on the previous slides. The small matrix is its attention pattern (rows: queries, columns: keys).
+Click 1: add heads with their own projections W_Q^h, W_K^h, W_V^h. Each head learns a different pattern; the sketch shows three typical ones: neighbouring tokens, a few key tokens, broad context. The next slide shows real heads on a satellite time series (same colours).
+Click 2: concatenate the head outputs token by token: [Z^1 Z^2 Z^3] has size T x 3d.
+Click 3: the output projection W_O mixes the heads and maps back to the token size, so layers can be stacked: MultiHead(X) = [Z^1 ... Z^H] W_O. With d = d_model / H per head, H heads cost about as much as one full-size head (Vaswani et al. 2017: H = 8, d_model = 512, d = 64). The attention patterns are illustrative.
+-->
+
+---
+section: architectures
+routeAlias: self-attention-sits
+clicks: 0
+---
+
+# Self-Attention for Satellite Time Series
+
+## Each attention head learns which acquisition dates to look at.
+
+<img src="./assets/architectures/self-attention-sits.gif" class="w-full max-h-[222px] object-contain mt-1" alt="Raw optical satellite time series (top) and the attention weights of three self-attention heads (bottom, one head per frame): each head focuses on a few dates and largely ignores bright, cloudy observations" />
+
+<div class="mt-2 grid grid-cols-3 gap-4 text-[.74rem] text-[#00457c] leading-snug">
+<div><strong>Top:</strong> raw time series of one field, one line per band</div>
+<div><strong>Bottom:</strong> attention of one head; each frame is another head</div>
+<div><strong>Clouds</strong> (bright in all bands) get almost no attention</div>
+</div>
+
+<div class="mt-2 text-[0.6rem] text-gray-500">
+Rußwurm &amp; Körner (2020): Self-attention for raw optical Satellite Time Series Classification. ISPRS J. Photogramm. Remote Sens. 169, 421–435. <a href="https://doi.org/10.1016/j.isprsjprs.2020.06.006" rel="noopener noreferrer">doi:10.1016/j.isprsjprs.2020.06.006</a>
+</div>
+
+<!--
+Back to geospatial data: a transformer encoder classifies crop types from raw Sentinel-2 time series (top-of-atmosphere reflectances, no atmospheric correction or cloud masking).
+Top: the input time series of one field parcel, one line per spectral band over the acquisition dates.
+Bottom: the attention weights of one self-attention head; lines connect each output position to the input dates it attends to (darker = higher weight). The animation cycles through three heads.
+Observation: each head concentrates on a few dates. The bright peaks across all bands (clouds, e.g. around t = 15) receive almost no attention, so the model learns to suppress cloudy observations without cloud labels, similar to the input gate of the ConvLSTM earlier, but with direct access to every date.
+Animation from github.com/MarcCoru/crop-type-mapping.
+-->
+
+---
+section: architectures
+routeAlias: transformer-encoder
+clicks: 4
+---
+
+# Transformer Encoder Block
+
+## Token mixing plus per-token feature mixing.
+
+<TransformerEncoder class="mt-1" />
+
+<!--
+Start: the input tokens (with positional encoding) pass through multi-head self-attention, which mixes information across positions.
+Click 1: residual connection and layer normalization: Z' = LayerNorm(X + MultiHead(X)). As in ResNets, the layer learns a correction to its input, which makes deep stacks trainable.
+Click 2: a feed-forward network (two linear layers with a ReLU) is applied to every token separately and identically: it mixes features within a token, not across tokens.
+Click 3: second residual and normalization: Y = LayerNorm(Z' + FFN(Z')). T tokens in, T contextualized tokens out.
+Click 4: stack N identical blocks (with separate weights) to build the encoder. Original Transformer (Vaswani et al. 2017): N = 6, 8 heads, d_model = 512, FFN size 2048. This is the post-normalization layout of the original paper; most current models (including ViTs) normalize before each sub-layer (pre-norm).
+-->
+
+---
+section: architectures
+routeAlias: transformer-encoder-full
+clicks: 3
+---
+
+# Transformer Encoder
+
+## From one block to the full encoder.
+
+<TransformerEncoderFull class="mt-1" />
+
+<!--
+Start: exactly the last view of the previous slide (the encoder block), so the slide change is seamless.
+Click 1: zoom out. The block shrinks into a stack: the encoder stacks N such blocks with identical structure but separate weights (original Transformer N = 6, ViT-Base N = 12). Deeper blocks combine information from more tokens.
+Click 2: the input side. Raw inputs (word IDs, image patches, satellite observations) are mapped to tokens of size d_model by the input embedding (a lookup table for words, a linear layer for patches); the positional encoding is added before the first block: X0 = Embed(X) + P.
+Click 3: the output side. One contextualized token per input token: Encoder(X) = Block_N(...Block_1(X0)). These tokens are a learned representation of each input in its context; a small task head (classifier, segmentation decoder) turns them into predictions. The next slides apply exactly this encoder to image patches (Vision Transformer).
+-->
+
+---
+section: architectures
+routeAlias: one-encoder-many-modalities
+clicks: 2
+---
+
+# One Encoder, Many Modalities
+
+## Change tokenization and head, keep the encoder.
+
+<OneEncoderManyModalities class="mt-1" />
+
+<!--
+Start: three tasks with very different inputs. Text is split into (sub)word tokens; images are split into 16 x 16 pixel patches. For classification, an extra learnable class token [CLS] is added.
+Click 1: each token is embedded into a vector of the same size (lookup table for words, linear layer for flattened patches) and gets a positional encoding. From here on, all three use the same Transformer encoder: N blocks of multi-head self-attention and MLP.
+For next-word prediction (GPT-style), the blocks use a causal mask: each word attends only to earlier words, so the model cannot look ahead at the word it should predict. Otherwise the block is identical.
+Click 2: only the head differs. Language: the last output token goes through a linear layer and softmax over the vocabulary to predict the next word. Classification: the [CLS] output token goes through an MLP head to one label for the whole image (the Vision Transformer, next slides). Segmentation: every patch token gets its own class, and the patch classes form a coarse map (models like SegFormer or UNETR add a decoder for full resolution).
+The message: the Transformer is a general-purpose token processor. Tokens can be words, image patches, or dates of a satellite time series (earlier slide).
+-->
+
+---
+section: architectures
+routeAlias: cnn-vs-vit-receptive-field
+clicks: 2
+---
+
+# CNN vs. Vision Transformer: Receptive Fields
+
+<CnnVsVitReceptiveField class="mt-1" />
+
+<div class="mt-1 text-[0.6rem] text-gray-500">
+Effective receptive fields averaged over 100 Cityscapes images: Xie et al. (2021), SegFormer: Simple and Efficient Design for Semantic Segmentation with Transformers. NeurIPS. <a href="https://arxiv.org/abs/2105.15203" rel="noopener noreferrer">arXiv:2105.15203</a>
+</div>
+
+<!--
+Merges the former slides "One convolution sees only a local field of view" and "Attention allows contextual information in one layer".
+Start (CNN): a 3x3 convolution only sees its direct neighbours; every further layer adds one ring (3x3, 5x5, 7x7, ...), pooling and strides speed this up. Distant pixels only interact in deep layers. The measured effective receptive field of a CNN (DeepLabv3+) stays small and local in stages 1-4.
+Click 1 (Vision Transformer): the image is cut into patches; in self-attention every patch can attend to every other patch, already in the first layer. The measured effective receptive field of a transformer (SegFormer, a hierarchical vision transformer) covers the whole image from stage 1 on, while still emphasizing the neighbourhood: which context matters is learned.
+Click 2: locality is a built-in assumption (inductive bias) of CNNs: data-efficient, but context grows slowly. Transformers make few assumptions: global context and flexibility, but they need more training data or large-scale pre-training, which leads to foundation models (end of Part 2).
 -->
 
 ---
@@ -776,8 +859,50 @@ routeAlias: takeaway-1
 
 # Takeaway: Architectures
 
+<div class="border-l-4 border-[#f2c300] pl-4 text-[1.15rem] leading-snug font-semibold text-[#00457c]">
+Architectures encode assumptions about the structure of data.
+</div>
+
+<div class="mt-2 grid grid-cols-2 gap-4 text-[.78rem] text-[#263c4f] leading-snug">
+<div><strong class="text-[#00457c]">Images:</strong> grids with correlated neighbours; patterns appear anywhere.</div>
+<div><strong class="text-[#00457c]">Sequences:</strong> ordered, mostly smooth, with events far apart.</div>
+</div>
+
+<div v-click class="arch-table mt-3">
+  <div class="th"></div><div class="th">Assumption (inductive bias)</div><div class="th">Gives</div><div class="th">Limit</div>
+  <div class="arch cnn">CNN</div><div>locality and weight sharing</div><div>translation equivariance, hierarchical features</div><div>context grows slowly with depth</div>
+  <div class="arch rnn">RNN</div><div>the past fits into a state, updated step by step</div><div>order, memory, causality</div><div>state bottleneck, sequential processing</div>
+  <div class="arch vit">Transformer</div><div>any token can relate to any other token</div><div>global context, any modality via tokens</div><div>needs much data; order only via positional encoding</div>
+</div>
+
+<div v-click class="mt-2 flex items-center gap-5">
+  <div class="flex-1 border-l-4 border-[#f2c300] pl-4 text-[1.02rem] leading-snug font-semibold text-[#00457c]">
+    The more data we have, the less we need to build in (i.e., inductive bias).
+  </div>
+  <div class="w-[215px] shrink-0">
+    <DataVsInductiveBias />
+    <div class="text-[0.5rem] text-gray-500 text-right leading-tight">after Dosovitskiy et al. (2020), ViT, Fig. 3</div>
+  </div>
+</div>
+
+<style>
+.arch-table { display: grid; grid-template-columns: 92px 1.15fr 1fr 1fr; font-size: .74rem; line-height: 1.3; color: #263c4f; }
+.arch-table > div { padding: 3px 8px; border-bottom: 1px solid #dbe5ee; }
+.arch-table .th { font-size: .66rem; font-weight: 700; color: #52697d; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1.5px solid #9aaaba; }
+.arch-table .arch { font-weight: 800; border-radius: 6px; margin: 2px 0; }
+.arch-table .arch.cnn { background: #fff6e0; color: #a97800; }
+.arch-table .arch.rnn { background: #ffead8; color: #9b4200; }
+.arch-table .arch.vit { background: #fbe6e6; color: #b3302f; }
+</style>
+
 <!--
-Block 1 takeaway placeholder.
+Headline: each architecture builds in an assumption about the structure of the data.
+Data has structure: images are grids with local correlations and patterns that can appear anywhere (which justifies sharing weights across positions); sequences are ordered, mostly smooth signals with specific events that may be far apart in time.
+Click 1, the table:
+CNN: locality (small kernels) and weight sharing (the same filter everywhere) give translation equivariance (pooling adds approximate invariance) and a hierarchy of features; but context only grows slowly with depth (receptive field slide).
+RNN: the past is summarized in a fixed-size state that is updated step by step, which builds in order, memory and causality; but the state is a bottleneck and processing is sequential (BLEU plot).
+Transformer: any token may relate to any other, and which relations matter is learned from data; this gives global context and works for any modality that can be tokenized (words, patches, dates); but it needs much data, and order has to be added with positional encodings.
+Click 2: the trade-off. An inductive bias is a prior: it helps when data is scarce and limits when data is plentiful. Dosovitskiy et al. (2020): pre-trained on ImageNet (1.3M images), ResNets outperform Vision Transformers; with ImageNet-21k (14M) they are on par; with JFT-300M (300M) the ViT is better. The plot is schematic. Link to Lecture 5: inductive biases select among interpolating solutions; scaling laws.
 -->
 
 ---
@@ -839,37 +964,31 @@ routeAlias: s2-2
 
 # The bottleneck of supervised learning
 
-## Data is abundant, labels are scarce: learning is limited by our ability to annotate.
+## Data is abundant, labels are scarce.
 
-<div class="grid grid-cols-2 gap-6 mt-6 text-[.95rem]">
-<div class="p-4 rounded-lg border border-slate-200 bg-slate-50">
+<div class="grid grid-cols-[1.25fr_1fr] gap-6 mt-3 items-center">
+<DataVsLabels />
+<div class="flex flex-col gap-3 text-[.85rem]">
+<div class="p-3 rounded-lg border border-slate-200 bg-slate-50">
 
 **Data: cheap**
-
-- Sentinel-2 images the land surface every few days
-- Another satellite image costs (almost) nothing
+- Sentinel-2 revisits every few days
 - Petabytes of unlabeled imagery
 
 </div>
-<div class="p-4 rounded-lg border border-[#b0413e]/40 bg-[#f8e5e4]/50">
+<div class="p-3 rounded-lg border border-[#b0413e]/40 bg-[#f8e5e4]/50">
 
 **Labels: expensive**
-
-- Land-cover maps, crop-type annotations, biodiversity observations
-- Need experts, field campaigns or crowd work
-- Task-specific: a new task needs new labels
+- Experts, field campaigns, crowd work
+- A new task needs new labels
 
 </div>
 </div>
-
-<div class="mt-6 border-2 border-dashed border-slate-300 rounded-lg p-3 text-sm text-slate-500">
-
-**Scaffold – visual idea:** progressively remove the label from the training diagram of the previous slide (or a bar: amount of imagery vs. labeled samples).
-
 </div>
 
 <!--
 Particularly relevant in Earth observation: acquiring another satellite image is relatively easy compared with acquiring a reliable land-cover map, crop-type annotation or biodiversity observation.
+Visual: 50 Sentinel-2 patches, only 3 with a label (illustrative ratio; in practice the gap is many orders of magnitude).
 -->
 
 ---
@@ -881,25 +1000,25 @@ routeAlias: s2-3
 
 ## Millions of images, thousands of categories, verified by humans.
 
-<div class="grid grid-cols-[1.2fr_1fr] gap-6 mt-4 text-[.95rem]">
+<div class="grid grid-cols-[1fr_1.1fr] gap-6 mt-4 text-[.92rem] items-center">
 <div>
 
-- **2009:** 3.2 M images in 5,247 categories, every image **verified by humans** on Amazon Mechanical Turk
-- Later grown to ~14 M images; ILSVRC subset: 1.28 M images, 1,000 classes
-- **2012:** AlexNet wins ILSVRC – supervised pre-training on ImageNet becomes the default for a decade
-- Could we repeat this for every sensor, region and task in Earth observation?
+- **2009:** 3.2 M images in 5,247 categories, **verified by humans** (Mechanical Turk)
+- Later ~14 M images; challenge subset: 1.28 M images, 1,000 classes
+- **2012:** AlexNet wins – supervised ImageNet pre-training becomes the default
+- Repeat this for every sensor, region and task in EO?
 
 </div>
-<div class="border-2 border-dashed border-slate-300 rounded-lg p-4 text-sm text-slate-500">
-
-**Scaffold – visual idea:** grid of ImageNet example images with their labels; timeline 2009 → 2012.
-
+<div>
+<ImageNetErrors />
+<div class="mt-1 text-[0.6rem] text-gray-500">Deng et al. (2009), CVPR · Russakovsky et al. (2015), IJCV (ILSVRC results, human estimate)</div>
 </div>
 </div>
 
 <!--
 Reference: Deng, J., Dong, W., Socher, R., Li, L.-J., Li, K. & Fei-Fei, L. (2009). ImageNet: A large-scale hierarchical image database. CVPR. (3.2 M images, 5,247 synsets in the CVPR 2009 paper.)
 The success of deep learning was built on an enormous labelling effort that is hard to repeat for every domain.
+Chart: ILSVRC top-5 error of the winning entries: 2010 28.2 %, 2011 25.8 %, 2012 16.4 % (AlexNet, first CNN winner), 2013 11.7 %, 2014 6.7 % (GoogLeNet), 2015 3.6 % (ResNet); human estimate about 5.1 % (Russakovsky et al. 2015).
 -->
 
 ---
@@ -988,26 +1107,21 @@ Demo idea: MNIST autoencoder with a 2-D latent space, coloured by the (unused) d
 ---
 section: self-supervised-learning
 routeAlias: s2-7
+clicks: 2
 ---
 
 # From PCA to nonlinear autoencoders
 
 ## A linear autoencoder recovers the PCA subspace; nonlinearity allows curved manifolds.
 
-<div class="mt-6 border-2 border-dashed border-slate-300 rounded-lg p-4 text-sm text-slate-500">
+<PcaVsAutoencoder class="mt-4" />
 
-**Scaffold – planned content**
-
-- A linear undercomplete autoencoder with squared reconstruction loss recovers the principal subspace of the data
-- Nonlinear (deep) encoder/decoder → can follow curved data manifolds
-- Link back to the PCA lecture (Lecture 3)
-- Visual: 2-D point cloud on a curve – PCA projection line vs. nonlinear AE reconstruction
-
-</div>
+<div class="mt-2 text-[.8rem] text-slate-500">PCA: Lecture 3 · linear autoencoder ≡ PCA subspace (Baldi &amp; Hornik, 1989)</div>
 
 <!--
 Reference: Baldi, P. & Hornik, K. (1989). Neural networks and principal component analysis. Neural Networks.
 Limitation to set up the next slide: plain reconstruction can learn low-level detail rather than semantics.
+Clicks: 1 linear autoencoder = PCA (reconstructions on the first principal axis, grey lines = errors); 2 nonlinear autoencoder (idealized: reconstructions on the curve). The legend shows the mean squared reconstruction errors of both.
 -->
 
 ---
@@ -1053,29 +1167,28 @@ routeAlias: s2-9
 
 # Masked language modeling and BERT
 
-## Mask ~15 % of the tokens and predict them from both sides of the context.
+## Hide part of the input, predict it from the context: the same task in every modality.
 
-<div class="mt-8 text-center text-[1.5rem]">
-The farmer harvested the <span class="px-3 py-1 rounded bg-[#00457c] text-white font-mono">[MASK]</span> in autumn.
-</div>
+<MaskedPrediction class="mt-4" />
 
-<div class="mt-8 grid grid-cols-[1fr_1fr] gap-6 text-[.95rem]">
+<div class="mt-4 grid grid-cols-2 gap-6 text-[.9rem]">
 <div>
 
-- To predict a useful token, the model must learn something about **language and the world**
-- Transformer encoder (Part 1) with bidirectional context
-- Related: next-token prediction (GPT, Lecture 5)
+- **BERT:** mask ~15 % of the tokens, predict them from **both sides**
+- To fill the gap, the model must learn language and the world
 
 </div>
-<div class="border-2 border-dashed border-slate-300 rounded-lg p-3 text-sm text-slate-500">
+<div>
 
-**Scaffold – visual idea:** the same principle for a missing image patch and a missing observation in a Sentinel-2 time series (reuse the NDVI curve from "Structure in Data: Sequences").
+- Transformer encoder (Part 1)
+- Related: next-token prediction (GPT, Lecture 5)
 
 </div>
 </div>
 
 <!--
 Reference: Devlin, J. et al. (2019). BERT: Pre-training of deep bidirectional transformers for language understanding. NAACL.
+Visual: the same pretext task in three modalities: a masked word (BERT), a masked image patch (MAE), masked observations in an NDVI time series (as in self-supervised SITS models). The [CLS]-free bidirectional context is what distinguishes BERT from GPT-style next-token prediction.
 -->
 
 ---
@@ -1085,23 +1198,33 @@ routeAlias: s2-10
 
 # Masked image modeling and MAE
 
-## Mask 75 % of the image patches; a ViT encoder sees only the rest, a light decoder fills in.
+## Mask 75 % of the patches; the encoder sees only the rest, a light decoder fills in.
 
-<div class="mt-6 border-2 border-dashed border-slate-300 rounded-lg p-4 text-sm text-slate-500">
+<div class="grid grid-cols-[1.35fr_1fr] gap-5 mt-2 items-center">
+<img src="./assets/ssl/mae-architecture.svg" class="w-full" alt="MAE architecture: masked patches, encoder on visible patches only, decoder reconstructs the image" />
+<div class="text-[.85rem]">
 
-**Scaffold – planned content**
+- Images are redundant: a **high masking ratio** makes the task hard
+- Encoder processes only ~25 % of the patches → efficient
+- Loss only on the masked patches
 
-- Patchify (as in ViT) → randomly mask most patches → encode visible patches → decode all → loss on masked patches
-- Images are highly redundant: a high masking ratio is needed to make the task hard
-- Encoder only processes ~25 % of the patches → efficient pre-training
-- SatMAE: masking across space, time and spectral bands
-- Visual: MAE pipeline; original / masked / reconstructed (e.g. on an aerial image of Bonn)
+</div>
+</div>
 
+<div class="grid grid-cols-3 gap-3 mt-3">
+<img src="./assets/ssl/mae-sample-1.jpg" class="w-full rounded" alt="MAE example: masked, reconstruction, original" />
+<img src="./assets/ssl/mae-sample-2.jpg" class="w-full rounded" alt="MAE example: masked, reconstruction, original" />
+<img src="./assets/ssl/mae-sample-3.jpg" class="w-full rounded" alt="MAE example: masked, reconstruction, original" />
+</div>
+<div class="flex justify-between text-[0.6rem] text-gray-500 mt-1">
+<span>each: masked (80 %) · reconstruction · original</span>
+<span>He et al. (2022), Masked Autoencoders Are Scalable Vision Learners, CVPR, Figs. 1–2 (arXiv:2111.06377, CC BY 4.0)</span>
 </div>
 
 <!--
 Reference: He, K. et al. (2022). Masked autoencoders are scalable vision learners. CVPR.
-Forward link to Part 3: SatMAE adapts MAE to multispectral and temporal satellite data.
+Geospatial variant: SatMAE adapts MAE to multispectral and temporal satellite data.
+Figures from the MAE paper (CC BY 4.0): Fig. 1 architecture, Fig. 2 examples on ImageNet validation images with 80 % masking (left: masked input, middle: reconstruction, right: original).
 -->
 
 ---
@@ -1184,20 +1307,20 @@ routeAlias: s2-13
 
 ## Compare one positive against many negatives at once: a softmax over similarities.
 
-<div class="mt-6 border-2 border-dashed border-slate-300 rounded-lg p-4 text-sm text-slate-500">
+<div class="text-center text-[1rem] mt-1">
 
-**Scaffold – planned content**
-
-- InfoNCE: $\mathcal L = -\log \dfrac{\exp(\mathrm{sim}(\mathbf z, \mathbf z^+)/\tau)}{\sum_{k} \exp(\mathrm{sim}(\mathbf z, \mathbf z_k)/\tau)}$
-- Reads as classification: "which of these $K$ samples is my positive?"
-- Temperature $\tau$ controls how strongly hard negatives are weighted
-- Visual: one anchor, one positive, many negatives; softmax bar chart
+$\mathcal L = -\log \dfrac{\exp(\mathrm{sim}(\mathbf z, \mathbf z^+)/\tau)}{\sum_{k} \exp(\mathrm{sim}(\mathbf z, \mathbf z_k)/\tau)}$
 
 </div>
+
+<InfoNce class="mt-2" />
+
+<div class="mt-2 text-[.82rem] text-slate-500">InfoNCE is a classification: "which of these samples is my positive?" · van den Oord et al. (2018)</div>
 
 <!--
 Reference: van den Oord, A. et al. (2018). Representation learning with contrastive predictive coding. arXiv:1807.03748.
 InfoNCE is cross-entropy over the batch.
+Interactive: move the temperature slider. Low tau sharpens the softmax, so hard negatives (z1, close to the anchor) dominate the gradient; high tau spreads the weight over all negatives. The loss is the cross-entropy of picking the positive.
 -->
 
 ---
@@ -1207,22 +1330,16 @@ routeAlias: s2-14
 
 # SimCLR and data augmentation
 
-## Two random augmentations of the same image are a positive pair; the rest of the batch are negatives.
+## Two augmentations of one image are a positive pair; the rest of the batch are negatives.
 
-<div class="mt-6 border-2 border-dashed border-slate-300 rounded-lg p-4 text-sm text-slate-500">
+<SimclrDiagram class="mt-3" />
 
-**Scaffold – planned content**
-
-- Augment twice (crop, colour jitter, blur, …) → shared encoder → projection head → InfoNCE
-- Augmentations define the invariances the model learns – a design choice, i.e. an inductive bias
-- Large batches = many negatives
-- Visual: SimCLR diagram; augmentation gallery on a satellite tile (which augmentations make sense for EO?)
-
-</div>
+<div class="mt-1 text-[0.6rem] text-gray-500">Framework after Chen et al. (2020), A Simple Framework for Contrastive Learning of Visual Representations, ICML, Fig. 2 · redrawn with a Sentinel-2 patch</div>
 
 <!--
 Reference: Chen, T. et al. (2020). A simple framework for contrastive learning of visual representations. ICML.
 Geospatial variant: SeCo (Mañas et al., 2021) uses the same location at different seasons as positives.
+Augmentation gallery: crops, flips/90° rotations and blur are usually harmless for satellite images (no canonical orientation). Colour jitter and grayscale change or remove the spectral signal that often carries the class information (e.g. vegetation in the near infrared) – augmentations are an inductive bias and must fit the data.
 -->
 
 ---
@@ -1232,23 +1349,26 @@ routeAlias: s2-15
 
 # MoCo and momentum encoders
 
-## Keep a queue of past embeddings as negatives, encoded by a slowly moving copy of the network.
+## A queue of past keys as negatives, encoded by a slowly moving copy of the network.
 
-<div class="mt-6 border-2 border-dashed border-slate-300 rounded-lg p-4 text-sm text-slate-500">
+<div class="grid grid-cols-[1.4fr_1fr] gap-6 mt-3 items-center">
+<MocoDiagram />
+<div class="text-[.88rem]">
 
-**Scaffold – planned content**
-
-- Problem: many negatives need huge batches
-- Solution: queue of keys from previous batches
-- Momentum update keeps the keys consistent: $\theta_k \leftarrow m\,\theta_k + (1-m)\,\theta_q$, $m \approx 0.999$
-- Visual: query encoder, momentum key encoder, FIFO queue
+- **Problem:** many negatives need huge batches
+- **Queue:** reuse keys of previous batches
+- **Momentum encoder** keeps the keys consistent, $m \approx 0.999$
 
 </div>
+</div>
+
+<div class="mt-1 text-[0.6rem] text-gray-500">After He et al. (2020), Momentum Contrast for Unsupervised Visual Representation Learning, CVPR, Fig. 1 (redrawn)</div>
 
 <!--
 Treat MoCo as a historical stepping stone – no need to understand it mathematically in detail.
 Reference: He, K. et al. (2020). Momentum contrast for unsupervised visual representation learning. CVPR.
 The momentum (EMA) encoder reappears as the teacher in DINO.
+Diagram redrawn after MoCo Fig. 1: the query encoder is trained by backpropagation; the key encoder is a moving average of it (no gradient), which keeps the keys in the queue comparable over many batches.
 -->
 
 ---
@@ -1293,25 +1413,23 @@ routeAlias: ssl-discover
 
 ## A randomly initialised CNN already produces somewhat meaningful features.
 
-<div class="grid grid-cols-[1.2fr_1fr] gap-6 mt-4 text-[.95rem]">
+<div class="grid grid-cols-[1.2fr_1fr] gap-6 mt-4 text-[.95rem] items-center">
 <div>
 
-- The architecture already encodes assumptions: **locality, spatial hierarchy, shared patterns** (Part 1)
-- Features of an untrained network cluster better than chance
-- Can we take this initially weak structure and **progressively amplify** it through learning?
+- The architecture encodes assumptions: **locality, hierarchy, shared patterns** (Part 1)
+- Can we **amplify** this weak structure through learning?
 
 </div>
-<div class="border-2 border-dashed border-slate-300 rounded-lg p-4 text-sm text-slate-500">
-
-**Scaffold – visual idea:** t-SNE / k-NN of features from the *untrained* tiny MNIST CNN of Part 1, coloured by digit.
-
+<div>
+<RandomCnnBars />
+<div class="mt-1 text-[0.6rem] text-gray-500">Caron et al. (2018), Deep Clustering for Unsupervised Learning of Visual Features, ECCV</div>
 </div>
 </div>
 
 <!--
 Potentially the most intellectually interesting family: it connects back to the inductive biases of the first half.
 Evidence: DeepCluster (Caron et al., 2018) reports a linear classifier on a random AlexNet far above chance on ImageNet. Related: Deep Image Prior (Ulyanov et al., 2018).
-TODO: run the random-CNN clustering experiment on MNIST to get a concrete number.
+The number on the slide is from the DeepCluster introduction: "a multilayer perceptron classifier on top of the last convolutional layer of a random AlexNet achieves 12% in accuracy on ImageNet while the chance is at 0.1%".
 -->
 
 ---
@@ -1364,20 +1482,14 @@ routeAlias: s2-19
 
 ## Assign pseudo-labels so that every cluster is used equally – an optimal-transport problem.
 
-<div class="mt-6 border-2 border-dashed border-slate-300 rounded-lg p-4 text-sm text-slate-500">
+<SinkhornDemo class="mt-3" />
 
-**Scaffold – planned content**
-
-- Joint objective for the network and the label assignment, with an equipartition constraint
-- Solved efficiently with the Sinkhorn–Knopp algorithm
-- Prevents the degenerate "everything in one cluster" solution of DeepCluster
-- Visual: assignment matrix samples × clusters, before / after Sinkhorn balancing
-
-</div>
+<div class="mt-1 text-[0.6rem] text-gray-500">Asano, Rupprecht &amp; Vedaldi (2020), Self-labelling via simultaneous clustering and representation learning, ICLR · toy example</div>
 
 <!--
 Treat SeLa (and SwAV) as historical stepping stones rather than methods students must understand mathematically.
 Reference: Asano, Y. M., Rupprecht, C. & Vedaldi, A. (2020). Self-labelling via simultaneous clustering and representation learning. ICLR.
+Interactive toy example: 12 samples, 4 clusters. The network predictions favour cluster c1 (collapse). Each Sinkhorn step rescales columns (equal cluster mass) and rows (one label per sample) of P^lambda (lambda = 3); after a few steps every cluster gets 3 samples. Dots: hard pseudo-label per sample; bars: cluster sizes.
 -->
 
 ---
@@ -1448,18 +1560,26 @@ routeAlias: s2-22
 
 ## Without any labels, DINO's attention maps segment objects.
 
-<div class="mt-6 border-2 border-dashed border-slate-300 rounded-lg p-4 text-sm text-slate-500">
+<img src="./assets/ssl/dino-attention.jpg" class="w-full mt-3 rounded" alt="Images and the self-attention of the class token in DINO's last layer: the attention outlines the main objects" />
 
-**Scaffold – planned content**
+<div class="grid grid-cols-2 gap-6 mt-3 text-[.88rem]">
+<div>
 
-- The famous DINO visualisations: self-attention of the [CLS] token outlines object boundaries – never trained to segment
-- k-NN classification on frozen features works well
-- Visual: DINO attention maps (natural image + aerial image); PCA of DINOv2 patch features as RGB on a Bonn aerial image (e.g. Poppelsdorf)
+- Self-attention of the **[CLS] token**, last layer: it outlines objects – never trained to segment
 
 </div>
+<div>
+
+- Frozen features work well for **k-NN** classification
+
+</div>
+</div>
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Caron et al. (2021), Emerging Properties in Self-Supervised Vision Transformers, ICCV, Fig. 1 (arXiv:2104.14294, CC BY 4.0)</div>
 
 <!--
 Climax of the Discover family. Ties back to the ViT attention slides of Part 1.
+Figure: DINO Fig. 1 (CC BY 4.0): self-attention of the [CLS] token on the heads of the last layer of a ViT-S/8 trained without labels.
 -->
 
 ---
@@ -1529,26 +1649,11 @@ routeAlias: s2-25
 
 ## How much of the pre-trained model do we adapt?
 
-<div class="mt-4 text-[.95rem]">
-
-| Strategy | What is trained? |
-|---|---|
-| Training from scratch | The entire randomly initialised model |
-| Linear probing | Only a linear prediction head on frozen features |
-| Fine-tuning | Some or all pre-trained parameters |
-| Few-shot learning | Adaptation or inference with very few examples |
-| Zero-shot inference | No task-specific training examples (e.g. CLIP prompts) |
-
-</div>
-
-<div class="mt-4 border-2 border-dashed border-slate-300 rounded-lg p-3 text-sm text-slate-500">
-
-**Scaffold – visual idea:** encoder blocks shown frozen (lock) vs. trainable for each strategy.
-
-</div>
+<TrainableLayers class="mt-5" />
 
 <!--
 Linear probing (and k-NN) is the standard evaluation protocol for SSL methods: how linearly separable is the representation already? Fine-tuning is the standard deployment choice.
+Few-shot learning sits between linear probing and fine-tuning: adapt with only a handful of labelled examples. Zero-shot: no task-specific training at all, e.g. CLIP compares image embeddings with embeddings of text prompts.
 -->
 
 ---
@@ -1568,19 +1673,22 @@ columns: "minmax(0, 1.4fr) minmax(0, 1fr)"
 
 ::right::
 
-<div class="text-[.9rem] mt-4">
+<div class="mt-2">
+<SimclrFewLabels />
+<div class="mt-1 text-[0.6rem] text-gray-500">ImageNet top-1 · Chen et al. (2020), SimCLR, Table 7</div>
+<div class="mt-3 text-[.85rem]">
 
-- The gap is largest when labels are scarce – exactly the Earth-observation setting
-- **DINOv2:** frozen features with simple linear heads already perform well on many tasks
+The gap is largest when labels are scarce – exactly the Earth-observation setting.
 
-<div class="mt-4 text-[.78rem] text-slate-500">Conceptual illustration of label efficiency, not experimental results.</div>
-
+</div>
+<div class="mt-1 text-[.7rem] text-slate-500">Left: conceptual · right: measured</div>
 </div>
 
 <!--
 The most important plot of the section.
-TODO: replace or complement with real numbers – e.g. SimCLR semi-supervised results on 1 % / 10 % ImageNet labels, or an EO benchmark (EuroSAT / BigEarthNet with few labels).
-Possible demo: tiny MNIST CNN trained with 1 %, 10 %, 100 % labels, scratch vs. pre-trained.
+Right: measured ImageNet top-1 accuracy with 1 % / 10 % of the labels (SimCLR, Table 7): supervised ResNet-50 25.4 / 56.4 %; SimCLR ResNet-50 48.3 / 65.6 %; SimCLR ResNet-50 (4x) 63.0 / 74.4 %. Dashed: supervised ResNet-50 with all labels, 76.5 %. With 1 % of the labels, pre-training more than doubles the accuracy.
+DINOv2: frozen features with simple linear heads already perform well on many tasks.
+Possible EO extension: EuroSAT / BigEarthNet with few labels.
 -->
 
 ---
@@ -1596,7 +1704,7 @@ routeAlias: s2-27
 <div>
 
 - **Foundation model:** trained on broad data, adaptable to a wide range of downstream tasks
-- Ingredients: architecture (Part 1) + self-supervised objective (Part 2) + large, diverse data (Part 3)
+- Ingredients: architecture (Part 1) + self-supervised objective (Part 2) + large, diverse data
 - Examples: BERT / GPT (language), CLIP, MAE, DINOv2 (vision)
 
 </div>
@@ -1609,7 +1717,7 @@ routeAlias: s2-27
 
 <!--
 References: Bommasani, R. et al. (2021). On the opportunities and risks of foundation models. arXiv:2108.07258. · Kirillov, A. et al. (2023). Segment Anything. ICCV.
-Bridge to Part 3: geospatial foundation models.
+Geospatial foundation models and their Earth embeddings follow in Lecture 7.
 -->
 
 ---
@@ -1641,131 +1749,6 @@ Brings the two halves of Lecture 6 together and reinforces the central message o
 -->
 
 ---
-layout: bonn-section
-sectionColor: "#00457c"
-section: foundation-models
-sectionTitle: 3 Foundation Models
-routeAlias: part-3
----
-
-# <span class="block text-[1.05rem] font-semibold opacity-75 mb-3">Part 3</span>Geospatial Foundation Models
-
-<div class="self-center px-16 text-[1.15rem] leading-snug italic text-[#00457c]">How can we learn reusable representations from large-scale, multimodal geospatial data?</div>
-
-<!--
-Block III: brings architectures (Block I) and objectives (Block II) together with large-scale, multimodal geospatial data.
-Focus on the models: architecture choices, pretraining strategies, data modalities, learning objectives.
-Scope: Earth embeddings and location encoders belong to Lecture 7, not here.
--->
-
----
-section: foundation-models
-routeAlias: s3-1
----
-
-# From Task-Specific Models to Foundation Models
-
-<!--
-3.1 placeholder. Intended content: Task-specific supervised learning · large-scale pretraining · general-purpose representations · reuse across downstream tasks.
-Insert content slides after this one with `section: foundation-models`.
--->
-
----
-section: foundation-models
-routeAlias: s3-2
----
-
-# Self-Supervised Learning on Geospatial Data
-
-<!--
-3.2 placeholder. Intended content: Abundant observations, scarce labels · spatial, temporal and spectral structure · multiple sensors, same location · constructing learning signals.
-Insert content slides after this one with `section: foundation-models`.
--->
-
----
-section: foundation-models
-routeAlias: s3-3
----
-
-# SatMAE
-
-<!--
-3.3 placeholder. Intended content: Masked autoencoding for satellite imagery · multispectral and temporal observations · adapting vision foundation models to remote sensing.
-Insert content slides after this one with `section: foundation-models`.
--->
-
----
-section: foundation-models
-routeAlias: s3-4
----
-
-# CROMA
-
-<!--
-3.4 placeholder. Intended content: Optical and radar imagery · multimodal contrastive learning · masked reconstruction · combining objectives.
-Insert content slides after this one with `section: foundation-models`.
--->
-
----
-section: foundation-models
-routeAlias: s3-5
----
-
-# MMEarth
-
-<!--
-3.5 placeholder. Intended content: Multimodal geospatial pretraining · predicting complementary modalities · multimodal reconstruction · convolutional alternative to transformers.
-Insert content slides after this one with `section: foundation-models`.
--->
-
----
-section: foundation-models
-routeAlias: s3-6
----
-
-# DOFA
-
-<!--
-3.6 placeholder. Intended content: Different EO sensors · different bands and wavelengths · sensor-flexible architecture · wavelength-conditioned components.
-Insert content slides after this one with `section: foundation-models`.
--->
-
----
-section: foundation-models
-routeAlias: s3-7
----
-
-# Geospatial Multimodal Learning
-
-<!--
-3.7 placeholder. Intended content: Many observations of one geographic reality · optical, radar, elevation, environmental variables · spatial, temporal, spectral relations · fusion and alignment · comparing approaches.
-Insert content slides after this one with `section: foundation-models`.
--->
-
----
-section: foundation-models
-routeAlias: s3-8
----
-
-# Using Pretrained Foundation Models
-
-<!--
-3.8 placeholder. Intended content: Frozen encoders · feature extraction · linear probing · fine-tuning · transfer learning · downstream applications.
-Insert content slides after this one with `section: foundation-models`.
--->
-
----
-section: foundation-models
-routeAlias: takeaway-3
----
-
-# Takeaway: Geospatial Foundation Models
-
-<!--
-Block 3 takeaway placeholder.
--->
-
----
 section: closing
 sectionTitle: Closing
 ---
@@ -1773,7 +1756,7 @@ sectionTitle: Closing
 # Summary
 
 <!--
-Summary placeholder: architecture, learning objective, and training data/modalities, and how geospatial foundation models combine them into reusable representations.
+Summary placeholder: Part 1, architectures encode assumptions about the structure of data; Part 2, self-supervised objectives learn that structure from the data itself; together with large data they give reusable, pre-trained representations.
 -->
 
 ---
