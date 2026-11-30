@@ -602,22 +602,6 @@ This slide adapts the user's lstm_memory.svg into the lecture's component style.
 
 ---
 section: architectures
----
-
-# Attention lets the LSTM look back
-
-## The final cell state queries all stored hidden states to retrieve useful earlier information.
-
-<LstmAttentionBridge mode="attention" class="mt-1" />
-
-<!--
-First show the same six-step LSTM. Click once to reveal six weighted paths from the stored hidden states to the retrieved context vector, matching the supplied SVG's visual structure. The differing red arrow widths illustrate attention weights; they are not calculated from sample data. In this teaching example, c_6 and h_i both have three elements, so the final cell state can be used directly as the query q = c_6^T. K = [h_1 ... h_6] has shape 3 × 6. The product qK gives six logits; alpha = softmax(qK) gives six attention weights. The same hidden states serve as values: V = K^T has one hidden state per row, so z = alpha V = sum_i alpha_i h_i, with h_i treated as row vectors in this equation. This is a weighted retrieval of earlier hidden states.
-General attention layers usually add learned query, key and value projections (e.g. q = c_6^T W_q), which also allow states of different sizes. Attention provides a direct read path to earlier stored states, which can help with long-range dependencies; it does not guarantee that information lost before being written into those states can be recovered.
-This slide adapts the user's lstm_attention (1).svg into a click-reveal Vue component. It derives the query directly from the last cell state to match the supplied reference.
--->
-
----
-section: architectures
 routeAlias: convlstm-clouds
 ---
 
@@ -639,7 +623,22 @@ Rows: x input image (RGB), i input gate (sigmoid, 0..1), j modulation gate (tanh
 Cell update: c_t = f_t ⊙ c_{t-1} + i_t ⊙ j_t. Where i ≈ 0, the new (cloudy) input is not written into the memory.
 Clicks: 1 input gate, 2 modulation gate, 3 cell state, 4 highlight cloudy steps t = 13, 26, 31, 33.
 At t = 32 the input gate stays open, but the modulation gate changes sign (paper, Sec. 4).
-Place this slide after the LSTM/GRU cell slide.
+-->
+
+---
+section: architectures
+---
+
+# Attention lets the LSTM look back
+
+## The final cell state queries all stored hidden states to retrieve useful earlier information.
+
+<LstmAttentionBridge mode="attention" class="mt-1" />
+
+<!--
+First show the same six-step LSTM. Click once to reveal six weighted paths from the stored hidden states to the retrieved context vector, matching the supplied SVG's visual structure. The differing red arrow widths illustrate attention weights; they are not calculated from sample data. In this teaching example, c_6 and h_i both have three elements, so the final cell state can be used directly as the query q = c_6^T. K = [h_1 ... h_6] has shape 3 × 6. The product qK gives six logits; alpha = softmax(qK) gives six attention weights. The same hidden states serve as values: V = K^T has one hidden state per row, so z = alpha V = sum_i alpha_i h_i, with h_i treated as row vectors in this equation. This is a weighted retrieval of earlier hidden states.
+General attention layers usually add learned query, key and value projections (e.g. q = c_6^T W_q), which also allow states of different sizes. Attention provides a direct read path to earlier stored states, which can help with long-range dependencies; it does not guarantee that information lost before being written into those states can be recovered.
+This slide adapts the user's lstm_attention (1).svg into a click-reveal Vue component. It derives the query directly from the last cell state to match the supplied reference.
 -->
 
 ---
@@ -666,7 +665,6 @@ RNNsearch: the same encoder-decoder with attention ("soft alignment") over all e
 -30 / -50: trained on sentences of up to 30 / 50 words.
 Start: both RNNenc models degrade with sentence length, even below the training length. Click 1: RNNsearch-50 stays at about 26-27 BLEU up to 60 words; RNNsearch-30 still drops beyond its training length, but later.
 Click 2: the bottleneck is the fixed-size vector, not the RNN itself. Attention lets the decoder look back. Next step: drop the recurrence entirely (Vaswani et al. 2017).
-Place this slide after "Attention lets the LSTM look back".
 -->
 
 ---
