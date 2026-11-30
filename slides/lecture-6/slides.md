@@ -236,6 +236,59 @@ Insert content slides after this one with `section: architectures`.
 
 ---
 section: architectures
+routeAlias: convlstm-clouds
+---
+
+# Example: A Convolutional LSTM Learns to Ignore Clouds
+
+<ConvLstmCloudActivations />
+
+<div v-click="4" class="mt-1 text-[.85rem] text-[#00457c]">
+The <strong>input gate i</strong> closes on cloudy pixels (t<sub>13</sub>, t<sub>26</sub>, t<sub>31</sub>, t<sub>33</sub>), so clouds do not overwrite the cell state c. Learned from crop-type labels only: <strong>no cloud labels</strong>.
+</div>
+
+<div class="mt-1 text-[0.6rem] text-gray-500">
+Rußwurm &amp; Körner (2018): Convolutional LSTMs for Cloud-Robust Segmentation of Remote Sensing Imagery. NeurIPS Spatiotemporal Workshop. <a href="https://arxiv.org/abs/1811.02471" rel="noopener noreferrer">arXiv:1811.02471</a>, Fig. 2 (CC BY 4.0)
+</div>
+
+<!--
+One convolutional LSTM cell from a crop-type segmentation network, trained end to end on a time series of 46 Sentinel-2 images (2016) with field-parcel crop labels only.
+Rows: x input image (RGB), i input gate (sigmoid, 0..1), j modulation gate (tanh, candidate input), c cell state.
+Cell update: c_t = f_t ⊙ c_{t-1} + i_t ⊙ j_t. Where i ≈ 0, the new (cloudy) input is not written into the memory.
+Clicks: 1 input gate, 2 modulation gate, 3 cell state, 4 highlight cloudy steps t = 13, 26, 31, 33.
+At t = 32 the input gate stays open, but the modulation gate changes sign (paper, Sec. 4).
+Place this slide after the LSTM/GRU cell slide.
+-->
+
+---
+section: architectures
+routeAlias: bahdanau-bleu
+---
+
+# Attention Keeps Long Sentences Translatable
+
+<BleuSentenceLength />
+
+<div v-click="2" class="mt-1 text-[.85rem] text-[#00457c]">
+Without attention, the whole sentence must pass through <strong>one fixed-size vector</strong>, and quality drops for long sentences. With attention, the decoder <strong>looks back at all encoder states</strong>.
+</div>
+
+<div class="mt-1 text-[0.6rem] text-gray-500">
+Bahdanau, Cho &amp; Bengio (2015): Neural Machine Translation by Jointly Learning to Align and Translate. ICLR. <a href="https://arxiv.org/abs/1409.0473" rel="noopener noreferrer">arXiv:1409.0473</a>, Fig. 2 (redrawn from the paper's data)
+</div>
+
+<!--
+English-to-French translation; BLEU on the test set grouped by sentence length.
+RNNenc: encoder-decoder (Cho et al. 2014) that compresses the source sentence into one fixed-length vector.
+RNNsearch: the same encoder-decoder with attention ("soft alignment") over all encoder hidden states.
+-30 / -50: trained on sentences of up to 30 / 50 words.
+Start: both RNNenc models degrade with sentence length, even below the training length. Click 1: RNNsearch-50 stays at about 26-27 BLEU up to 60 words; RNNsearch-30 still drops beyond its training length, but later.
+Click 2: the bottleneck is the fixed-size vector, not the RNN itself. Attention lets the decoder look back. Next step: drop the recurrence entirely (Vaswani et al. 2017).
+Place this slide after "Attention lets the LSTM look back".
+-->
+
+---
+section: architectures
 routeAlias: s1-4
 ---
 
