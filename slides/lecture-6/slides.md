@@ -1315,8 +1315,6 @@ $\mathcal L = -\log \dfrac{\exp(\mathrm{sim}(\mathbf z, \mathbf z^+)/\tau)}{\sum
 
 <InfoNce class="mt-2" />
 
-<div class="mt-2 text-[.82rem] text-slate-500">InfoNCE is a classification: "which of these samples is my positive?" · van den Oord et al. (2018)</div>
-
 <!--
 Reference: van den Oord, A. et al. (2018). Representation learning with contrastive predictive coding. arXiv:1807.03748.
 InfoNCE is cross-entropy over the batch.
@@ -1489,7 +1487,7 @@ routeAlias: s2-19
 <!--
 Treat SeLa (and SwAV) as historical stepping stones rather than methods students must understand mathematically.
 Reference: Asano, Y. M., Rupprecht, C. & Vedaldi, A. (2020). Self-labelling via simultaneous clustering and representation learning. ICLR.
-Interactive toy example: 12 samples, 4 clusters. The network predictions favour cluster c1 (collapse). Each Sinkhorn step rescales columns (equal cluster mass) and rows (one label per sample) of P^lambda (lambda = 3); after a few steps every cluster gets 3 samples. Dots: hard pseudo-label per sample; bars: cluster sizes.
+Interactive toy example: 8 samples, 4 clusters. The network predictions favour cluster c1 (collapse). Each Sinkhorn step rescales columns (equal cluster mass) and rows (one label per sample) of P^lambda (lambda = 3); after a few steps every cluster gets 2 samples. Dots: hard pseudo-label per sample; bars: cluster sizes.
 -->
 
 ---

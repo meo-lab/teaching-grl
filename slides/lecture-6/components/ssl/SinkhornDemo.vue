@@ -5,7 +5,7 @@
 // giving balanced assignments Q. Step through the iterations.
 import { computed, ref } from 'vue'
 
-const N = 12
+const N = 8
 const K = 4
 let seed = 11
 const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
@@ -30,14 +30,14 @@ const Q = computed(() => (iters.value === 0 ? P : sinkhorn(iters.value)))
 const hard = (M: number[][]) => M.map(r => r.indexOf(Math.max(...r)))
 const counts = (M: number[][]) => { const c = Array(K).fill(0); hard(M).forEach(k => c[k]++); return c }
 const colors = ['#00457c', '#f29400', '#2f8a4a', '#8f79b8']
-const cell = 17
+const cell = 15
 </script>
 
 <template>
   <div class="sinkhorn">
     <div v-for="(M, mi) in [P, Q]" :key="mi" class="mat">
       <div class="m-title">{{ mi === 0 ? 'network predictions P' : iters === 0 ? 'pseudo-labels Q (before)' : `pseudo-labels Q after ${iters} Sinkhorn step${iters > 1 ? 's' : ''}` }}</div>
-      <svg :viewBox="`0 0 ${K * cell + 70} ${N * cell + 64}`" class="grid">
+      <svg :viewBox="`0 0 ${K * cell + 70} ${N * cell + 76}`" class="grid">
         <text v-for="k in K" :key="`h${k}`" :x="40 + (k - 1) * cell + cell / 2" y="10" text-anchor="middle" class="ax">c{{ k }}</text>
         <g v-for="(row, i) in M" :key="i">
           <text x="32" :y="18 + i * cell + cell / 2 + 3" text-anchor="end" class="ax">x{{ i + 1 }}</text>
@@ -65,10 +65,10 @@ const cell = 17
 </template>
 
 <style scoped>
-.sinkhorn { display: grid; grid-template-columns: 1fr 1fr 1.05fr; gap: 14px; align-items: start; font-family: 'Exo 2', Arial, sans-serif; }
+.sinkhorn { display: grid; grid-template-columns: 0.75fr 0.75fr 1.3fr; gap: 14px; align-items: start; font-family: 'Exo 2', Arial, sans-serif; }
 .mat { display: flex; flex-direction: column; align-items: center; }
 .m-title { font-size: 12.5px; font-weight: 700; color: #123b65; min-height: 32px; text-align: center; }
-.grid { width: 100%; height: auto; }
+.grid { width: 100%; height: auto; max-height: 250px; }
 .ax { fill: #52697d; font-size: 8.5px; }
 .side { display: flex; flex-direction: column; gap: 8px; padding-top: 34px; }
 .note { margin: 0; font-size: 13px; line-height: 1.35; color: #42596d; }

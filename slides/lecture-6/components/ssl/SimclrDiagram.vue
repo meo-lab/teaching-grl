@@ -19,7 +19,7 @@ const gallery = [
 
 <template>
   <div class="simclr">
-    <svg viewBox="0 0 470 255" class="frame" role="img" aria-label="SimCLR: two augmented views of one image pass through a shared encoder and projection head; their embeddings are pulled together">
+    <svg viewBox="0 0 492 255" class="frame" role="img" aria-label="SimCLR: two augmented views of one image pass through a shared encoder and projection head; their embeddings are pulled together">
       <defs>
         <marker id="sc-arrow" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#193b5b" /></marker>
       </defs>

@@ -6,9 +6,9 @@ const groups = [
   { label: '10 % labels', vals: [56.4, 65.6, 74.4] },
 ]
 const series = [
-  { name: 'supervised (ResNet-50)', cls: 'sup' },
+  { name: 'supervised', cls: 'sup' },
   { name: 'SimCLR (ResNet-50)', cls: 'ssl' },
-  { name: 'SimCLR (ResNet-50 4×)', cls: 'ssl4' },
+  { name: 'SimCLR (4× wider)', cls: 'ssl4' },
 ]
 const full = 76.5 // supervised ResNet-50 with all labels (as quoted in the SimCLR paper)
 const W = 330, H = 220, L = 34, R = W - 10, T = 30, B = H - 26
@@ -26,13 +26,13 @@ const y = (v: number) => B - (v / 80) * (B - T)
     <g v-for="(g, gi) in groups" :key="g.label">
       <g v-for="(v, si) in g.vals" :key="si">
         <rect :x="L + gi * gw + gw / 2 - 1.5 * bw - 4 + si * (bw + 4)" :y="y(v)" :width="bw" :height="B - y(v)" rx="3" :class="['bar', series[si].cls]" />
-        <text :x="L + gi * gw + gw / 2 - 1.5 * bw - 4 + si * (bw + 4) + bw / 2" :y="y(v) - 4" text-anchor="middle" class="val">{{ v }}</text>
+        <text :x="L + gi * gw + gw / 2 - 1.5 * bw - 4 + si * (bw + 4) + bw / 2" :y="y(v) - 4" text-anchor="middle" class="val">{{ v.toFixed(1) }}</text>
       </g>
       <text :x="L + gi * gw + gw / 2" :y="B + 14" text-anchor="middle" class="group">{{ g.label }}</text>
     </g>
     <g v-for="(s, si) in series" :key="s.name">
-      <rect :x="L + si * 98" y="4" width="10" height="10" rx="2" :class="['bar', s.cls]" />
-      <text :x="L + si * 98 + 14" y="13" class="legend">{{ s.name }}</text>
+      <rect :x="L + [0, 70, 175][si]" y="4" width="10" height="10" rx="2" :class="['bar', s.cls]" />
+      <text :x="L + [0, 70, 175][si] + 14" y="13" class="legend">{{ s.name }}</text>
     </g>
   </svg>
 </template>

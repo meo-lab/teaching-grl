@@ -39,7 +39,7 @@ const queue = ['k₀', 'k₁', 'k₂', 'k₃', 'k₄', 'k₅']
     <path d="M300 74 Q 300 56 312 46" class="flow" marker-end="url(#mc-arrow)" />
     <!-- momentum update -->
     <path d="M142 150 C 190 196, 226 196, 260 152" class="mom" marker-end="url(#mc-arrow)" />
-    <text x="200" y="206" text-anchor="middle" class="mom-t">θ_k ← m θ_k + (1 − m) θ_q</text>
+    <text x="200" y="206" text-anchor="middle" class="mom-t">θ<tspan class="sub" dy="3">k</tspan><tspan dy="-3"> ← m·θ</tspan><tspan class="sub" dy="3">k</tspan><tspan dy="-3"> + (1 − m)·θ</tspan><tspan class="sub" dy="3">q</tspan></text>
   </svg>
 </template>
 
