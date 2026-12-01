@@ -2,13 +2,14 @@
 Road map of Part 2: limitations of supervised learning → can data supervise its own learning? →
 three families (Reconstruct / Relate / Discover, distinguished by where the learning signal comes from) →
 general-purpose representations → transfer to downstream tasks.
-The family cards and the transfer box link to the first slide of each block via routeAlias.
+The family cards and the transfer box link to the first slide of each block by slide number
+(section slides Reconstruct 47, Relate 55, Discover 69; pre-trained models 82) – update them when slides move.
 -->
 <script setup lang="ts">
 const families = [
-  { to: 'ssl-reconstruct', name: 'Reconstruct', what: 'Predict missing information', methods: ['Autoencoders', 'BERT', 'MAE'], c: '#00457c', bg: '#e3edf7' },
-  { to: 'ssl-relate', name: 'Relate', what: 'Learn relationships between samples', methods: ['Triplet loss', 'SimCLR / MoCo', 'CLIP'], c: '#2e7d4f', bg: '#e3f1e8' },
-  { to: 'ssl-discover', name: 'Discover', what: 'Bootstrap structure in representations', methods: ['DeepCluster', 'SeLa', 'DINO'], c: '#6b4c9a', bg: '#eee6f6' },
+  { to: 47, name: 'Reconstruct', what: 'Predict missing information', methods: ['Autoencoders', 'BERT', 'MAE'], c: '#00457c', bg: '#e3edf7' },
+  { to: 55, name: 'Relate', what: 'Learn relationships between samples', methods: ['Triplet loss', 'SimCLR / MoCo', 'CLIP'], c: '#2e7d4f', bg: '#e3f1e8' },
+  { to: 69, name: 'Discover', what: 'Bootstrap structure in representations', methods: ['DeepCluster', 'SeLa', 'DINO'], c: '#6b4c9a', bg: '#eee6f6' },
 ]
 </script>
 
@@ -33,8 +34,8 @@ const families = [
     <div class="row">
       <div class="box"><b>General-purpose representations</b><span>pre-trained encoders</span></div>
       <div class="arr">→</div>
-      <Link to="ssl-transfer" class="!border-0 no-underline text-current grow">
-        <div class="box"><b>Transfer to downstream tasks</b><span>linear probing · fine-tuning · few-shot · zero-shot</span></div>
+      <Link :to="82" class="!border-0 no-underline text-current grow">
+        <div class="box"><b>Downstream tasks</b><span>few labels needed</span></div>
       </Link>
     </div>
   </div>

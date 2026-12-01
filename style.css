@@ -825,6 +825,23 @@ a.phase-content-tile:focus-visible {
   background: var(--bonn-yellow);
 }
 
+/* Optional colour coding of nav sections (frontmatter `navColor` on a section's first slide). */
+.bonn-section-nav-item.has-color {
+  color: var(--nav-color);
+  opacity: .55;
+}
+
+.bonn-section-nav-item.has-color:hover,
+.bonn-section-nav-item.has-color:focus-visible,
+.bonn-section-nav-item.has-color.is-active {
+  color: var(--nav-color);
+  opacity: 1;
+}
+
+.bonn-section-nav-item.has-color.is-active::after {
+  background: var(--nav-color);
+}
+
 /* Keep the cancelled meeting visible in its original calendar column. */
 .course-gantt-weeks > :nth-child(7),
 .course-gantt-calendar > :nth-child(7),

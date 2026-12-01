@@ -1,0 +1,17 @@
+{
+ "model": "microsoft/SatCLIP-ViT16-L40",
+ "res": 0.5,
+ "width": 720,
+ "height": 360,
+ "nLand": 85968,
+ "dims": 48,
+ "fineRes": 0.125,
+ "fineWidth": 2880,
+ "fineHeight": 1440,
+ "layout": [
+  "coarse land mask uint8 width*height",
+  "embeddings int8 nLand*dims (unit-normalised, x127)",
+  "pca rgb uint8 nLand*3",
+  "fine land mask bits (packbits, row-major)"
+ ]
+}

@@ -7,6 +7,7 @@ type Section = {
   id: string
   title: string
   slideNo: number
+  color?: string // optional `navColor` frontmatter on the section's first slide
 }
 
 const { $nav, $page } = useSlideContext()
@@ -35,6 +36,7 @@ const sections = computed<Section[]>(() => {
         ? frontmatter.sectionTitle
         : titleFromId(id),
       slideNo: route.no,
+      color: typeof frontmatter.navColor === 'string' ? frontmatter.navColor : undefined,
     })
   }
 
@@ -65,7 +67,8 @@ const activeSectionId = computed(() => {
       v-for="section in sections"
       :key="section.id"
       class="bonn-section-nav-item"
-      :class="{ 'is-active': section.id === activeSectionId }"
+      :class="{ 'is-active': section.id === activeSectionId, 'has-color': !!section.color }"
+      :style="section.color ? { '--nav-color': section.color } : undefined"
       type="button"
       @click="$nav.go(section.slideNo)"
     >

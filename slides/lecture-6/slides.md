@@ -32,38 +32,81 @@ layout: learning-outcomes
 mode: before
 meeting: lecture-06
 section: opening
-sectionTitle: Opening
 ---
 
 # Learning outcomes
 
-<LearningOutcome id="cnn-rnn-structure">
-<strong>Explain</strong> how convolutional and recurrent neural networks exploit spatial and temporal data structures.
-</LearningOutcome>
-
-<LearningOutcome id="self-attention-transformers">
-<strong>Explain</strong> the principle of self-attention and how transformers process language and image tokens.
-</LearningOutcome>
-
-<LearningOutcome id="supervised-vs-self-supervised">
-<strong>Distinguish</strong> supervised from self-supervised representation learning.
+<LearningOutcome id="convolutions">
+<strong>Explain</strong> how CNNs exploit spatial structure and why residual connections enable depth.
 </LearningOutcome>
 
 <LearningOutcome id="reconstruction-masked-prediction">
-<strong>Explain</strong> how autoencoders and masked prediction learn representations through reconstruction.
+<strong>Explain</strong> how autoencoders and masked models learn by reconstructing missing data.
+</LearningOutcome>
+
+<LearningOutcome id="recurrence">
+<strong>Explain</strong> how RNNs and LSTMs carry memory through sequences such as time series.
 </LearningOutcome>
 
 <LearningOutcome id="contrastive-learning">
-<strong>Explain</strong> how contrastive learning constructs embedding spaces from similarities and differences between observations.
+<strong>Explain</strong> how contrastive learning builds embeddings from positive and negative pairs.
 </LearningOutcome>
 
-<LearningOutcome id="pretraining-transfer">
-<strong>Explain</strong> how self-supervised pre-training yields reusable representations for downstream tasks (linear probing, fine-tuning).
+<LearningOutcome id="self-attention-transformers">
+<strong>Explain</strong> self-attention and how transformers process any input as tokens.
+</LearningOutcome>
+
+<LearningOutcome id="clustering-self-distillation">
+<strong>Explain</strong> how clustering and self-distillation discover structure without labels.
 </LearningOutcome>
 
 <!--
-Outcomes 1–2: Part 1, deep neural network architectures. Outcomes 3–6: Part 2, supervised and self-supervised learning (outcome 6: transfer of pre-trained representations).
+One outcome per section. Left column = Part 1 (Convolutions, Recurrence, Attention), right column = Part 2 (Reconstruct, Relate, Discover) – the grid fills row by row, so the order in the source alternates.
 Students rate their understanding now and again at the end of the lecture.
+-->
+
+---
+layout: bonn-two-cols-header
+section: opening
+---
+
+# Recap: Inductive Biases and Generalization
+
+## Last week: inductive bias is central to learning and generalization.
+
+::left::
+
+<div class="text-[.82rem]">
+
+**From lecture 5**
+
+- Many models fit the training data equally well.
+- **Inductive biases** decide which one training selects.
+- Sources: **architecture**, regularization, optimization, data.
+
+</div>
+
+::right::
+
+<div class="text-[.82rem]">
+
+**Today: the structure in data we can exploit**
+
+- **Part 1 – Architectures:** build the structure into the network – images, sequences, tokens.
+- **Part 2 – Self-supervised learning:** learn the structure from unlabelled data.
+
+</div>
+
+<div class="mt-6 p-3 rounded-lg bg-slate-50 border border-slate-200 text-[.9rem] text-center">
+
+Exploiting the structure in data is the inductive bias that makes learning work.
+
+</div>
+
+<!--
+Bridge from lecture 5 (learning and generalization) to today. Lecture 5: with enough parameters, many functions fit the training data perfectly; which one we get, and whether it generalizes, depends on the inductive biases (architecture, parameterization, optimization, regularization, data / augmentation). Takeaway: inductive bias is central to learning and generalization.
+Today is about all the structure in data that we can exploit: Part 1 builds it into the architecture (convolutions for images, recurrence for sequences, attention for tokens); Part 2 lets the model learn it from unlabelled data (reconstruct, relate, discover).
+Preview of the demos: an MLP trained without shift augmentation drops from 98 % to 47 % accuracy when digits are shifted by 4 px; a tiny CNN (1,340 parameters vs ~100 k) keeps ~94 %. Alternative inductive bias via data: shift augmentation (Strategy 2 in lecture 5) teaches the same invariance with more data instead of architecture.
 -->
 
 ---
@@ -72,45 +115,44 @@ section: opening
 
 # Today: Two Parts
 
-<div class="grid grid-cols-2 gap-6 mt-8">
+## The structure in data – built into the architecture, or learned from the data itself.
 
-<Link to="part-1" class="!border-0 no-underline text-current">
-<div class="h-full p-4 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100">
-<div class="w-9 h-9 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold">1</div>
-<div class="font-semibold text-[1.05rem] mt-3 leading-snug text-[#00457c]">Deep Neural Network Architectures</div>
-<div class="text-sm italic mt-2 opacity-80">How do we design neural networks that exploit the structure of data?</div>
-<div class="text-sm mt-3 leading-relaxed">MLPs · CNNs · RNNs and LSTMs · attention · Transformer encoder · CNN vs. Vision Transformer</div>
+<div class="grid grid-cols-2 gap-6 mt-4">
+<div class="p-4 rounded-lg" style="background: #00457c0d; border: 1.5px solid #00457c44">
+<Link :to="5" class="!border-0 no-underline text-current"><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full text-white flex items-center justify-center font-bold" style="background: #00457c">1</div><div class="font-semibold text-[1.1rem]" style="color: #00457c">Architectures</div></div></Link>
+<div class="text-sm italic mt-2 opacity-80">How can networks exploit the structure of data?</div>
+<div class="grid grid-cols-1 gap-2 mt-3">
+<Link :to="7" class="!border-0 no-underline text-current"><div class="px-3 py-2 rounded-md bg-white border hover:bg-slate-50" style="border-color: #00457c55"><div class="font-semibold text-[.9rem]" style="color: #00457c">Convolutions</div><div class="text-[.72rem] opacity-75">images</div></div></Link>
+<Link :to="18" class="!border-0 no-underline text-current"><div class="px-3 py-2 rounded-md bg-white border hover:bg-slate-50" style="border-color: #00457c55"><div class="font-semibold text-[.9rem]" style="color: #00457c">Recurrence</div><div class="text-[.72rem] opacity-75">sequences</div></div></Link>
+<Link :to="28" class="!border-0 no-underline text-current"><div class="px-3 py-2 rounded-md bg-white border hover:bg-slate-50" style="border-color: #00457c55"><div class="font-semibold text-[.9rem]" style="color: #00457c">Attention</div><div class="text-[.72rem] opacity-75">tokens</div></div></Link>
 </div>
-</Link>
-
-<Link to="part-2" class="!border-0 no-underline text-current">
-<div class="h-full p-4 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100">
-<div class="w-9 h-9 rounded-full bg-[#00447c] text-white flex items-center justify-center font-bold">2</div>
-<div class="font-semibold text-[1.05rem] mt-3 leading-snug text-[#00457c]">Supervised and Self-Supervised Learning</div>
-<div class="text-sm italic mt-2 opacity-80">How can we learn structure and patterns from the data itself?</div>
-<div class="text-sm mt-3 leading-relaxed">Reconstruct: autoencoders, BERT, MAE · Relate: contrastive learning, CLIP · Discover: DeepCluster, DINO · Transfer</div>
 </div>
-</Link>
-
+<div class="p-4 rounded-lg" style="background: #2e7d4f0d; border: 1.5px solid #2e7d4f44">
+<Link :to="41" class="!border-0 no-underline text-current"><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full text-white flex items-center justify-center font-bold" style="background: #2e7d4f">2</div><div class="font-semibold text-[1.1rem]" style="color: #2e7d4f">Self-Supervised Learning</div></div></Link>
+<div class="text-sm italic mt-2 opacity-80">How can we learn from the data itself?</div>
+<div class="grid grid-cols-2 gap-2 mt-3">
+<Link :to="41" class="!border-0 no-underline text-current"><div class="px-3 py-2 rounded-md bg-white border hover:bg-slate-50" style="border-color: #2e7d4f55"><div class="font-semibold text-[.9rem]" style="color: #2e7d4f">Why Self-Supervision?</div><div class="text-[.72rem] opacity-75">labels are scarce</div></div></Link>
+<Link :to="47" class="!border-0 no-underline text-current"><div class="px-3 py-2 rounded-md bg-white border hover:bg-slate-50" style="border-color: #2e7d4f55"><div class="font-semibold text-[.9rem]" style="color: #2e7d4f">Reconstruct</div><div class="text-[.72rem] opacity-75">predict what is missing</div></div></Link>
+<Link :to="55" class="!border-0 no-underline text-current"><div class="px-3 py-2 rounded-md bg-white border hover:bg-slate-50" style="border-color: #2e7d4f55"><div class="font-semibold text-[.9rem]" style="color: #2e7d4f">Relate</div><div class="text-[.72rem] opacity-75">compare samples</div></div></Link>
+<Link :to="69" class="!border-0 no-underline text-current"><div class="px-3 py-2 rounded-md bg-white border hover:bg-slate-50" style="border-color: #2e7d4f55"><div class="font-semibold text-[.9rem]" style="color: #2e7d4f">Discover</div><div class="text-[.72rem] opacity-75">bootstrap structure</div></div></Link>
+</div>
+</div>
 </div>
 
 <!--
-Two dimensions of model design: the architecture (Part 1) and the learning objective (Part 2).
-Together with large, diverse data they lead to foundation models (end of Part 2); geospatial models and Earth embeddings follow in Lecture 7.
-The cards link to the part dividers via routeAlias, so inserting slides does not break them.
+Two dimensions of model design: the architecture (Part 1) and the learning objective (Part 2) – the same colours as the navigation bar. Closing: pre-trained and foundation models.
+All boxes are links (by slide number): Part 1 = 5, Convolutions 7, Recurrence 18, Attention 28; Part 2 = 41, Reconstruct 47, Relate 55, Discover 69 – update them when slides are inserted before them.
 -->
 
 ---
 layout: bonn-section
 sectionColor: "#00457c"
-section: architectures
-sectionTitle: 1 Architectures
-routeAlias: part-1
+section: opening
 ---
 
 # <span class="block text-[1.05rem] font-semibold opacity-75 mb-3">Part 1</span>Deep Neural Network Architectures
 
-<div class="self-center px-16 text-[1.15rem] leading-snug italic text-[#00457c]">How do we design neural networks that exploit the structure of data?</div>
+<div class="self-center px-16 text-[1.15rem] leading-snug italic text-[#00457c]">How can networks exploit the structure of data?</div>
 
 <!--
 Block I: architectures. Dimension of model design: how do we process and represent structured data?
@@ -118,9 +160,8 @@ Takeaway: transformers are general-purpose architectures for processing tokens (
 -->
 
 ---
-section: architectures
-routeAlias: s1-1
 layout: bonn-two-cols-header
+section: opening
 ---
 
 # Recap: Multilayer Perceptrons
@@ -155,53 +196,20 @@ The code is editable: add nn.Linear layers or swap activations and the graph upd
 -->
 
 ---
-section: architectures
-layout: bonn-two-cols-header
+layout: bonn-section
+sectionColor: "#00457c"
+section: convolutions
+sectionTitle: Convolutions
+navColor: "#00457c"
 ---
 
-# Recap: Inductive Biases and Generalization
+# <span class="block text-[1.05rem] font-semibold opacity-75 mb-3">Part 1 · Architectures</span>Convolutions
 
-## Generalization needs inductive bias: a model that suits the data.
-
-::left::
-
-<div class="text-[.78rem]">
-
-**From lecture 5**
-
-- Many models fit the training data equally well.
-- **Inductive biases** decide which one training selects.
-- Sources: **architecture**, regularization, optimization, data.
-
-</div>
-
-::right::
-
-<div class="text-[.78rem]">
-
-**Today: the architecture as inductive bias**
-
-A pattern means the same wherever it appears.
-
-- **Locality:** small kernels see neighboring pixels.
-- **Weight sharing:** same kernel everywhere → **translation equivariance**.
-- **Pooling:** approximate **translation invariance**.
-
-</div>
-
-
-
-<!--
-Bridge from lecture 5 (generalization, inductive biases) to today's architectures.
-Lecture 5: with enough parameters, many functions fit the training data perfectly; which one we get, and whether it generalizes, depends on the inductive biases (architecture, parameterization, optimization, regularization, data / augmentation).
-Today: the architecture is the inductive bias. An MLP treats every pixel as an independent input dimension: it has to learn "a 7 is a 7" separately for every position. A CNN builds in that patterns are local and position-independent: locality (small kernels), weight sharing (same kernel everywhere → translation equivariance), pooling (→ translation invariance).
-Preview of the demos: an MLP trained without shift augmentation drops from 98 % to 47 % accuracy when digits are shifted by 4 px; a tiny CNN (1,340 parameters vs ~100 k) keeps ~94 %.
-Alternative inductive bias via data: shift augmentation (Strategy 2 in lecture 5) teaches the same invariance with more data instead of architecture.
--->
+<div class="self-center px-16 text-[1.15rem] leading-snug italic" style="color: #00457c">Images: local patterns, shared weights, pooling – from LeNet-5 to ResNet</div>
 
 ---
-section: architectures
 layout: bonn-two-cols-header
+section: convolutions
 ---
 
 # Structure in Data: Images
@@ -240,7 +248,7 @@ Photo: Poppelsdorfer Schloss, Wolkenkratzer, CC BY-SA 3.0, Wikimedia Commons (cr
 -->
 
 ---
-section: architectures
+section: convolutions
 ---
 
 # Flatten: from an image to a vector
@@ -256,7 +264,7 @@ The animation plays on slide entry; click it to replay. For MNIST: 28 × 28 imag
 -->
 
 ---
-section: architectures
+section: convolutions
 ---
 
 # Demo: an MLP classifies handwritten digits
@@ -275,13 +283,12 @@ Weights: lib/mnistCnnWeights.ts (MLP part), generated by scripts/train-mnist-cnn
 -->
 
 ---
-section: architectures
-routeAlias: s1-2
+section: convolutions
 ---
 
 # Convolution: a kernel slides over the image
 
-## Multiply by the kernel weights and sum – the same weights everywhere.
+## Multiply and sum – the same weights everywhere.
 
 <CnnConvolution />
 
@@ -301,7 +308,7 @@ Output size: ⌊(n − d·(k − 1) − 1) / s⌋ + 1: 7 (s1 d1), 4 (s2 d1), 5 (
 -->
 
 ---
-section: architectures
+section: convolutions
 ---
 
 # Demo: what convolution kernels do
@@ -325,7 +332,7 @@ Photo: Poppelsdorfer Schloss, Wolkenkratzer, CC BY-SA 3.0, Wikimedia Commons.
 -->
 
 ---
-section: architectures
+section: convolutions
 ---
 
 # Pooling: summarize each neighborhood
@@ -349,7 +356,7 @@ Press play (or step): each window of the feature map is reduced to a single valu
 -->
 
 ---
-section: architectures
+section: convolutions
 ---
 
 # Game: build a circle detector
@@ -372,7 +379,7 @@ Take-away: a CNN layer is a bank of pattern detectors; a real CNN LEARNS these k
 -->
 
 ---
-section: architectures
+section: convolutions
 ---
 
 # Demo: a complete CNN on MNIST
@@ -393,9 +400,76 @@ Self-drawn digits can still fool it; the "MNIST sample" digits are test images i
 -->
 
 ---
-section: architectures
-routeAlias: s1-3
+section: convolutions
+---
+
+# LeNet-5 (1998)
+
+## The first successful CNN: conv → pool → conv → pool → dense.
+
+<img src="./assets/architectures/lenet/lenet5-d2l.svg" class="w-full mt-4" alt="LeNet-5: 28×28 input image, convolution to 6 feature maps of 28×28, pooling to 14×14, convolution to 16 maps of 10×10, pooling to 5×5, dense layers with 120, 84 and 10 units" />
+
+<div class="mt-2 text-[.85rem]">
+
+Read bank cheques in the 1990s · ~60 k parameters · the building blocks of our MNIST demo, just larger
+
+</div>
+
+<div class="mt-1 text-[0.6rem] text-gray-500">LeCun, Bottou, Bengio &amp; Haffner (1998), Gradient-Based Learning Applied to Document Recognition, Proc. IEEE · figure: Zhang et al., Dive into Deep Learning, CC BY-SA 4.0</div>
+
+<!--
+LeNet-5 (LeCun et al., 1998): C1 convolution (6 kernels 5 × 5, padding → 6 maps of 28 × 28), S2 pooling (→ 14 × 14), C3 convolution (16 kernels 5 × 5 → 10 × 10), S4 pooling (→ 5 × 5), then dense layers F5 (120), F6 (84) and the 10 outputs. The figure shows the common modern variant (the original used 32 × 32 inputs, sigmoid-like activations and average pooling).
+Historical context: deployed for reading cheques in the US in the late 1990s; the architecture pattern conv–pool–conv–pool–dense stayed the template until AlexNet (2012) scaled it up with GPUs, ReLU and much more data.
+Figure licence: CC BY-SA 4.0, Zhang, A., Lipton, Z. C., Li, M. & Smola, A. J., Dive into Deep Learning, github.com/d2l-ai/d2l-en (Wikimedia Commons: LeNet-5_architecture.svg).
+-->
+
+---
+section: convolutions
+---
+
+# Residual Connections
+
+## Shortcuts make very deep networks trainable → more complex representations.
+
+<div class="grid grid-cols-[0.75fr_2fr] gap-6 mt-1 items-center">
+<ResidualBlock />
+<div>
+<div class="grid grid-cols-2 gap-3 items-end">
+<div class="text-center"><img src="./assets/architectures/resnet/loss-surface-noshort.png" class="w-full max-h-[190px] object-contain mx-auto" alt="Loss surface of ResNet-56 without skip connections: chaotic, with many sharp peaks and valleys" /><div class="text-[.75rem] mt-1"><b>without</b> skip connections</div></div>
+<div class="text-center"><img src="./assets/architectures/resnet/loss-surface-short.png" class="w-full max-h-[190px] object-contain mx-auto" alt="Loss surface of ResNet-56 with skip connections: smooth and convex-looking around the minimum" /><div class="text-[.75rem] mt-1"><b>with</b> skip connections</div></div>
+</div>
+<div class="text-[.8rem] mt-3">
+
+- Same 56-layer network: shortcuts turn a chaotic loss surface into a smooth bowl
+- Gradients flow through the shortcuts → 50, 101, 152+ layers (ResNet, 2016)
+
+</div>
+</div>
+</div>
+
+<div class="mt-1 text-[0.6rem] text-gray-500">He et al. (2016), Deep Residual Learning for Image Recognition, CVPR · loss surfaces: Li et al. (2018), Visualizing the Loss Landscape of Neural Nets, NeurIPS, Fig. 1</div>
+
+<!--
+Core idea (He et al., 2016): instead of learning a mapping H(x) directly, each block learns the residual F(x) = H(x) − x and outputs F(x) + x. If a layer is not needed, F(x) = 0 is easy to learn, so adding layers cannot make the network worse – before ResNet, plain networks with more than ~20 layers had a HIGHER training error than shallower ones (degradation problem).
+Deeper networks = more stacked non-linear transformations and larger receptive fields → more complex, more abstract representations (ResNet-152 won ImageNet 2015). Residual connections are in every modern architecture, including the Transformer encoder block we saw (Add & Norm).
+Figure (Li et al., 2018, Fig. 1): 2-D visualisation of the loss around the trained ResNet-56 along two random, filter-normalised directions, without (left) and with (right) skip connections; vertical axis logarithmic. Without shortcuts the landscape is highly non-convex and chaotic – gradient descent gets stuck; with shortcuts it is smooth and nearly convex around the minimum. Image licence: arXiv non-exclusive licence – used as a cited quotation for teaching.
+-->
+
+---
+layout: bonn-section
+sectionColor: "#00457c"
+section: recurrence
+sectionTitle: Recurrence
+navColor: "#00457c"
+---
+
+# <span class="block text-[1.05rem] font-semibold opacity-75 mb-3">Part 1 · Architectures</span>Recurrence
+
+<div class="self-center px-16 text-[1.15rem] leading-snug italic" style="color: #00457c">Sequences: a hidden state carries memory through time – RNN, LSTM, ConvLSTM</div>
+
+---
 layout: bonn-two-cols-header
+section: recurrence
 ---
 
 # Structure in Data: Sequences
@@ -418,7 +492,7 @@ layout: bonn-two-cols-header
 
 <div class="mt-3 rounded-lg bg-gray-100 px-3 py-2 text-center">
 
-Suitable architecture: **share weights over time** and carry information forward.
+Needed: **shared weights over time** and memory.
 
 </div>
 
@@ -432,8 +506,8 @@ Inductive biases for sequences: weight sharing over time (the same operation at 
 -->
 
 ---
-section: architectures
 layout: bonn-two-cols-header
+section: recurrence
 ---
 
 # Example: Activities from a Smart Watch
@@ -473,7 +547,7 @@ Source: BasicMotions, UEA multivariate time series classification archive (Bagna
 -->
 
 ---
-section: architectures
+section: recurrence
 ---
 
 # 1D CNN: Convolution over Time
@@ -491,7 +565,7 @@ Limitation: a kernel only sees 0.5 s; longer context needs more layers / pooling
 -->
 
 ---
-section: architectures
+section: recurrence
 ---
 
 # From a Linear Layer to Recurrence
@@ -512,7 +586,7 @@ The previous hidden state is a learned summary, not simply the previous input ve
 -->
 
 ---
-section: architectures
+section: recurrence
 ---
 
 # RNN on a Whole Recording
@@ -529,7 +603,7 @@ Training note: a plain RNN that only uses the last state h_100 trained badly her
 -->
 
 ---
-section: architectures
+section: recurrence
 ---
 
 # Training RNNs: Backpropagation Through Time
@@ -547,7 +621,7 @@ This is why the simple final-state RNN mentioned on the previous slide was diffi
 -->
 
 ---
-section: architectures
+section: recurrence
 ---
 
 # From RNNs to Gated Memory
@@ -565,7 +639,7 @@ References: https://en.wikipedia.org/wiki/Long_short-term_memory ; https://commo
 -->
 
 ---
-section: architectures
+section: recurrence
 ---
 
 # LSTMs carry memory through time
@@ -580,8 +654,7 @@ This slide adapts the user's lstm_memory.svg into the lecture's component style.
 -->
 
 ---
-section: architectures
-routeAlias: convlstm-clouds
+section: recurrence
 ---
 
 # Example: A ConvLSTM Learns to Ignore Clouds
@@ -605,7 +678,19 @@ At t = 32 the input gate stays open, but the modulation gate changes sign (paper
 -->
 
 ---
-section: architectures
+layout: bonn-section
+sectionColor: "#00457c"
+section: attention
+sectionTitle: Attention
+navColor: "#00457c"
+---
+
+# <span class="block text-[1.05rem] font-semibold opacity-75 mb-3">Part 1 · Architectures</span>Attention
+
+<div class="self-center px-16 text-[1.15rem] leading-snug italic" style="color: #00457c">Every element looks at every other – from attention in RNNs to Transformers</div>
+
+---
+section: attention
 ---
 
 # Attention lets the LSTM look back
@@ -621,8 +706,7 @@ This slide adapts the user's lstm_attention (1).svg into a click-reveal Vue comp
 -->
 
 ---
-section: architectures
-routeAlias: bahdanau-bleu
+section: attention
 ---
 
 # Attention Keeps Long Sentences Translatable
@@ -660,9 +744,8 @@ Click 2: the bottleneck is the fixed-size vector, not the RNN itself. Attention 
 -->
 
 ---
-section: architectures
-routeAlias: attention-is-all-you-need
 clicks: 5
+section: attention
 ---
 
 # Attention Is All You Need?
@@ -683,9 +766,8 @@ Vaswani, A., et al. (2017): Attention Is All You Need. NeurIPS. arXiv:1706.03762
 -->
 
 ---
-section: architectures
-routeAlias: matrix-attention
 clicks: 5
+section: attention
 ---
 
 # Self-Attention in Matrix Form
@@ -705,9 +787,8 @@ Click 5: hide the internals and treat the layer as one function, Z = SelfAttenti
 -->
 
 ---
-section: architectures
-routeAlias: positional-encoding
 clicks: 3
+section: attention
 ---
 
 # Positional Encoding
@@ -724,9 +805,8 @@ Click 3: the sinusoidal encoding of Vaswani et al. (2017) over the index t (d = 
 -->
 
 ---
-section: architectures
-routeAlias: multi-head-attention
 clicks: 3
+section: attention
 ---
 
 # Multi-Head Attention
@@ -743,9 +823,8 @@ Click 3: the output projection W_O mixes the heads and maps back to the token si
 -->
 
 ---
-section: architectures
-routeAlias: self-attention-sits
 clicks: 0
+section: attention
 ---
 
 # Self-Attention for Satellite Time Series
@@ -755,8 +834,8 @@ clicks: 0
 <img src="./assets/architectures/self-attention-sits.gif" class="w-full max-h-[222px] object-contain mt-1" alt="Raw optical satellite time series (top) and the attention weights of three self-attention heads (bottom, one head per frame): each head focuses on a few dates and largely ignores bright, cloudy observations" />
 
 <div class="mt-2 grid grid-cols-3 gap-4 text-[.74rem] text-[#00457c] leading-snug">
-<div><strong>Top:</strong> raw time series of one field, one line per band</div>
-<div><strong>Bottom:</strong> attention of one head; each frame is another head</div>
+<div><strong>Top:</strong> one field, one line per band</div>
+<div><strong>Bottom:</strong> attention of one head (one head per frame)</div>
 <div><strong>Clouds</strong> (bright in all bands) get almost no attention</div>
 </div>
 
@@ -773,9 +852,8 @@ Animation from github.com/MarcCoru/crop-type-mapping.
 -->
 
 ---
-section: architectures
-routeAlias: transformer-encoder
 clicks: 4
+section: attention
 ---
 
 # Transformer Encoder Block
@@ -793,9 +871,8 @@ Click 4: stack N identical blocks (with separate weights) to build the encoder. 
 -->
 
 ---
-section: architectures
-routeAlias: transformer-encoder-full
 clicks: 3
+section: attention
 ---
 
 # Transformer Encoder
@@ -812,9 +889,8 @@ Click 3: the output side. One contextualized token per input token: Encoder(X) =
 -->
 
 ---
-section: architectures
-routeAlias: one-encoder-many-modalities
 clicks: 2
+section: attention
 ---
 
 # One Encoder, Many Modalities
@@ -832,9 +908,8 @@ The message: the Transformer is a general-purpose token processor. Tokens can be
 -->
 
 ---
-section: architectures
-routeAlias: cnn-vs-vit-receptive-field
 clicks: 2
+section: attention
 ---
 
 # CNN vs. Vision Transformer: Receptive Fields
@@ -853,8 +928,7 @@ Click 2: locality is a built-in assumption (inductive bias) of CNNs: data-effici
 -->
 
 ---
-section: architectures
-routeAlias: takeaway-1
+section: attention
 ---
 
 # Takeaway: Architectures
@@ -907,15 +981,15 @@ Click 2: the trade-off. An inductive bias is a prior: it helps when data is scar
 
 ---
 layout: bonn-section
-sectionColor: "#00457c"
-section: self-supervised-learning
-sectionTitle: 2 Self-Supervision
-routeAlias: part-2
+sectionColor: "#2e7d4f"
+section: ssl-motivation
+sectionTitle: Why Self-Supervision?
+navColor: "#2e7d4f"
 ---
 
 # <span class="block text-[1.05rem] font-semibold opacity-75 mb-3">Part 2</span>Supervised and Self-Supervised Learning
 
-<div class="self-center px-16 text-[1.15rem] leading-snug italic text-[#00457c]">How can we learn structure and patterns from the data itself?</div>
+<div class="self-center px-16 text-[1.15rem] leading-snug italic text-[#2e7d4f]">How can we learn from the data itself?</div>
 
 <!--
 Block II: learning objectives, separate from architecture. A CNN or transformer can be trained supervised, by reconstruction, contrastively or by self-distillation.
@@ -924,10 +998,9 @@ Takeaway: the learning signal can be constructed from the data itself – exploi
 -->
 
 ---
-section: self-supervised-learning
-routeAlias: s2-1
 layout: bonn-two-cols-header
 columns: "minmax(0, 1.45fr) minmax(0, 1fr)"
+section: ssl-motivation
 ---
 
 # Recap: How do neural networks learn?
@@ -944,9 +1017,9 @@ columns: "minmax(0, 1.45fr) minmax(0, 1fr)"
 
 $$\mathcal L = \operatorname{CE}\big(f_\theta(\mathbf x),\, y\big)$$
 
-The learning signal is provided **externally** by a human annotation $y$.
+The label $y$ comes **from a human**.
 
-The hidden layers learn intermediate representations only as a side effect of fitting $y$.
+Hidden representations are only a side effect of fitting $y$.
 
 </div>
 
@@ -958,8 +1031,7 @@ Set up the question: everything here hinges on y. Where does y come from?
 -->
 
 ---
-section: self-supervised-learning
-routeAlias: s2-2
+section: ssl-motivation
 ---
 
 # The bottleneck of supervised learning
@@ -992,8 +1064,7 @@ Visual: 50 Sentinel-2 patches, only 3 with a label (illustrative ratio; in pract
 -->
 
 ---
-section: self-supervised-learning
-routeAlias: s2-3
+section: ssl-motivation
 ---
 
 # ImageNet: The effort behind the labels
@@ -1022,10 +1093,9 @@ Chart: ILSVRC top-5 error of the winning entries: 2010 28.2 %, 2011 25.8 %, 2012
 -->
 
 ---
-section: self-supervised-learning
-routeAlias: s2-4
 layout: bonn-two-cols-header
 columns: "minmax(0, 1.3fr) minmax(0, 1fr)"
+section: ssl-motivation
 ---
 
 # Can data supervise its own learning?
@@ -1040,7 +1110,7 @@ columns: "minmax(0, 1.3fr) minmax(0, 1fr)"
 
 <div class="mt-4 text-[1.15rem] leading-snug italic text-[#00457c]">
 
-We have enormous amounts of data. Why should learning be limited by our ability to annotate it?
+We have plenty of data. Why should learning be limited by our ability to label it?
 
 </div>
 
@@ -1058,13 +1128,12 @@ Central idea of Part 2. Recurring theme: exploiting structure in data – the sa
 -->
 
 ---
-section: self-supervised-learning
-routeAlias: s2-5
+section: ssl-motivation
 ---
 
 # Three families of self-supervised learning
 
-## The families differ in where the learning signal comes from – not in their architecture.
+## They differ in where the learning signal comes from, not in architecture.
 
 <div class="mt-3">
 <SslOverview />
@@ -1077,11 +1146,22 @@ Cards link to the first slide of each family.
 -->
 
 ---
-section: self-supervised-learning
-routeAlias: ssl-reconstruct
+layout: bonn-section
+sectionColor: "#2e7d4f"
+section: reconstruct
+sectionTitle: Reconstruct
+navColor: "#2e7d4f"
 ---
 
-# <span class="block text-[1.05rem] font-semibold opacity-75 mb-1">Reconstruct</span>Autoencoders: Learning through compression
+# <span class="block text-[1.05rem] font-semibold opacity-75 mb-3">Part 2 · Self-Supervised Learning</span>Reconstruct
+
+<div class="self-center px-16 text-[1.15rem] leading-snug italic" style="color: #2e7d4f">Predict missing information – autoencoders, BERT, MAE</div>
+
+---
+section: reconstruct
+---
+
+# Autoencoders: Learning through compression
 
 ## Encode into a small latent code, decode back – the bottleneck forces a summary.
 
@@ -1105,9 +1185,8 @@ Demo idea: MNIST autoencoder with a 2-D latent space, coloured by the (unused) d
 -->
 
 ---
-section: self-supervised-learning
-routeAlias: s2-pca
 clicks: 2
+section: reconstruct
 ---
 
 # PCA is a linear autoencoder
@@ -1118,7 +1197,7 @@ clicks: 2
 
 <div class="text-[.9rem] -mt-1">
 
-Encoder $\mathbf z = W^\top(\mathbf x - \boldsymbol\mu)$, decoder $\hat{\mathbf x} = W\mathbf z + \boldsymbol\mu$: one linear layer each, $W$ = top-$k$ eigenvectors. Correlated bands make a few components enough.
+Encoder $\mathbf z = W^\top(\mathbf x - \boldsymbol\mu)$, decoder $\hat{\mathbf x} = W\mathbf z + \boldsymbol\mu$: one linear layer each ($W$ = top-$k$ eigenvectors). Correlated bands → few components suffice.
 
 </div>
 
@@ -1129,12 +1208,11 @@ PCA finds W in closed form (eigendecomposition); an autoencoder learns it by gra
 -->
 
 ---
-section: self-supervised-learning
-routeAlias: s2-pca-nn
 clicks: 1
+section: reconstruct
 ---
 
-# Replace PCT by neural networks
+# Autoencoder neural networks
 
 ## Encoder and decoder become learned, nonlinear networks.
 
@@ -1153,41 +1231,39 @@ clicks: 1
 <!--
 Direct continuation of the PCA slide: keep the per-pixel 13-band setting and k = 3, swap PCT / inverse PCT for small MLPs (13 → hidden → 3 → hidden → 13).
 The right image is the target, not a reconstruction: the input is its own label.
-With linear activations and squared loss the optimum spans the same subspace as PCA (next slide, Baldi & Hornik 1989); the nonlinearities are what make the autoencoder more expressive.
+With linear activations and squared loss the optimum spans the same subspace as PCA (Baldi & Hornik 1989, Neural networks and principal component analysis); the nonlinearities are what make the autoencoder more expressive.
 Per pixel only: spatial context needs convolutional encoders (CNN autoencoders, later MAE).
 Click: comparison table PCA vs. neural autoencoder.
 -->
 
 ---
-section: self-supervised-learning
-routeAlias: s2-7
-clicks: 2
+section: reconstruct
 ---
 
-# From PCA to nonlinear autoencoders
+# Demo: an autoencoder on MNIST
 
-## A linear autoencoder recovers the PCA subspace; nonlinearity allows curved manifolds.
+## A 3-D code organizes the digits without seeing a single label.
 
-<PcaVsAutoencoder class="mt-4" />
-
-<div class="mt-2 text-[.8rem] text-slate-500">PCA: Lecture 3 · linear autoencoder ≡ PCA subspace (Baldi &amp; Hornik, 1989)</div>
+<MnistAutoencoderDemo class="mt-1" />
 
 <!--
-Reference: Baldi, P. & Hornik, K. (1989). Neural networks and principal component analysis. Neural Networks.
-Limitation to set up the next slide: plain reconstruction can learn low-level detail rather than semantics.
-Clicks: 1 linear autoencoder = PCA (reconstructions on the first principal axis, grey lines = errors); 2 nonlinear autoencoder (idealized: reconstructions on the curve). The legend shows the mean squared reconstruction errors of both.
+Live demo, trained in the browser (TensorFlow.js): 3000 MNIST digits, encoder 784 → 256 → 64 → 3, decoder 3 → 64 → 256 → 784, binary cross-entropy, Adam.
+Start: random weights – the digits form one mixed blob, reconstructions are grey noise.
+Press train: within a few epochs the digits spread out and form clusters by class, although the labels are only used for the colours. Reconstructions sharpen, the loss drops.
+Then draw a digit on the left: it is preprocessed like MNIST, encoded (yellow star) and reconstructed. Try ambiguous digits (4 vs 9, 3 vs 5) – they land between the clusters.
+"random weights" resets to the same initialisation; drawing also works mid-training.
+The 3-D code is the bottleneck itself – no t-SNE in between (it rotates slowly; drag to rotate). Cf. Hinton & Salakhutdinov (2006), Fig. 3. A 2-D code also works but separates the digits less well (5-NN label agreement 74 % vs. 82 % after 40 epochs).
 -->
 
 ---
-section: self-supervised-learning
-routeAlias: s2-8
 layout: bonn-two-cols-header
 columns: "minmax(0, 1fr) minmax(0, 1fr)"
+section: reconstruct
 ---
 
 # What if we hide parts of the input?
 
-## Removing information forces the model to exploit dependencies within the data.
+## Hidden parts must be inferred from the rest of the data.
 
 ::left::
 
@@ -1215,8 +1291,7 @@ References: Vincent, P. et al. (2008). Denoising autoencoders. ICML. · Cong, Y.
 -->
 
 ---
-section: self-supervised-learning
-routeAlias: s2-9
+section: reconstruct
 ---
 
 # Masked language modeling and BERT
@@ -1246,8 +1321,7 @@ Visual: the same pretext task in three modalities: a masked word (BERT), a maske
 -->
 
 ---
-section: self-supervised-learning
-routeAlias: s2-10
+section: reconstruct
 ---
 
 # Masked image modeling and MAE
@@ -1282,18 +1356,29 @@ Figures from the MAE paper (CC BY 4.0): Fig. 1 architecture, Fig. 2 examples on 
 -->
 
 ---
-section: self-supervised-learning
-routeAlias: ssl-relate
+layout: bonn-section
+sectionColor: "#2e7d4f"
+section: relate
+sectionTitle: Relate
+navColor: "#2e7d4f"
 ---
 
-# <span class="block text-[1.05rem] font-semibold opacity-75 mb-1">Relate</span>Learning relationships between samples
+# <span class="block text-[1.05rem] font-semibold opacity-75 mb-3">Part 2 · Self-Supervised Learning</span>Relate
 
-## No more reconstruction: we directly learn the geometry of the representation space.
+<div class="self-center px-16 text-[1.15rem] leading-snug italic" style="color: #2e7d4f">Learn relationships between samples – triplets, SimCLR, MoCo, CLIP</div>
+
+---
+section: relate
+---
+
+# Learning relationships between samples
+
+## No reconstruction: learn the geometry of the representation space directly.
 
 <div class="grid grid-cols-[1.35fr_1fr] gap-6 mt-4">
 <div class="text-[.85rem]">
 
-| Method | Where does the supervision come from? |
+| Method | Source of the pairs |
 |---|---|
 | Spatial triplets (Tile2Vec) | Nearby vs. distant locations |
 | SimCLR (2020) | Two augmented views of the same image |
@@ -1308,7 +1393,7 @@ routeAlias: ssl-relate
 
 <div class="mt-4 p-3 rounded-lg bg-slate-50 border border-slate-200 text-[.82rem]">
 
-**Nuance:** a triplet loss is not inherently self-supervised – it becomes so when the triplets are built without manual labels. CLIP uses naturally occurring image–text pairs rather than being strictly annotation-free.
+**Nuance:** triplets are self-supervised only if built without labels. CLIP uses naturally occurring image–text pairs.
 
 </div>
 </div>
@@ -1320,64 +1405,50 @@ Geospatial intuition (Tobler's first law): nearby locations tend to be similar �
 -->
 
 ---
-section: self-supervised-learning
-routeAlias: s2-12
-layout: bonn-two-cols-header
-columns: "minmax(0, 1.3fr) minmax(0, 1fr)"
+section: relate
 ---
 
 # Triplet loss
 
-## The anchor must be closer to the positive than to the negative – by at least a margin.
-
-::left::
+## The anchor must be closer to the positive than to the negative – by at least a margin $m$.
 
 <TripletSpace />
 
-::right::
-
-<div class="text-[.95rem]">
-
-$$\mathcal L = \max\big(0,\; d(\mathbf z_a, \mathbf z_p) - d(\mathbf z_a, \mathbf z_n) + m\big)$$
-
-- Geometric and easy to interpret – the starting point before InfoNCE
-- Origin: face verification (FaceNet, 2015)
-- **Tile2Vec:** neighbouring satellite tiles are positives, distant tiles negatives
-
-</div>
+<div class="mt-1 text-[0.6rem] text-gray-500">Schroff et al. (2015), FaceNet, CVPR · Jean et al. (2019), Tile2Vec, AAAI · contains modified Copernicus Sentinel data (2025)</div>
 
 <!--
 Start with the triplet loss because its geometric interpretation is much easier to understand than InfoNCE.
-Click "gradient step": the positive is pulled in, the negative pushed out, until the margin is satisfied and the loss is zero.
-References: Schroff, F. et al. (2015). FaceNet. CVPR. · Jean, N. et al. (2019). Tile2Vec. AAAI.
+The three images are 1 km Sentinel-2 tiles of Bonn (same scene as the next demo): anchor in the city centre, positive = the adjacent tile (very nearby), negative = Venusberg forest, 3 km away. Nearby = positive, distant = negative is exactly the Tile2Vec idea (Tobler's first law).
+Interactive: let students drag the images until the loss is zero. The green dotted circle has radius d(a,p); the red dotted circle radius d(a,p) + m. The shaded ring is the margin: the negative must lie outside the red circle. Increase m with the slider – the ring grows and the loss becomes positive again; m = 0 would allow the negative to sit right next to the positive.
+Origin: face verification (FaceNet, Schroff et al., CVPR 2015). Tile2Vec (Jean et al., AAAI 2019) builds the triplets from geography, so no labels are needed.
 -->
 
 ---
-section: self-supervised-learning
-routeAlias: s2-13
+section: relate
 ---
 
-# From triplets to contrastive learning
+# Demo: Tile2Vec on Sentinel-2 tiles of Bonn
 
-## Compare one positive against many negatives at once: a softmax over similarities.
+## Geography gives the pairs: adjacent tiles are positives, distant tiles negatives.
 
-<div class="text-center text-[1rem] mt-1">
+<div class="text-[.8rem] -mt-2 mb-1 h-[26px]">
 
-$\mathcal L = -\log \dfrac{\exp(\mathrm{sim}(\mathbf z, \mathbf z^+)/\tau)}{\sum_{k} \exp(\mathrm{sim}(\mathbf z, \mathbf z_k)/\tau)}$
+**Tile2Vec:** $\mathcal L = \max\big(0,\, d(\mathbf z_a, \mathbf z_p) - d(\mathbf z_a, \mathbf z_n) + m\big)$ · one positive, one negative per triplet
 
 </div>
 
-<InfoNce class="mt-2" />
+<Tile2VecSimclrDemo mode="triplet" />
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Jean et al. (2019), Tile2Vec: Unsupervised Representation Learning for Spatially Distributed Data, AAAI · contains modified Copernicus Sentinel data (2025)</div>
 
 <!--
-Reference: van den Oord, A. et al. (2018). Representation learning with contrastive predictive coding. arXiv:1807.03748.
-InfoNCE is cross-entropy over the batch.
-Interactive: move the temperature slider. Low tau sharpens the softmax, so hard negatives (z1, close to the anchor) dominate the gradient; high tau spreads the weight over all negatives. The loss is the cross-entropy of picking the positive.
+Live demo, trained in the browser: a Sentinel-2 scene of Bonn (6 × 6 km, 10 m) cut into 6 × 6 tiles of 1 km. Every training step uses all 36 tiles at once (full batch), so the tiles move smoothly; the highlighted example only shows one anchor. A small encoder maps every tile to a point in 2-D; the plane shows the tiles at their embedding. No labels anywhere. Landmarks (yellow) only help to read the plane.
+Tile2Vec (Jean et al., AAAI 2019): every tile is an anchor; its adjacent tiles are positives, tiles at least 3 tiles away are negatives. The supervision is geography (Tobler: nearby things are similar). Press train: the tiles arrange themselves roughly like the map.
+Limitation to set up SimCLR: Tile2Vec also pulls neighbours with different content together (a riverbank tile next to a city tile), and each triplet compares against only one negative.
 -->
 
 ---
-section: self-supervised-learning
-routeAlias: s2-14
+section: relate
 ---
 
 # SimCLR and data augmentation
@@ -1395,75 +1466,286 @@ Augmentation gallery: crops, flips/90° rotations and blur are usually harmless 
 -->
 
 ---
-section: self-supervised-learning
-routeAlias: s2-15
+section: relate
+---
+
+# SimCLR loss = classification over the batch
+
+<SimclrLossMatrix>
+<div class="text-[.7rem] -mt-3 -mb-1">
+
+$$
+\ell_{i,j} = -\log \frac{\overbrace{\exp\big(\mathrm{sim}(\mathbf z_i, \mathbf z_j)/\tau\big)}^{\text{logit of the correct class (partner } j)}}{\underbrace{\textstyle\sum_{k \neq i} \exp\big(\mathrm{sim}(\mathbf z_i, \mathbf z_k)/\tau\big)}_{\text{all other views in the batch = all classes}}}
+$$
+
+</div>
+<div class="text-[.8rem] text-slate-600 -mt-1 mb-2">= cross-entropy with a softmax over the 2N − 1 other views</div>
+</SimclrLossMatrix>
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Chen et al. (2020), A Simple Framework for Contrastive Learning of Visual Representations, ICML, Eq. 1 (NT-Xent) · numbers illustrative</div>
+
+<!--
+Reference: Chen, T., Kornblith, S., Norouzi, M. & Hinton, G. (2020). A simple framework for contrastive learning of visual representations. ICML. The loss is called NT-Xent (normalized temperature-scaled cross-entropy); sim is the cosine similarity, tau the temperature.
+Read the formula as ordinary softmax cross-entropy: the logits are the similarities to all other views divided by tau, the classes are the other 2N − 1 views in the batch, and the label is "the other view of my own image". No human label is needed – the batch defines the classes.
+Matrix: a batch of N = 3 images gives 2N = 6 views; every row is one classification problem; the diagonal (a view with itself) is excluded; the green cells are the correct classes. The total loss averages over all rows (both directions of every positive pair).
+Click a row: the bars on the right are the softmax of that row; the loss is minus the log of the green probability. Bigger batches = more classes = a harder task with more negatives – one reason SimCLR needs large batches (and MoCo keeps a queue).
+-->
+
+---
+section: relate
+---
+
+# Demo: SimCLR on the same tiles
+
+## Augmentation gives the pairs: two views of a tile are positives, all other views negatives.
+
+<Tile2VecSimclrDemo mode="simclr" />
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Chen et al. (2020), A Simple Framework for Contrastive Learning of Visual Representations, ICML · contains modified Copernicus Sentinel data (2025)</div>
+
+<!--
+Same 36 tiles and the same random initial weights as the Tile2Vec demo.
+SimCLR (Chen et al., ICML 2020): in every step, each tile gets two random views (crop 60–100 %, flips / 90° rotations); the two views of a tile are the positive pair, the other 70 views are negatives – one positive against many negatives (InfoNCE).
+Compare with Tile2Vec: Tile2Vec arranged the tiles roughly like the map (geography was the only supervision); SimCLR groups tiles by what they look like (forest, city, bright commercial areas), regardless of where they are. It only enforces invariance to the augmentations.
+Technical detail: in 2-D, SimCLR uses a Cauchy kernel 1/(1 + d²) as similarity (t-SimCNE, Böhm, Berens & Kobak, ICLR 2023) – the formula on the slide is the standard cosine-similarity form.
+Temperature τ: low τ sharpens the softmax so the hardest negatives dominate (the earlier InfoNCE slider demo, components/ssl/InfoNce.vue, is no longer on a slide).
+-->
+
+---
+section: relate
+---
+
+# InfoNCE and NT-Xent
+
+<div class="grid grid-cols-2 gap-8 -mt-2">
+<div>
+
+**InfoNCE:** queries $\mathbf q$ vs. keys $\mathbf k$
+
+<div class="text-[.7rem] -my-2">
+
+$$
+\mathcal L_q = -\log \frac{\exp(\mathbf q \cdot \mathbf k^{+}/\tau)}{\sum_{i=0}^{K} \exp(\mathbf q \cdot \mathbf k_i/\tau)}
+$$
+
+</div>
+
+<div class="flex items-center gap-5">
+<InfoNceLossMatrix />
+<div style="font-size: 11px; line-height: 1.35; color: #263c4f">
+<table style="border-collapse: collapse; margin: 0; white-space: nowrap; width: auto; font-size: 10.5px">
+<tr><td></td><td style="padding: 2px 6px; font-weight: 700">InfoNCE</td><td style="padding: 2px 6px; font-weight: 700">NT-Xent</td></tr>
+<tr><td style="padding: 2px 6px; color: #52697d">matrix</td><td style="padding: 2px 6px">N × N</td><td style="padding: 2px 6px">2N × 2N</td></tr>
+<tr><td style="padding: 2px 6px; color: #52697d">negatives</td><td style="padding: 2px 6px">N − 1</td><td style="padding: 2px 6px">2N − 2</td></tr>
+<tr><td style="padding: 2px 6px; color: #52697d">keys</td><td style="padding: 2px 6px">any set</td><td style="padding: 2px 6px">own batch</td></tr>
+</table>
+<div style="margin-top: 8px; font-size: 10.5px"><b>InfoNCE = top-right quarter of NT-Xent.</b><br>NT-Xent adds the same-side views as negatives.<br>Separate keys → MoCo's queue.</div>
+</div>
+</div>
+
+</div>
+<div>
+
+**NT-Xent (SimCLR):** every view is query *and* key
+
+<div class="text-[.7rem] -my-2">
+
+$$
+\ell_{i,j} = -\log \frac{\exp(\mathrm{sim}(\mathbf z_i, \mathbf z_j)/\tau)}{\sum_{k \neq i} \exp(\mathrm{sim}(\mathbf z_i, \mathbf z_k)/\tau)}
+$$
+
+</div>
+
+<SimclrLossMatrix matrix-only show-info-nce />
+
+</div>
+</div>
+
+<div class="mt-1 text-[0.6rem] text-gray-500">van den Oord et al. (2018), Contrastive Predictive Coding, arXiv:1807.03748 · Chen et al. (2020), SimCLR, ICML · numbers illustrative</div>
+
+<!--
+Both losses are softmax cross-entropy where the correct class is the positive (another view of the same image). Same three Bonn images (forest, river, city) as on the NT-Xent slide.
+InfoNCE (van den Oord, Li & Vinyals, 2018): a query q is compared with a set of keys – one positive key k+ and K negative keys. Queries and keys are separate sets: here 3 queries (first views) × 3 keys (second views), positives on the diagonal.
+InfoNCE is exactly the top-right quarter of the NT-Xent matrix (first views vs. second views; the bottom-left quarter is the same in the other direction). NT-Xent (Chen et al., 2020) is InfoNCE inside one batch where every view is both query and key, so the two same-side quarters add extra negatives – the softmax denominators differ, hence the different colours of the same numbers: a 2N × 2N matrix; a view is not compared with itself (grey diagonal), the partner sits on the shifted diagonals. "NT" = normalized (cosine) similarity, temperature-scaled.
+Because InfoNCE separates queries from keys, the keys do not have to come from the current batch – that is exactly what MoCo exploits next.
+-->
+
+---
+section: relate
 ---
 
 # MoCo and momentum encoders
 
-## A queue of past keys as negatives, encoded by a slowly moving copy of the network.
-
-<div class="grid grid-cols-[1.4fr_1fr] gap-6 mt-3 items-center">
+<div class="grid grid-cols-[1.35fr_1fr] gap-6 -mt-2 items-center">
 <MocoDiagram />
-<div class="text-[.88rem]">
+<div class="text-[.8rem] leading-snug">
 
-- **Problem:** many negatives need huge batches
-- **Queue:** reuse keys of previous batches
-- **Momentum encoder** keeps the keys consistent, $m \approx 0.999$
+1. **More negatives** give better representations – but the batch matrix grows with $N^2$.
+2. **Queue of past batches** as extra negatives, encoded by a slowly changing **momentum encoder** $\theta_k \leftarrow m\,\theta_k + (1-m)\,\theta_q$ – so old keys stay comparable.
+
+<div style="width: 205px" class="mt-1"><MomentumWeights /></div>
 
 </div>
 </div>
 
-<div class="mt-1 text-[0.6rem] text-gray-500">After He et al. (2020), Momentum Contrast for Unsupervised Visual Representation Learning, CVPR, Fig. 1 (redrawn)</div>
+<MocoQueueMatrix class="mt-1" />
+
+<div class="mt-1 text-[0.6rem] text-gray-500">After He et al. (2020), MoCo, CVPR, Fig. 1 (redrawn)</div>
 
 <!--
 Treat MoCo as a historical stepping stone – no need to understand it mathematically in detail.
 Reference: He, K. et al. (2020). Momentum contrast for unsupervised visual representation learning. CVPR.
 The momentum (EMA) encoder reappears as the teacher in DINO.
+Weight-space sketch: the query encoder theta_q takes noisy SGD steps (orange); the key encoder theta_k is an exponential moving average – an exponentially decaying weighting of all past theta_q (dot size = weight (1 − m) m^age) – so it moves slowly and smoothly. Keys in the queue were encoded at different times; because theta_k changes slowly they stay comparable. The queue itself is first-in-first-out: the keys are not weighted, the oldest batch simply leaves. m = 0.999 in MoCo (the sketch uses 0.8 for visibility).
 Diagram redrawn after MoCo Fig. 1: the query encoder is trained by backpropagation; the key encoder is a moving average of it (no gradient), which keeps the keys in the queue comparable over many batches.
 -->
 
 ---
-section: self-supervised-learning
-routeAlias: s2-16
-layout: bonn-two-cols-header
-columns: "minmax(0, 1.2fr) minmax(0, 1fr)"
+section: relate
+---
+
+# Seasonal Contrast (SeCo)
+
+## One encoder, three heads: each subspace is invariant to different changes.
+
+<SecoDiagram class="mt-1" />
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Redrawn after Mañas et al. (2021), Seasonal Contrast: Unsupervised Pre-Training from Uncurated Remote Sensing Data, ICCV, Fig. 2 · images: contains modified Copernicus Sentinel data 2024–2025, Bonn</div>
+
+<!--
+Reference: Mañas, O., Lacoste, A., Giró-i-Nieto, X., Vázquez, D. & Rodríguez, P. (2021). Seasonal Contrast: Unsupervised pre-training from uncurated remote sensing data. ICCV, pp. 9394–9403. arXiv:2103.16607.
+A geospatial version of SimCLR/MoCo: SeCo uses the MoCo-v2 setup, but the positive pairs come from time. The query is a location at one date; the keys are the same location at other dates (plus the usual artificial augmentations). Negatives are other locations.
+Data: ~200 K locations around populated areas worldwide, 5 Sentinel-2 images per location, dates about 3 months apart, 1 M images in total (comparable to ImageNet).
+The three heads (idea from LooC, Xiao et al. 2021, "What should not be contrastive in contrastive learning"): one shared encoder f, three projection heads h0, h1, h2, each defining its own embedding subspace with its own positives:
+- k0 = T0(x): another date AND artificial augmentation (colour jitter, crop, flip); k1 = T1(x): another date only; k2 = T2(x): the same date with artificial augmentation only.
+- Z0 (head h0): invariant to everything – q, k0, k1, k2 are all positives; only other places are negatives (standard MoCo).
+- Z1 (head h1): invariant to the seasons, sensitive to artificial augmentation – positives q and k1 (season changed only); k0 and k2 (artificially changed) are negatives.
+- Z2 (head h2): invariant to artificial augmentation, sensitive to the seasons – positives q and k2 (augmentation only); k0 and k1 (other season) are negatives.
+Downstream, the shared features of f (before the heads) are used, so they keep both the seasonal information (needed e.g. for crop or change detection) and the augmentation information – a single invariant space would throw one of them away.
+Images on the slide: Sentinel-2 L2A true colour, 2.8 km × 2.8 km southwest of Bonn (centre 50.664° N, 6.997° E; lakes, forest, fields), tile 32ULB: 20 Jul 2024, 4 Nov 2024, 17 Feb 2025, 28 Apr 2025. The negative is the course's usual Sentinel-2 patch.
+-->
+
+---
+section: relate
 ---
 
 # CLIP: Aligning different modalities
 
 ## Image–text pairs: maximise the similarity of matching pairs along the diagonal.
 
-::left::
+<ClipOverview class="mt-2" />
 
-<ClipMatrix />
+<div class="mt-2 text-[.8rem] text-slate-600">~400 M image–text pairs from the web · the matrix is a symmetric InfoNCE loss between images and texts</div>
 
-::right::
-
-<div class="text-[.9rem]">
-
-- Image encoder + text encoder → one shared embedding space
-- The similarity matrix extends the triplet loss to **many samples at once**: each row is a classification over the batch
-- ~400 M image–text pairs from the web
-- **Zero-shot:** compare an image with "a satellite image of {class}"
-- Geospatial: RemoteCLIP (image–text), SatCLIP (image–location)
-
-</div>
+<div class="mt-1 text-[0.6rem] text-gray-500">Redrawn after Radford et al. (2021), Learning Transferable Visual Models From Natural Language Supervision, ICML, Fig. 1 · photo: Poppelsdorf Palace, Bonn</div>
 
 <!--
-Values in the matrix are illustrative. Toggle "softmax per row" to show the InfoNCE view.
-Brings us back to the central topic of Geospatial Representation Learning: representation spaces in which very different modalities can be compared. Location encoders: Lecture 7.
-Reference: Radford, A. et al. (2021). Learning transferable visual models from natural language supervision. ICML.
+Reference: Radford, A. et al. (2021). Learning transferable visual models from natural language supervision. ICML (arXiv:2103.00020). Figure 1 redrawn from the arXiv source; the paper's dog photos are replaced by a photo of Poppelsdorf Palace and the example texts adapted ("Pepper the aussie pup" → "Poppelsdorf Palace, Bonn", "dog" → "castle").
+(1) Contrastive pre-training: an image encoder and a text encoder map N image–text pairs into one shared space; the N × N matrix of dot products I_i · T_j is trained with a symmetric cross-entropy (InfoNCE in both directions, image → text and text → image) – the matching pairs on the diagonal are the positives.
+(2) At test time, class names are turned into sentences ("A photo of a {object}.") and embedded with the text encoder – this is a linear classifier built from text, no training.
+(3) Zero-shot prediction: embed the image and pick the class whose sentence has the highest similarity.
+Brings us back to the central topic of Geospatial Representation Learning: representation spaces in which very different modalities can be compared. Geospatial: RemoteCLIP (image–text), SatCLIP (image–location), next slides. Location encoders: Lecture 7.
 -->
 
 ---
-section: self-supervised-learning
-routeAlias: ssl-discover
+layout: bonn-two-cols-header
+columns: "minmax(0, 1.55fr) minmax(0, 1fr)"
+section: relate
 ---
 
-# <span class="block text-[1.05rem] font-semibold opacity-75 mb-1">Discover</span>There is structure even before training
+# SatCLIP: images ↔ locations
 
-## A randomly initialised CNN already produces somewhat meaningful features.
+## Teaching a neural network to play GeoGuessr: which image belongs to which place on Earth?
+
+::left::
+
+<img src="./assets/ssl/satclip/satclip-training.png" class="w-full mt-2" alt="Satellite image patches and their coordinates are encoded by an image encoder and a location encoder; contrastive learning matches image and location embeddings" />
+
+::right::
+
+<div class="text-[.8rem]">
+
+- **Pairs:** a Sentinel-2 image and its coordinates (lat, lon)
+- 100 K images, spread evenly over all land (S2-100K)
+- Image encoder: pre-trained on Sentinel-2, kept frozen
+- Location encoder: spherical harmonics + a small network
+- **Result:** an embedding for any point on Earth (Lecture 7)
+
+</div>
+
+::bottom::
+
+<div class="text-[0.6rem] text-gray-500">Klemmer, Rolf, Robinson, Mackey &amp; Rußwurm (2025), SatCLIP: Global, General-Purpose Location Embeddings with Satellite Imagery, AAAI</div>
+
+<!--
+Reference: Klemmer, K., Rolf, E., Robinson, C., Mackey, L. & Rußwurm, M. (2025). SatCLIP: Global, general-purpose location embeddings with satellite imagery. AAAI 39(4), 4347–4355. arXiv:2311.17179.
+Pairs: coordinate c_i ↔ Sentinel-2 image I_i at that location; the other pairs in the batch are negatives; symmetric CLIP loss.
+Data: S2-100K, 100,000 Sentinel-2 L2A tiles (256 × 256 px, 12 bands), sampled uniformly over land.
+Image encoder: ResNet-18, ResNet-50 or ViT-16 pre-trained with MoCo on Sentinel-2 (SSL4EO-S12, Wang et al. 2022), frozen except for the last projection layer.
+Location encoder: spherical harmonics positional encoding (L = 10 or 40 Legendre polynomials) followed by a SIREN network.
+After training, the image encoder is thrown away: the location encoder alone turns any (lat, lon) into a 256-d embedding that summarises what satellites see there. More in Lecture 7.
+Thumbnails: Amazon near Manaus, Nile delta, Namib sand sea, central Tokyo (Sentinel-2 L2A, 2024, 2.56 km wide).
+-->
+
+---
+section: relate
+---
+
+# SatCLIP's mental map of similar places
+
+<SatclipSimilarity />
+
+<div class="absolute left-14 bottom-4 right-40 text-[0.6rem] text-gray-500">Live: SatCLIP location encoder, 0.5° land grid, cosine similarity · Klemmer et al. (2025), SatCLIP: Global, General-Purpose Location Embeddings with Satellite Imagery, AAAI</div>
+
+<!--
+Interactive – works offline (all data is in the slide, about 5 MB). Taken from the Dies Academicus 2026 talk.
+Before clicking, the colours show the first three principal components of the location embeddings: similar colours = similar places.
+Click any place on land (or use the buttons: Bonn, Sahara, Amazon, Himalaya): every other place is coloured by its cosine similarity to the selected place – red = similar, blue = dissimilar. Hover to see the value. Drag the globe to rotate it, or switch to the flat map.
+Story: click Bonn – the similar places are not only near Bonn but also in other temperate, densely populated regions (far but similar). The location encoder has learned what makes each place unique from image–location pairs alone, without any labels. Location encoders in detail: Lecture 7.
+-->
+
+---
+section: relate
+---
+
+# GeoCLIP: photos ↔ GPS
+
+## Where on Earth was this photo taken? Retrieve the most similar location from a GPS gallery.
+
+<img src="./assets/ssl/geoclip/geoclip-inference.png" class="w-full mt-2 rounded" alt="GeoCLIP: (A) problem setup – a query image is matched against a gallery of GPS coordinates; (B) approach – a location encoder embeds the GPS gallery, a CLIP image encoder embeds the query image, and the most similar location is retrieved" />
+
+<div class="mt-2 text-[.8rem] text-slate-600">Pairs: a Flickr photo and its GPS tag (4.7 M photos) · image encoder: frozen CLIP + small trainable layers · location encoder: Fourier features at several scales</div>
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Vivanco Cepeda, Nayak &amp; Shah (2023), GeoCLIP: Clip-Inspired Alignment between Locations and Images for Effective Worldwide Geo-localization, NeurIPS · figure: github.com/VicenteVivan/geo-clip (MIT licence)</div>
+
+<!--
+Reference: Vivanco Cepeda, V., Nayak, G. K. & Shah, M. (2023). GeoCLIP: Clip-inspired alignment between locations and images for effective worldwide geo-localization. NeurIPS. arXiv:2309.16020.
+Pairs: each image ↔ its own GPS coordinate; other GPS coordinates in the batch plus a queue of extra GPS coordinates are negatives (MoCo idea). GPS gets a little Gaussian noise during training.
+Data: MP-16 (MediaEval Placing Task 2016), about 4.72 M geotagged Flickr images.
+Image encoder: pre-trained CLIP ViT-L/14, frozen, plus two trainable linear layers. Location encoder: Equal Earth projection, then random Fourier features at three scales, one MLP each, outputs summed.
+Inference: embed a GPS gallery (e.g. 100 K coordinates from the training set) once, then retrieve the most similar location for a query photo.
+Compared with SatCLIP: same loss and the same kind of location encoder, but the other side is a ground-level photo instead of a satellite image.
+-->
+
+---
+layout: bonn-section
+sectionColor: "#2e7d4f"
+section: discover
+sectionTitle: Discover
+navColor: "#2e7d4f"
+---
+
+# <span class="block text-[1.05rem] font-semibold opacity-75 mb-3">Part 2 · Self-Supervised Learning</span>Discover
+
+<div class="self-center px-16 text-[1.15rem] leading-snug italic" style="color: #2e7d4f">Bootstrap structure in the representations – DeepCluster, SeLa, SwAV, DINO</div>
+
+---
+section: discover
+---
+
+# There is structure even before training
+
+## A random, untrained CNN already gives meaningful features.
 
 <div class="grid grid-cols-[1.2fr_1fr] gap-6 mt-4 text-[.95rem] items-center">
 <div>
@@ -1485,10 +1767,27 @@ The number on the slide is from the DeepCluster introduction: "a multilayer perc
 -->
 
 ---
-section: self-supervised-learning
-routeAlias: s2-18
+section: discover
+---
+
+# Pixel Embedding through Random Convolutional Filters
+
+## No training: three random conv layers already separate river, forest and city.
+
+<RandomCnnFeatures class="mt-3" />
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Sentinel-2 L2A, Bonn, 11 Aug 2025 · contains modified Copernicus Sentinel data (2025)</div>
+
+<!--
+The inductive bias of convolutions, made visible: the whole Bonn scene goes through three randomly initialised 5 × 5 conv layers (16 channels, ReLU, no pooling, so every pixel keeps its own 16-D feature). For each layer, the features of all pixels are reduced to their first three principal components and shown as RGB.
+Nothing is trained, yet the feature maps already separate the Rhine, the Venusberg forest, the dense city and the fields – and they get smoother and more texture-based with depth (receptive field 5 → 9 → 13 px = 100 → 260 m at the 20 m working resolution).
+"new random weights": the colours change (PCA directions are arbitrary), the structure stays. This is the structure DeepCluster amplifies on the next slide.
+-->
+
+---
 layout: bonn-two-cols-header
 columns: "minmax(0, 1.25fr) minmax(0, 1fr)"
+section: discover
 ---
 
 # DeepCluster: Amplifying structure
@@ -1514,10 +1813,12 @@ The innovation is the **feedback loop**.
 
 <div class="mt-3 p-3 rounded-lg bg-slate-50 border border-slate-200 text-[.82rem]">
 
-Back to the first diagram: we recover the missing labels – except that we now **generate them ourselves**.
+We recover the missing labels – by **generating them ourselves**.
 
 </div>
 </div>
+
+<div class="mt-3 text-[0.6rem] text-gray-500">Caron, Bojanowski, Joulin &amp; Douze (2018), Deep Clustering for Unsupervised Learning of Visual Features, ECCV</div>
 
 <!--
 DeepCluster alternates between clustering the representations and using the cluster assignments as classification targets.
@@ -1526,86 +1827,133 @@ Reference: Caron, M., Bojanowski, P., Joulin, A. & Douze, M. (2018). Deep cluste
 -->
 
 ---
-section: self-supervised-learning
-routeAlias: s2-19
+section: discover
 ---
 
-# SeLa: Learning our own labels
+# Demo: DeepCluster on Sentinel-2 tiles of Bonn
 
-## Assign pseudo-labels so that every cluster is used equally – an optimal-transport problem.
+## Embed → cluster → train on the clusters → repeat.
 
-<SinkhornDemo class="mt-3" />
+<DeepClusterDemo class="mt-2" />
 
-<div class="mt-1 text-[0.6rem] text-gray-500">Asano, Rupprecht &amp; Vedaldi (2020), Self-labelling via simultaneous clustering and representation learning, ICLR · toy example</div>
+<div class="mt-1 text-[0.6rem] text-gray-500">Caron, Bojanowski, Joulin &amp; Douze (2018), Deep Clustering for Unsupervised Learning of Visual Features, ECCV · contains modified Copernicus Sentinel data (2025)</div>
+
+<!--
+Live demo (TensorFlow.js): the central 6 × 6 km of the Bonn scene, 8 × 8 tiles of 750 m. A small, randomly initialised CNN (two conv layers, global average pooling, 16-D features) embeds every tile; the plane shows the first two principal components of the features.
+Step 1 (start): even the random CNN already separates forest, water and city in the PCA – the inductive bias of convolutions (previous slide: random CNNs are far above chance).
+Step 2: k-means on the 16-D features → pseudo-labels (colours in the plane and on the map).
+Step 3: a fresh linear classifier on top of the CNN is trained to predict the pseudo-labels; the CNN weights change, the features are recomputed – the clusters become tighter. Then repeat.
+"next step" advances one step, "▶ play" runs the loop automatically, "↺ random CNN" starts over, k = 3 … 6 sets the number of clusters.
+Talking points: the clusters are not land-cover classes, but they often look like them; empty or giant clusters are the classic failure mode (class-balanced training here, SeLa next).
+-->
+
+---
+section: discover
+---
+
+# Self-Labelling (SeLa) through Optimal Transport
+
+<SinkhornDemo class="-mt-1" />
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Asano, Rupprecht &amp; Vedaldi (2020), Self-labelling via simultaneous clustering and representation learning, ICLR · Cuturi (2013), Sinkhorn Distances, NeurIPS</div>
 
 <!--
 Treat SeLa (and SwAV) as historical stepping stones rather than methods students must understand mathematically.
-Reference: Asano, Y. M., Rupprecht, C. & Vedaldi, A. (2020). Self-labelling via simultaneous clustering and representation learning. ICLR.
-Interactive toy example: 8 samples, 4 clusters. The network predictions favour cluster c1 (collapse). Each Sinkhorn step rescales columns (equal cluster mass) and rows (one label per sample) of P^lambda (lambda = 3); after a few steps every cluster gets 2 samples. Dots: hard pseudo-label per sample; bars: cluster sizes.
+Reference: Asano, Y. M., Rupprecht, C. & Vedaldi, A. (2020). Self-labelling via simultaneous clustering and representation learning. ICLR. Sinkhorn for optimal transport: Cuturi, M. (2013). Sinkhorn distances: lightspeed computation of optimal transport. NeurIPS.
+Optimal transport in one sentence: move goods from suppliers to consumers so that every supplier ships what it has, every consumer gets what it needs, and the total cost is minimal. Here: 8 Sentinel-2 tiles (2 forest, 2 Rhine, 2 city, 2 fields) each supply one label; each of the 4 clusters must receive 2 tiles; the cost of sending tile i to cluster k is −log P(k | i).
+Step 0: the network's predictions P favour cluster c1 – most of the mass flows into c1, its bin overflows (numbers = expected tiles per cluster, red when over capacity). That is the collapse that DeepCluster suffers from.
+Sinkhorn-Knopp: the assignment matrix Q must follow two distributions – its row sums must be 1 (every tile gets one label) and its column sums N/K = 2 (every cluster gets the same number of tiles). Start from the raw P^lambda (lambda = 3): neither the rows nor the columns are on target (all red; c1 has far too much). The button alternates: "rescale columns" divides every column by its sum and multiplies by 2 – now the columns are right but the rows are off; "rescale rows" fixes the rows and disturbs the columns a little less. After a few rounds both marginals hold (all green). Strength of optimal transport: the column distribution does not have to be uniform. With − / + under "column targets" you set how many tiles each cluster should receive (e.g. more city than forest, a prior on the class distribution); the Σ col targets, the bin capacities and the result follow. "uniform" goes back to 2 per cluster. The highlighted box shows which marginal was just enforced; the transport view on the right shows the same matrix as flows into cluster bins.
 -->
 
 ---
-section: self-supervised-learning
-routeAlias: s2-20
+section: discover
 ---
 
-# From pseudo-labeling to self-distillation
+# Demo: SeLa on Sentinel-2 tiles of Bonn
 
-## From hard cluster labels to the network's own soft predictions as targets.
+## Embed → self-labels with fixed cluster sizes (Sinkhorn) → train on them → repeat.
 
-<div class="mt-4 text-[.9rem]">
+<DeepClusterDemo method="sela" class="mt-2" />
 
-| Method | Learning signal | Mechanism |
-|---|---|---|
-| DeepCluster (Caron et al., 2018) | Cluster assignments | Alternating clustering and classification |
-| SeLa (Asano et al., 2020) | Balanced pseudo-labels | Joint representation learning and optimal transport |
-| SwAV (Caron et al., 2020) | Cluster assignments across views | Predict the assignment of one view from another |
-| DINO (Caron et al., 2021) | Soft teacher predictions | Student–teacher self-distillation |
-| DINOv2 (Oquab et al., 2023) | Image- and patch-level targets | Large-scale transferable visual representations |
-
-</div>
+<div class="mt-1 text-[0.6rem] text-gray-500">Asano, Rupprecht &amp; Vedaldi (2020), Self-labelling via simultaneous clustering and representation learning, ICLR · contains modified Copernicus Sentinel data (2025)</div>
 
 <!--
-Knowledge distillation (Hinton et al., 2015): a student mimics a teacher's output distribution. Self-distillation: the teacher is derived from the student itself.
-Related without clusters: BYOL (Grill et al., 2020) – no negatives, predictor + momentum target network.
+Same tiles, same random CNN and the same three steps as the DeepCluster demo – only step 2 changes.
+Step 2 (SeLa): a classifier head on top of the CNN predicts a distribution P over k clusters for every tile. Instead of taking the argmax (which can collapse onto one cluster), Sinkhorn-Knopp rescales P^lambda so that every cluster receives the same number of tiles (64 / k) – the self-labels Q. The bars show the cluster sizes: always equal here, unequal for k-means in the DeepCluster demo.
+Step 3: CNN and head are trained with cross-entropy to predict Q; the head is kept between rounds (unlike DeepCluster, where the cluster ids change every round).
+The vertical sliders set the target size of each cluster (the column marginal of Sinkhorn); equal by default, "=" resets. New targets apply at the next Sinkhorn step – e.g. make one cluster large if one land-cover type dominates the region.
+Talking point: the equal-size constraint prevents degenerate solutions, but it also forces equal clusters where the data are not balanced (e.g. little water in Bonn) – a trade-off.
 -->
 
 ---
-section: self-supervised-learning
-routeAlias: s2-21
-layout: bonn-two-cols-header
-columns: "minmax(0, 1.35fr) minmax(0, 1fr)"
+section: discover
 ---
 
-# DINO: A model teaching itself
+# SwAV: Swapping Assignments between Views
 
-## The student matches the teacher's output on another view; the teacher follows the student.
+## Predict the cluster code of one view from the features of the other view.
 
-::left::
+<div class="grid grid-cols-[1.3fr_1fr] gap-5 items-center -mt-2">
+<img src="./assets/ssl/swav/swav-animated.gif" class="w-full" alt="SwAV animation: two augmented views of an image are encoded, their features are assigned to prototypes on the unit sphere, and each view predicts the code of the other view" />
+<div class="text-[.74rem] leading-snug">
 
-<DinoDiagram />
+**Prototypes** $C=[\mathbf c_1,\dots,\mathbf c_K]$: learnable cluster centres (a last linear layer)
 
-::right::
+**Prediction:** softmax over the $K$ prototypes (InfoNCE against prototypes, not samples):
+$\ p_t^{(k)} = \dfrac{\exp(\mathbf z_t^\top \mathbf c_k/\tau)}{\sum_{k'} \exp(\mathbf z_t^\top \mathbf c_{k'}/\tau)}$
 
-<div class="text-[.9rem]">
+**Target code** $\mathbf q_s$: Sinkhorn on the batch scores $C^\top Z$ – every prototype used equally (SeLa, but per batch, soft, no gradient)
+
+**Swapped cross-entropy:**
+$\ \mathcal L = \ell(\mathbf z_1, \mathbf q_2) + \ell(\mathbf z_2, \mathbf q_1),\quad \ell(\mathbf z_t, \mathbf q_s) = -\sum_k q_s^{(k)} \log p_t^{(k)}$
+
+</div>
+</div>
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Caron, Misra, Mairal, Goyal, Bojanowski &amp; Joulin (2020), Unsupervised Learning of Visual Features by Contrasting Cluster Assignments, NeurIPS · animation: github.com/facebookresearch/swav (CC BY-NC 4.0)</div>
+
+<!--
+Reference: Caron, M., Misra, I., Mairal, J., Goyal, P., Bojanowski, P. & Joulin, A. (2020). Unsupervised learning of visual features by contrasting cluster assignments. NeurIPS. arXiv:2006.09882.
+SwAV combines the two previous ideas: the views of SimCLR and the balanced cluster assignments of SeLa.
+Animation: two augmentations of one image are encoded by the same network; the features lie on the unit sphere together with K prototypes (cluster centres). Each view gets a code q – its soft assignment to the prototypes, computed with a few Sinkhorn iterations so that the batch is split equally over the prototypes (avoids collapse). The loss swaps the codes: the features of view 1 must predict the code of view 2 (softmax over prototype similarities, cross-entropy) and vice versa.
+Instead of comparing every pair of views (SimCLR needs many negatives), each view is compared with K prototypes – cheaper, works with smaller batches. Multi-crop adds small low-resolution crops at low cost.
+Details (Caron et al. 2020): z and prototypes are L2-normalised; tau = 0.1; codes from 3 Sinkhorn iterations on exp(C^T Z / epsilon), epsilon = 0.05; K = 3000 prototypes on ImageNet; soft codes work better than rounded hard codes. With multi-crop, codes are computed only for the two large crops; all crops predict them.
+Numeric example (K = 4): q2 = (0.7, 0.1, 0.1, 0.1), p1 = (0.5, 0.2, 0.2, 0.1) → l = −(0.7 ln 0.5 + 0.1 ln 0.2 + 0.1 ln 0.2 + 0.1 ln 0.1) ≈ 1.04.
+Bridge to the next slide: from hard cluster labels to soft targets predicted by the network itself (self-distillation, DINO).
+-->
+
+---
+section: discover
+---
+
+# DINO: Self-Distillation with No Labels
+
+<div class="grid grid-cols-[1.3fr_1fr] gap-5 items-center mt-2">
+<img src="./assets/ssl/dino/dino-animated.webp" class="w-full" alt="DINO animation: two views of an image go through a student and a teacher network; the teacher output is centred and sharpened, the student is trained with cross-entropy to match it, and the teacher is an exponential moving average of the student" />
+<div class="text-[.76rem] leading-snug">
 
 $$\theta_t \leftarrow \lambda\,\theta_t + (1-\lambda)\,\theta_s$$
 
-- Only the **student** receives gradients; the teacher is an exponential moving average of the student
-- Loss: cross-entropy between teacher and student distributions
-- **No negative examples** needed
-- Centering + sharpening of the teacher outputs help prevent collapse
+- **Student** and **teacher**: same network, different crops; teacher = EMA of the student (as in MoCo), no gradients
+- Outputs: $P_s = \mathrm{softmax}(g_{\theta_s}(x)/\tau_s)$, $P_t = \mathrm{softmax}((g_{\theta_t}(x)-\mathbf c)/\tau_t)$
+- Loss: cross-entropy $-\sum_k P_t^{(k)} \log P_s^{(k)}$ – the teacher output is the target
+- **No negative examples**; centring ($-\mathbf c$) and sharpening (small $\tau_t$) prevent collapse
 
 </div>
+</div>
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Caron, Touvron, Misra, Jégou, Mairal, Bojanowski &amp; Joulin (2021), Emerging Properties in Self-Supervised Vision Transformers, ICCV · animation: github.com/facebookresearch/dino (Apache 2.0)</div>
 
 <!--
+Reference: Caron, M., Touvron, H., Misra, I., Jégou, H., Mairal, J., Bojanowski, P. & Joulin, A. (2021). Emerging properties in self-supervised vision transformers. ICCV. arXiv:2104.14294.
+DINO = self-DIstillation with NO labels. Knowledge distillation: a student mimics the output distribution of a teacher; here the teacher is built from the student itself.
+Walk through the animation: an image gives several crops; global crops go to the teacher, all crops to the student. Both produce a K-dimensional output (K = 65536); the teacher output is centred (subtract a running mean c over the batch) and sharpened (temperature tau_t ≈ 0.04 vs. tau_s = 0.1), then both go through a softmax. The loss is the cross-entropy −P_t log P_s between teacher and student for all pairs of different crops. Only the student gets an SGD update; the teacher follows as an exponential moving average (lambda from 0.996 to 1), like MoCo's momentum encoder.
 Multi-crop: the teacher sees only global crops, the student sees global and local crops → local-to-global correspondence.
-Reference: Caron, M. et al. (2021). Emerging properties in self-supervised vision transformers. ICCV.
+Compared with SwAV: the target is not computed with Sinkhorn but simply the (centred, sharpened) teacher output. Centring alone would push towards a uniform output, sharpening alone towards one dominating dimension – together they avoid collapse.
 -->
 
 ---
-section: self-supervised-learning
-routeAlias: s2-22
+section: discover
 ---
 
 # Emergent semantic structures
@@ -1635,8 +1983,75 @@ Figure: DINO Fig. 1 (CC BY 4.0): self-attention of the [CLS] token on the heads 
 -->
 
 ---
-section: self-supervised-learning
-routeAlias: s2-23
+section: discover
+---
+
+# DINOv3: dense features at scale
+
+<div class="text-[.8rem] text-slate-600 -mt-1 mb-1">Four years after DINO – PCA of the patch features (RGB), no labels: photos (left) and aerial images (right)</div>
+
+<div class="grid grid-cols-4 gap-2">
+<img src="./assets/ssl/dinov3/pca-cat-1.jpg" class="w-full h-[150px] object-cover rounded" alt="PCA of DINOv3 patch features of a high-resolution photo of a cat" />
+<img src="./assets/ssl/dinov3/pca-cat-2.jpg" class="w-full h-[150px] object-cover rounded" alt="PCA of DINOv3 patch features of a second cat photo" />
+<img src="./assets/ssl/dinov3/pca-aerial-1.jpg" class="w-full h-[150px] object-cover rounded" alt="PCA of DINOv3 satellite-model patch features of an aerial image of a town" />
+<img src="./assets/ssl/dinov3/pca-aerial-2.jpg" class="w-full h-[150px] object-cover rounded" alt="PCA of DINOv3 satellite-model patch features of an aerial image of fields" />
+</div>
+
+<div class="grid grid-cols-2 gap-6 mt-2 text-[.72rem] leading-tight">
+<div>
+
+**Same as DINO:** student–teacher self-distillation, EMA teacher, multi-crop
+
+**Added on the way (DINOv2):** masked patch prediction (iBOT), KoLeo spreading, Sinkhorn-Knopp centring (from SwAV)
+
+**New in DINOv3:** *Gram anchoring* keeps the patch features sharp in long training
+
+</div>
+<div>
+
+**Model:** ViT-S/B (≤ 86 M parameters) → ViT-**7B** teacher, distilled into smaller ViTs and ConvNeXts
+
+**Data:** ImageNet (1.3 M) → **1.7 B** curated web images; satellite model on **493 M** Maxar images at 0.6 m
+
+**Resolution:** RoPE positions + high-resolution adaptation
+
+</div>
+</div>
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Siméoni et al. (2025), DINOv3, arXiv:2508.10104, Fig. 1</div>
+
+<!--
+Jump from DINO (2021) to DINOv3 (Meta AI, August 2025). Images: Fig. 1 (c) and (d) of the DINOv3 paper – the first three principal components of the patch features shown as RGB, for high-resolution natural photos (left, DINOv3 7B) and aerial images (right, DINOv3 7B satellite model trained on SAT-493M, Maxar RGB at 0.6 m). Same visualisation as our random-CNN and DeepCluster demos – but now with sharp, semantic parts: cat body parts, roofs, roads, trees, field types.
+What changed from DINO to DINOv3? Not "the same architecture with more data": the training idea (self-distillation from an EMA teacher, multi-crop augmentation) is the same, but
+- objectives: DINOv2 added a patch-level masked-image-modelling loss (iBOT), a KoLeo regulariser that spreads the features, and Sinkhorn-Knopp centring of the teacher (SwAV's balanced assignment); DINOv3 adds Gram anchoring – a loss that keeps the similarity structure (Gram matrix) of the patch features close to that of an earlier checkpoint, because dense features degraded during long training of large models;
+- scale: a 7-billion-parameter ViT teacher, distilled into a family of smaller models (ViT-S to ViT-H+, ConvNeXt);
+- data: LVD-1689M, 1.7 billion images curated from 17 B web images (clustering + retrieval); a separate satellite model on SAT-493M;
+- architecture details: rotary position embeddings (RoPE), register tokens, a high-resolution adaptation phase; augmentations stay essentially multi-crop.
+Image licence: arXiv non-exclusive licence – used here as a quotation for teaching with full citation.
+-->
+
+---
+section: discover
+---
+
+# DINOv3: which patches are similar?
+
+## Pick a patch – all patches are coloured by their cosine similarity in DINOv3's feature space.
+
+<div class="mt-2 flex justify-center">
+<img src="./assets/ssl/dinov3/dinov3-patch-similarity.webp" class="h-[300px] w-[372px] object-cover rounded-xl" alt="DINOv3 interactive patch cosine similarity: selecting a patch on one cat highlights the patches of both cats" />
+</div>
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Demo: github.com/devMuniz02/DINOv3-Interactive-Patch-Cosine-Similarity (same clip as Lecture 1) · Siméoni et al. (2025), DINOv3, arXiv:2508.10104</div>
+
+<!--
+Same clip as in Lecture 1 – now students know where the features come from: a ViT trained with self-distillation on 1.7 B unlabelled images.
+Selecting a patch on one cat lights up both cats (and the matching body parts), the blanket and the remote controls stay dark – semantic correspondence without a single label. Compare with our random CNN: there the similarity was colour and texture; here it is "cat".
+-->
+
+---
+section: closing
+sectionTitle: Closing
 ---
 
 # Why does the representation not collapse?
@@ -1645,16 +2060,16 @@ routeAlias: s2-23
 
 <div class="mt-4 text-[.92rem]">
 
-If we only ask two representations to be identical, the easiest solution is to map **everything to the same vector**.
+If two views must match, the trivial solution maps **everything to one vector**.
 
-| Family | Mechanism discouraging trivial solutions |
+| Family | Safeguard |
 |---|---|
 | Reconstruction | Bottleneck, corruption and the reconstruction requirement |
 | Contrastive learning | Negative samples |
 | Clustering | Non-degenerate (balanced) cluster assignments |
 | Self-distillation | Teacher dynamics (EMA, stop-gradient), centering and sharpening |
 
-<div class="mt-4 text-[1.05rem] italic text-[#00457c]">The challenge is not simply to extract structure, but to extract informative, non-trivial structure.</div>
+<div class="mt-4 text-[1.05rem] italic text-[#00457c]">The goal: informative, not trivial, structure.</div>
 
 </div>
 
@@ -1664,108 +2079,81 @@ Related: VICReg (Bardes, Ponce & LeCun, 2022) – explicit variance and covarian
 -->
 
 ---
-section: self-supervised-learning
-routeAlias: ssl-transfer
-layout: bonn-two-cols-header
-columns: "minmax(0, 1.35fr) minmax(0, 1fr)"
+section: closing
 ---
 
-# <span class="block text-[1.05rem] font-semibold opacity-75 mb-1">Transfer</span>Pre-training and downstream tasks
+# Pre-trained models: download, don't annotate
 
-## Learn general structure once – reuse it for many specific tasks.
+## The models of this lecture are free to download – start from their features.
 
-::left::
+<div class="grid grid-cols-[1fr_1.15fr] gap-6 mt-1">
+<div>
+<table style="border-collapse: collapse; width: 100%; font-size: 11.5px; line-height: 1.3; margin: 0">
+<tr style="color: #123b65; font-weight: 700"><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed">Model</td><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed">Pre-training</td></tr>
+<tr><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed; font-weight: 700; white-space: nowrap">DINOv2 / DINOv3</td><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed">self-distillation</td></tr>
+<tr><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed; font-weight: 700; white-space: nowrap">CLIP / OpenCLIP</td><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed">image–text contrastive</td></tr>
+<tr><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed; font-weight: 700; white-space: nowrap">MAE</td><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed">masked autoencoder</td></tr>
+<tr><td colspan="2" style="padding: 5px 8px 1px; font-size: 10px; font-weight: 700; color: #52697d">Earth observation</td></tr>
+<tr><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed; font-weight: 700; white-space: nowrap">SeCo</td><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed">seasonal contrast (S2)</td></tr>
+<tr><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed; font-weight: 700; white-space: nowrap">SSL4EO-S12</td><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed">MoCo / DINO / MAE on S1 + S2</td></tr>
+<tr><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed; font-weight: 700; white-space: nowrap">SatCLIP</td><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed">image–location contrastive</td></tr>
+<tr><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed; font-weight: 700; white-space: nowrap">DINOv3 satellite</td><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed">self-distillation (Maxar)</td></tr>
+<tr><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed; font-weight: 700; white-space: nowrap">Prithvi-EO</td><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed">masked autoencoder (HLS)</td></tr>
+</table>
+<div style="font-size: 10px; color: #52697d; margin-top: 6px">All on Hugging Face, torch.hub, GitHub or TorchGeo</div>
+</div>
+<div>
 
-<PretrainTransfer />
+```python
+import torch
+# general-purpose vision features
+dino = torch.hub.load("facebookresearch/dinov2",
+                      "dinov2_vits14")
 
-::right::
+# Sentinel-2 features (TorchGeo)
+from torchgeo.models import resnet18, ResNet18_Weights
+seco = resnet18(ResNet18_Weights.SENTINEL2_RGB_SECO)
+```
 
-<div class="text-[.95rem] mt-4">
+<div class="mt-3 p-3 rounded-lg bg-slate-50 border border-slate-200 text-[.8rem]">
 
-The pre-training task is often **not** the task we actually care about.
+**Labels: orders of magnitude fewer.** Others pre-train once on millions of unlabelled images; a frozen encoder + linear head needs hundreds, not millions, of labels.
 
-Nobody needs a model that fills in masked patches or predicts cluster indices – we need the **encoder** it produces.
-
+</div>
+</div>
 </div>
 
 <!--
-This must be the conclusion of the section; otherwise students rightly ask why we spend so much effort reconstructing images or predicting meaningless cluster indices.
+Practical message of the section: nobody has to repeat the expensive pre-training. The weights of all major self-supervised models are public; typical use is to download an encoder, freeze it and train a small head (linear probing) or fine-tune it with a few labelled examples.
+Sources: DINOv2 / DINOv3 – Meta (github.com/facebookresearch/dinov2, /dinov3; DINOv3 weights require accepting a licence on Hugging Face); CLIP – OpenAI, OpenCLIP – LAION; MAE – Meta; SeCo – ServiceNow (github.com/ServiceNow/seasonal-contrast), also in TorchGeo; SSL4EO-S12 – Wang et al. (2023), MoCo/DINO/MAE weights for Sentinel-1/2 in TorchGeo; SatCLIP – Microsoft (github.com/microsoft/satclip); DINOv3 satellite – trained on SAT-493M (Maxar, 0.6 m); Prithvi-EO-2.0 – NASA/IBM, pre-trained on Harmonized Landsat Sentinel-2 data.
+"Orders of magnitude": ImageNet supervision needs 1.28 M labelled images; with self-supervised pre-training, 1 % of the labels (≈13 k) already gives competitive accuracy (SimCLR: 1 % labels → 48–63 % top-1 vs. 25 % supervised; CPC v2, Hénaff et al. 2020), and in practice EO tasks are often solved with a few hundred labelled samples on top of frozen features.
 -->
 
 ---
-section: self-supervised-learning
-routeAlias: s2-25
----
-
-# Linear probing and fine-tuning
-
-## How much of the pre-trained model do we adapt?
-
-<TrainableLayers class="mt-5" />
-
-<!--
-Linear probing (and k-NN) is the standard evaluation protocol for SSL methods: how linearly separable is the representation already? Fine-tuning is the standard deployment choice.
-Few-shot learning sits between linear probing and fine-tuning: adapt with only a handful of labelled examples. Zero-shot: no task-specific training at all, e.g. CLIP compares image embeddings with embeddings of text prompts.
--->
-
----
-section: self-supervised-learning
-routeAlias: s2-26
-layout: bonn-two-cols-header
-columns: "minmax(0, 1.4fr) minmax(0, 1fr)"
----
-
-# Learning with fewer labels
-
-## Good pre-trained representations reach the same performance with far fewer labels.
-
-::left::
-
-<LabelEfficiency />
-
-::right::
-
-<div class="mt-2">
-<SimclrFewLabels />
-<div class="mt-1 text-[0.6rem] text-gray-500">ImageNet top-1 · Chen et al. (2020), SimCLR, Table 7</div>
-<div class="mt-3 text-[.85rem]">
-
-The gap is largest when labels are scarce – exactly the Earth-observation setting.
-
-</div>
-<div class="mt-1 text-[.7rem] text-slate-500">Left: conceptual · right: measured</div>
-</div>
-
-<!--
-The most important plot of the section.
-Right: measured ImageNet top-1 accuracy with 1 % / 10 % of the labels (SimCLR, Table 7): supervised ResNet-50 25.4 / 56.4 %; SimCLR ResNet-50 48.3 / 65.6 %; SimCLR ResNet-50 (4x) 63.0 / 74.4 %. Dashed: supervised ResNet-50 with all labels, 76.5 %. With 1 % of the labels, pre-training more than doubles the accuracy.
-DINOv2: frozen features with simple linear heads already perform well on many tasks.
-Possible EO extension: EuroSAT / BigEarthNet with few labels.
--->
-
----
-section: self-supervised-learning
-routeAlias: s2-27
+section: closing
 ---
 
 # From representations to foundation models
 
 ## Large-scale pre-training yields models that serve many tasks.
 
-<div class="grid grid-cols-[1.2fr_1fr] gap-6 mt-4 text-[.92rem]">
+<div class="grid grid-cols-[1fr_1.15fr] gap-6 mt-2 text-[.86rem] items-center">
 <div>
 
 - **Foundation model:** trained on broad data, adaptable to a wide range of downstream tasks
 - Ingredients: architecture (Part 1) + self-supervised objective (Part 2) + large, diverse data
-- Examples: BERT / GPT (language), CLIP, MAE, DINOv2 (vision)
+- Examples: BERT / GPT (language), CLIP, MAE, DINOv3 (vision)
+
+<div class="mt-3 p-3 rounded-lg bg-slate-50 border border-slate-200 text-[.78rem]">
+
+**SAM 2** (right): click once, the object is tracked. Trained on over a billion masks (not purely self-supervised), with an MAE-pre-trained encoder – and it generalises without task-specific training.
 
 </div>
-<div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-[.85rem]">
-
-**Segment Anything (SAM)** shows the paradigm spectacularly – but it is *not* purely self-supervised: it was trained on over one billion masks collected with a model-assisted data engine. The relevant point is its generalisation without task-specific training.
-
 </div>
+<img src="./assets/ssl/sam2/sam2-football.webp" class="w-full rounded-xl" alt="SAM 2: a click selects a person juggling a football and the ball; both are outlined and tracked through the video" />
 </div>
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Kirillov et al. (2023), Segment Anything, ICCV · Ravi et al. (2024), SAM 2: Segment Anything in Images and Videos · clip: sam2.metademolab.com (same as Lecture 1)</div>
 
 <!--
 References: Bommasani, R. et al. (2021). On the opportunities and risks of foundation models. arXiv:2108.07258. · Kirillov, A. et al. (2023). Segment Anything. ICCV.
@@ -1773,8 +2161,40 @@ Geospatial foundation models and their Earth embeddings follow in Lecture 7.
 -->
 
 ---
-section: self-supervised-learning
-routeAlias: takeaway-2
+section: closing
+---
+
+# From text to segmentation: SAM 3
+
+## Type a phrase – get the masks of every matching instance.
+
+<div class="grid grid-cols-2 gap-3 mt-1">
+<img src="./assets/ssl/sam3/sam3-dog.webp" class="w-full h-[168px] object-contain rounded-lg" alt="SAM 3 video demo: all dogs matching a text prompt are segmented and tracked" />
+<img src="./assets/ssl/sam3/sam3-player.webp" class="w-full h-[168px] object-contain rounded-lg" alt="SAM 3 video demo: football players matching a text prompt are segmented and tracked" />
+</div>
+
+<div class="grid grid-cols-[1.5fr_1fr] gap-5 mt-2 items-center">
+<img src="./assets/ssl/sam3/sam3-model.png" class="w-full" alt="SAM 3 architecture: text and image encoders from the Perception Encoder, a detector, and the SAM 2 tracker with a memory bank" />
+<div class="text-[.72rem] leading-snug">
+
+- **Text + image encoder**: CLIP-style (Perception Encoder)
+- **Detector** finds all instances of the phrase, the **SAM 2 tracker** follows them through the video
+- Open vocabulary: "a player in white" vs. "a player in red"
+
+</div>
+</div>
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Carion et al. (2025), SAM 3: Segment Anything with Concepts, arXiv:2511.16719 · media: facebookresearch/sam3</div>
+
+<!--
+SAM 3 (Meta, November 2025) adds text prompts to Segment Anything: given a short noun phrase ("dog", "a player in white") or an image exemplar, it detects, segments and tracks ALL matching instances in images and videos ("promptable concept segmentation").
+How it fits the lecture: the text and image encoders come from Meta's Perception Encoder, a CLIP-style model trained contrastively on image–text pairs (Relate family) – the shared embedding space makes text and image regions comparable. A DETR-style detector (new in SAM 3) uses this to find every instance; the SAM 2 tracker with its memory bank propagates the masks through the video. A "presence token" decides whether the concept is in the image at all, which helps to tell close prompts apart.
+Training data: a data engine with humans and AI annotators produced over 4 M unique concepts (SA-Co); SAM 3 reaches 75–80 % of human performance on the SA-Co benchmark (270 K concepts).
+Videos: the two clips from the official repository (dogs, football players). Licence: SAM License (Meta) – used here as a cited quotation for teaching.
+-->
+
+---
+section: closing
 ---
 
 # Summary: Exploiting structure in data
@@ -1801,36 +2221,10 @@ Brings the two halves of Lecture 6 together and reinforces the central message o
 -->
 
 ---
-section: closing
-sectionTitle: Closing
----
-
-# Summary
-
-<!--
-Summary placeholder: Part 1, architectures encode assumptions about the structure of data; Part 2, self-supervised objectives learn that structure from the data itself; together with large data they give reusable, pre-trained representations.
--->
-
----
-section: closing
----
-
-# Next: Earth Embeddings
-
-<div class="mt-8 border-l-4 border-[#f2c300] pl-4 text-[1.2rem] leading-snug font-semibold text-[#00457c]">
-We have learned how to construct and train models that produce meaningful representations of geospatial observations. In the next lecture, we will investigate how these representations can be used to represent the Earth itself.
-</div>
-
-<!--
-Lecture 6: how representations are learned. Lecture 7: how the Earth itself is represented through learned embeddings.
--->
-
----
 layout: learning-outcomes
 mode: after
 meeting: lecture-06
 section: closing
-sectionTitle: Closing
 ---
 
 # Revisit the learning outcomes
