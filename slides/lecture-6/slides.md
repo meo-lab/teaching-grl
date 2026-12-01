@@ -1106,6 +1106,60 @@ Demo idea: MNIST autoencoder with a 2-D latent space, coloured by the (unused) d
 
 ---
 section: self-supervised-learning
+routeAlias: s2-pca
+clicks: 2
+---
+
+# PCA is a linear autoencoder
+
+## Per pixel: 13 Sentinel-2 bands → $k$ components → 13 bands.
+
+<PcaSentinelAutoencoder class="mt-1 max-h-[300px]" />
+
+<div class="text-[.9rem] -mt-1">
+
+Encoder $\mathbf z = W^\top(\mathbf x - \boldsymbol\mu)$, decoder $\hat{\mathbf x} = W\mathbf z + \boldsymbol\mu$: one linear layer each, $W$ = top-$k$ eigenvectors. Correlated bands make a few components enough.
+
+</div>
+
+<!--
+Bridge from Lecture 3 (PCA) to autoencoders: the principal component transform (PCT) is the encoder, the inverse PCT the decoder, the principal components are the bottleneck z.
+Clicks: k = 2 (93 % explained variance), k = 3 (96 %), k = 6 (99 %). Ask students what is lost at k = 2: fine colour differences (red roofs, water), which carry little variance.
+PCA finds W in closed form (eigendecomposition); an autoencoder learns it by gradient descent on the reconstruction loss – and can add nonlinearities (next slide).
+-->
+
+---
+section: self-supervised-learning
+routeAlias: s2-pca-nn
+clicks: 1
+---
+
+# Replace PCT by neural networks
+
+## Encoder and decoder become learned, nonlinear networks.
+
+<MlpSentinelAutoencoder class="mt-1 max-h-[210px]" />
+
+<div v-click class="mt-1 text-[.72rem] leading-tight">
+
+| | PCA | Neural autoencoder |
+|---|---|---|
+| Encoder / decoder | $W^\top(\mathbf x-\boldsymbol\mu)$ / $W\mathbf z+\boldsymbol\mu$ — linear | $f_\theta$ / $g_\phi$ — layers with nonlinearities (ReLU) |
+| How it is fitted | closed form (eigenvectors of band covariance) | gradient descent on $\lVert \mathbf x - g_\phi(f_\theta(\mathbf x)) \rVert^2$ |
+| Code $\mathbf z$ | orthogonal, ordered by explained variance | unordered, entangled – but can follow curved structure |
+
+</div>
+
+<!--
+Direct continuation of the PCA slide: keep the per-pixel 13-band setting and k = 3, swap PCT / inverse PCT for small MLPs (13 → hidden → 3 → hidden → 13).
+The right image is the target, not a reconstruction: the input is its own label.
+With linear activations and squared loss the optimum spans the same subspace as PCA (next slide, Baldi & Hornik 1989); the nonlinearities are what make the autoencoder more expressive.
+Per pixel only: spatial context needs convolutional encoders (CNN autoencoders, later MAE).
+Click: comparison table PCA vs. neural autoencoder.
+-->
+
+---
+section: self-supervised-learning
 routeAlias: s2-7
 clicks: 2
 ---
