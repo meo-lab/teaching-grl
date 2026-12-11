@@ -100,7 +100,7 @@ Mobile Robotics, Geodesy and Geoinformation & Geodetic Engineering
 <div class="course-gantt-cancelled" style="grid-column: 7;">No class</div>
 <CourseResource resource="lecture-5" href="./5-generalization/" class="course-gantt-bar course-gantt-event phase-1" style="grid-column: 8;" title="Lecture 5">L5</CourseResource>
 <CourseResource resource="lecture-6" href="./6-self-supervised-learning/" class="course-gantt-bar course-gantt-event phase-1" style="grid-column: 9;" title="Lecture 6">L6</CourseResource>
-<CourseResource resource="lecture-7" href="./7-earth-embeddings/" class="course-gantt-bar course-gantt-event phase-1" style="grid-column: 10;" title="Lecture 7 — December 11, HS IX (same floor)">L7*</CourseResource>
+<CourseResource resource="lecture-7" href="./7-self-supervised-learning/" class="course-gantt-bar course-gantt-event phase-1" style="grid-column: 10;" title="Lecture 7 — December 11, HS IX (same floor)">L7*</CourseResource>
 <div class="course-gantt-bar course-gantt-event phase-1" style="grid-column: 11;" title="Guest Lecture Frank Feng (Tessera) — December 18, 10:00–12:00">Guest</div>
 </div>
 
@@ -221,9 +221,9 @@ Interactive activities reinforce the lecture through self-directed, collaborativ
 <strong>Learning from Structured Data</strong><br><span class="text-[.58rem] leading-snug text-gray-500 italic font-normal">From deep architectures to self-supervised learning</span>
 </CourseResource>
 
-<CourseResource resource="lecture-7" href="./7-earth-embeddings/" class="phase-content-tile no-underline text-current hover:bg-gray-50">
+<CourseResource resource="lecture-7" href="./7-self-supervised-learning/" class="phase-content-tile no-underline text-current hover:bg-gray-50">
 <h3>Lecture 7</h3>
-<strong>Earth Embeddings</strong><br><span class="text-[.58rem] leading-snug text-gray-500 italic font-normal">Giving location a meaning</span>
+<strong>Self-Supervised Learning</strong><br><span class="text-[.58rem] leading-snug text-gray-500 italic font-normal">Learning from the data itself</span>
 </CourseResource>
 
 

@@ -14,18 +14,16 @@ subhead: Lecture 7
 home: ../
 ---
 
-# Earth Embeddings
+# Self-Supervised Learning
 
-## Toward AI-centric representations of our planet
+## Learning Representations from the Data Itself
 
 <!--
-This lecture closely follows the perspective paper
-Klemmer, Rolf, Rußwurm, et al. (2026), "Earth Embeddings: Toward artificial intelligence-centric representations of our planet", IEEE Geoscience and Remote Sensing Magazine, doi:10.1109/MGRS.2026.3710416 (CC BY 4.0).
-It is complemented by material from the ISPRS 2026 tutorial "Towards Geospatial Embeddings" (Klemmer, Fuller, Shelhamer, Rolf, Rußwurm).
-
-Structure: four blocks, each answering one question.
-1. What are Earth embeddings?  2. How do we learn them?  3. How do we use them?  4. How do we evaluate and improve them?
-Running example throughout: mapping forest cover from a handful of field labels.
+Guiding question: how do we learn general-purpose representations from geospatial data without labels?
+This lecture was Part 2 of Lecture 6 (Learning from Structured Data). Lecture 6 covered the architectures
+(convolutions, recurrence, attention): how a network can process structured data. Today keeps the architecture
+fixed and changes the learning objective: which learning signal do we use if there are no labels?
+Three families: Reconstruct, Relate, Discover. Together with large data they give foundation models.
 -->
 
 ---
@@ -33,1579 +31,1147 @@ layout: learning-outcomes
 mode: before
 meeting: lecture-07
 section: opening
-sectionTitle: Opening
 ---
 
 # Learning outcomes
 
-<LearningOutcome id="define-earth-embeddings">
-<strong>Define</strong> Earth embeddings and <strong>distinguish</strong> them from the geospatial foundation models that produce them.
+<LearningOutcome id="reconstruction-masked-prediction">
+<strong>Explain</strong> how autoencoders and masked models learn by reconstructing missing data.
 </LearningOutcome>
 
-<LearningOutcome id="explicit-implicit">
-<strong>Explain</strong> how explicit feature extraction and implicit neural representations put geographic information into a vector.
+<LearningOutcome id="contrastive-learning">
+<strong>Explain</strong> how contrastive learning builds embeddings from positive and negative pairs.
 </LearningOutcome>
 
-<LearningOutcome id="use-earth-embeddings">
-<strong>Choose</strong> a suitable way to use Earth embeddings (prediction, conditioning, retrieval, synthesis) for a given task.
+<LearningOutcome id="clustering-self-distillation">
+<strong>Explain</strong> how clustering and self-distillation discover structure without labels.
 </LearningOutcome>
 
-<LearningOutcome id="evaluate-earth-embeddings">
-<strong>Assess</strong> the limits of an Earth embedding product: resolution, bias, interpretability, cost, and openness.
-</LearningOutcome>
+<!--
+One outcome per family: Reconstruct, Relate, Discover.
+Students rate their understanding now and again at the end of the lecture.
+-->
 
 ---
 section: opening
 ---
 
-# Today: Four Questions
+# Recap: Architectures
 
-| Block | Question | Content |
-|---|---|---|
-| **1 · Concept** | What are Earth embeddings? | Places as vectors, and why we want them |
-| **2 · Methods** | How do we learn them? | Explicit vs. implicit, encodings, objectives, AlphaEarth, SatCLIP |
-| **3 · Applications** | How do we use them? | Prediction, conditioning, retrieval, synthesis |
-| **4 · Agenda** | How do we evaluate and improve them? | Generalization, bias, cost, openness |
-
-<div class="blockquote2">
-
-**Running example:** we want a **forest-cover map** of a whole country, but only have a few hundred labelled field plots. We return to this problem in every block.
-
+<div class="border-l-4 border-[#f2c300] pl-4 text-[1.15rem] leading-snug font-semibold text-[#00457c]">
+Architectures encode assumptions about the structure of data.
 </div>
 
-<div class="slide-citation">
-Based on K. Klemmer, E. Rolf, M. Rußwurm, et al., “Earth Embeddings: Toward artificial intelligence-centric representations of our planet,” <em>IEEE Geoscience and Remote Sensing Magazine</em>, 2026, and the ISPRS 2026 tutorial “Towards Geospatial Embeddings”.
+<div class="mt-2 grid grid-cols-2 gap-4 text-[.78rem] text-[#263c4f] leading-snug">
+<div><strong class="text-[#00457c]">Images:</strong> grids with correlated neighbours; patterns appear anywhere.</div>
+<div><strong class="text-[#00457c]">Sequences:</strong> ordered, mostly smooth, with events far apart.</div>
 </div>
 
-<!--
-Concept → methods → applications → research agenda: the same progression as the paper.
--->
-
----
-layout: bonn-section
-sectionColor: "#00457c"
-section: what
-sectionTitle: What are they?
----
-
-# What are Earth embeddings?
-
-<img class="bonn-section-image bonn-section-image-sm" src="./assets/earth-embeddings/fig1-earth-embeddings.png" alt="A globe coloured by Earth embeddings with one location expanded into an embedding vector" />
-
-<div class="bonn-section-citation">
-Figure 1 (detail) from Klemmer et al. (2026), CC BY 4.0
+<div class="arch-table mt-3">
+  <div class="th"></div><div class="th">Assumption (inductive bias)</div><div class="th">Gives</div><div class="th">Limit</div>
+  <div class="arch cnn">CNN</div><div>locality and weight sharing</div><div>translation equivariance, hierarchical features</div><div>context grows slowly with depth</div>
+  <div class="arch rnn">RNN</div><div>the past fits into a state, updated step by step</div><div>order, memory, causality</div><div>state bottleneck, sequential processing</div>
+  <div class="arch vit">Transformer</div><div>any token can relate to any other token</div><div>global context, any modality via tokens</div><div>needs much data; order only via positional encoding</div>
 </div>
 
----
-section: what
-layout: bonn-two-cols-header
----
-
-# We Are Drowning in Earth Data
-
-::left::
-
-| Volume | What |
-|---|---|
-| **~800 PB** | of Earth observation data exist today |
-| **~4 TB** | of new Sentinel-2 imagery, every day |
-| **100s** | of satellites continuously imaging the planet |
-
-Almost none of it is **labelled**.
-
-::right::
-
-### How AI unlocks this data
-
-| Challenge | AI answer |
-|---|---|
-| **Large-scale:** petabytes no single team can process | Neural networks scale to huge datasets |
-| **Multimodal:** images, sensors, text, tables | Fuse and access everything by location and time |
-| **Unlabelled:** almost no ground truth | Self-supervised learning needs no labels |
-
-<div class="slide-citation">
-Numbers and framing from the ISPRS 2026 tutorial “Towards Geospatial Embeddings” (A. Fuller).
+<div class="mt-2 flex items-center gap-5">
+  <div class="flex-1 border-l-4 border-[#f2c300] pl-4 text-[1.02rem] leading-snug font-semibold text-[#00457c]">
+    The more data we have, the less we need to build in (i.e., inductive bias).
+  </div>
+  <div class="w-[215px] shrink-0">
+    <DataVsInductiveBias />
+    <div class="text-[0.5rem] text-gray-500 text-right leading-tight">after Dosovitskiy et al. (2020), ViT, Fig. 3</div>
+  </div>
 </div>
-
-<!--
-Order-of-magnitude figures from the tutorial; check the latest archive statistics before quoting them precisely.
-The tutorial compares this to LLM training corpora; I left that out because the training-data size of commercial LLMs is not public.
--->
-
----
-section: what
-layout: bonn-two-cols-header
----
-
-# Running Example: Mapping Forest Cover
-
-::left::
-
-Task: produce a **wall-to-wall forest-cover map** of a country.
-
-**What we have:**
-
-- a few hundred **labelled field plots** (forest / no forest)
-- petabytes of **optical, radar, and elevation** data
-- maybe photos, text, and inventories tagged with coordinates
-
-**The classical workflow:**
-
-- download and preprocess each source (clouds, mosaics, co-registration)
-- hand-craft features (NDVI, texture, slope …)
-- train a model on a few hundred samples
-
-::right::
-
-<div class="blockquote4">
-
-**The problem:** most of the effort goes into **data handling and expertise**, not into the forest question. And it is repeated for every new task.
-
-</div>
-
-<v-click>
-
-> **The idea:** what if someone had already turned all of that data into **one vector per location**, and we only had to look it up?
-
-</v-click>
-
-<!--
-The paper: Earth embeddings are "a powerful alternative to existing geospatial workflows that rely on heterogeneous data, hard-to-acquire expertise, and significant computation by the user."
--->
-
----
-section: what
-layout: bonn-two-cols-header
-columns: "minmax(0, 1.3fr) minmax(0, 1fr)"
----
-
-# All Geospatial Data Share One Index
-
-::left::
-
-![A globe with a satellite image of San Francisco, a geotagged flood tweet from Annapolis, and a temperature map of Brazil, each labelled with latitude, longitude, and time](./assets/tutorial/shared-index.png)
-
-::right::
-
-Satellite images, social-media posts, and climate maps look completely different…
-
-> …but every observation is a **snapshot at a location and a time**: (latitude, longitude, time).
-
-Geospatial data support disaster response, weather forecasting, transport, forest and wildfire management, water quality, and disease modelling.
-
-<div class="slide-citation">
-Figure from the ISPRS 2026 tutorial “Towards Geospatial Embeddings”.
-</div>
-
-<!--
-The spatiotemporal index is the common key that lets us fuse heterogeneous data.
--->
-
----
-section: what
----
-
-# From Heterogeneous Data to One Reusable Representation
-
-<img src="./assets/earth-embeddings/fig1.png" class="w-full max-h-[260px] object-contain" alt="Figure 1: multimodal observations of the Earth are encoded by an embedding model into Earth embeddings" />
-
-**Earth embeddings** are vector representations of geospatial data at specific locations in space and time. They capture similarities and differences among locations according to their local features, in a **lightweight, compact** format.
-
-<div class="slide-citation">
-Figure 1 from Klemmer et al. (2026), CC BY 4.0
-</div>
-
-<!--
-Distinguish throughout: the embedding MODEL (left of the arrow) and the EMBEDDINGS (right).
--->
-
----
-section: what
-layout: bonn-two-cols-header
----
-
-# Formal Definition
-
-An Earth embedding model $E$ maps a continuous location input (longitude, latitude, optionally elevation, and time) to a $d$-dimensional vector:
-
-$$
-E : (\text{location}) \;\longrightarrow\; \mathbf{emb} \in \mathbb{R}^d
-$$
-
-::left::
-
-### Explicit model
-
-$$
-\mathbf{emb} = E_{\text{explicit}}(\text{data}_{\text{location}})
-$$
-
-Extracts the embedding from **raw data** (e.g., a satellite image) associated with the location. Example: a vision model + a global image database.
-
-::right::
-
-### Implicit model
-
-$$
-\mathbf{emb} = E_{\text{implicit}}(\text{location})
-$$
-
-Takes **only the location** as input; the information is stored in the **weights** of a location encoder network.
-
-<!--
-This distinction is the backbone of Block 2.
--->
-
----
-section: what
-layout: bonn-two-cols-header
----
-
-# Earth Embeddings Are Learned Measurements
-
-::left::
-
-### Sensed measurement
-
-What an instrument physically records: reflectance in each spectral band.
-
-`[0.07, 0.12, 0.31, …]` (bands)
-
-Raw, large, **sensor-specific**.
-
-::right::
-
-### Learned measurement
-
-What a model learns to represent: a vector that captures the **character of a place**.
-
-$\mathbf{emb} \in \mathbb{R}^d$
-
-Compact, comparable, **reusable** across many tasks.
-
-::bottom::
-
-> Same goal as remote sensing, describing a location, but the description is **learned**, not directly sensed. Embeddings form a new data layer: optical, SAR, weather, elevation, text → **Earth embedding** → land cover, crops, species, poverty, similarity search.
-
-<div class="slide-citation">
-Framing from the ISPRS 2026 tutorial “Towards Geospatial Embeddings”.
-</div>
-
----
-section: what
-layout: bonn-two-cols-header
----
-
-# From Words to Places
-
-::left::
-
-### Word embeddings
-
-Word2Vec and GloVe showed that vectors capture **meaning, not spelling**:
-
-$$
-\mathbf{v}_{\text{king}} - \mathbf{v}_{\text{man}} + \mathbf{v}_{\text{woman}} \approx \mathbf{v}_{\text{queen}}
-$$
-
-Distance in embedding space ≈ difference in meaning. Large language models build on the same idea.
-
-::right::
-
-### Earth embeddings
-
-The same arithmetic, applied to places:
-
-<div class="grid grid-cols-3 gap-2 items-center">
-
-![Aerial view of a road winding through a forest](./assets/tutorial/analogy-road.jpg)
-
-![Aerial view of a river meandering through fields](./assets/tutorial/analogy-river.jpg)
-
-![Aerial view of a bridge crossing a lake](./assets/tutorial/analogy-bridge.jpg)
-
-</div>
-
-**road + river ≈ bridge**
-
-<div class="slide-citation">
-Images from the ISPRS 2026 tutorial “Towards Geospatial Embeddings”.
-</div>
-
-<!--
-Paper box "The Origin of 'Embeddings' in NLP": Word2Vec and GloVe; distance between words is used in LLMs.
-The road + river ≈ bridge analogy is illustrative: it shows what we would like the geometry of an embedding space to look like.
--->
-
----
-section: what
-layout: bonn-two-cols-header
----
-
-# Places That Are Alike Are Close
-
-::left::
-
-### Similarity across space
-
-An embedding of **urban New York City** may resemble that of **urban Delhi** more than that of **rural Arkansas**.
-
-Functional, not geographic, similarity.
-
-::right::
-
-### Similarity across time
-
-Summer and winter embeddings of **equatorial Costa Rica** may be nearly identical, while those of **seasonal Alaska** differ strongly.
-
-A built-in signal of environmental change.
-
-::bottom::
-
-<div class="blockquote2">
-
-**Forest example:** two forest plots 1000 km apart should be *closer* in embedding space than a forest plot and the field next to it. That is what makes a few labels go a long way.
-
-</div>
-
----
-section: what
-layout: bonn-two-cols-header
----
-
-# Earth Embeddings ≠ Geospatial Foundation Models
-
-::left::
-
-### Geospatial foundation models (GeoFMs)
-
-Large multimodal deep networks trained on diverse geospatial data, meant to be **fine-tuned** for downstream tasks (e.g., segmentation). Architecture and objective decisions are made here.
-
-Clay, Prithvi, Galileo, Smarties, DOFA, SkySense
-
-::right::
-
-### Earth embeddings
-
-Interoperable, **location-indexed data outputs** that can be stored, shared, and queried independently of the model that created them.
-
-AlphaEarth Foundations, Tessera, Major TOM (databases) · SatCLIP, GeoCLIP, SINR (location encoders)
-
-::bottom::
-
-> A GeoFM is the **factory**; Earth embeddings are the **product** you take home. Often a by-product of GeoFMs, but the part users actually touch.
-
-<!--
-Paper box "Earth Embeddings and Geospatial Foundation Models": GeoFMs are large-scale modeling and learning frameworks, whereas Earth embeddings constitute the interoperable location-indexed data outputs.
--->
-
----
-section: what
----
-
-# The Four Central Functions
-
-<img src="./assets/earth-embeddings/fig2.png" class="w-full max-h-[290px] object-contain" alt="Figure 2: compression, integration with other foundation models, fusion, and interpolation" />
-
-**Compression** · **Fusion** · **Interpolation** · **Interoperability**: current approaches serve one or more of these.
-
-<div class="slide-citation">
-Figure 2 from Klemmer et al. (2026), CC BY 4.0
-</div>
-
----
-section: what
-layout: bonn-two-cols-header
----
-
-# Compression and Fusion
-
-::left::
-
-![Compressing geospatial big data into a short vector](./assets/earth-embeddings/fig2-a-compression.png)
-
-**Compression:** distil high-dimensional, multimodal data (images, text) into a small vector. Lossy, but geospatial data are highly redundant and spatiotemporally structured.
-
-Current embeddings are correlated, with low intrinsic dimension → dedicated compression models are still needed.
-
-::right::
-
-![Fusing audio, photo, image, and text into one embedding](./assets/earth-embeddings/fig2-c-fusion.png)
-
-**Fusion:** combine modalities into a joint embedding space, using their shared location and time.
-
-E.g., one embedding for the satellite image *and* the social-media posts at a place: MMEarth, DOFA, Galileo, Smarties, SkySense.
-
-<div class="slide-citation">
-Figure 2 (a, c) from Klemmer et al. (2026), CC BY 4.0
-</div>
-
----
-section: what
-layout: bonn-two-cols-header
----
-
-# Interpolation and Interoperability
-
-::left::
-
-![Interpolating embeddings to unseen locations](./assets/earth-embeddings/fig2-d-interpolation.png)
-
-**Interpolation:** location encoders learn a smooth surface in embedding space, so **any** location (in continuous space and time) can be queried, even if it was not in the training data. SatCLIP, SINR, GeoCLIP.
-
-::right::
-
-![Integrating Earth embeddings with other AI models](./assets/earth-embeddings/fig2-b-integrating.png)
-
-**Interoperability:** embeddings act as **“location tokens”** for other foundation models, e.g., LLMs: “What are similar locations to (lon, lat)?” Location encoders also plug into image synthesis and super-resolution.
-
-<div class="slide-citation">
-Figure 2 (b, d) from Klemmer et al. (2026), CC BY 4.0
-</div>
-
----
-section: what
----
-
-# Forest Example: What Does an Embedding Buy Us?
-
-| Function | For our forest map |
-|---|---|
-| **Compression** | A 64-D vector per pixel instead of years of multispectral time series |
-| **Fusion** | Optical + radar (sees through clouds) + elevation, already combined |
-| **Interpolation** | A value for every location, including where there is no plot |
-| **Interoperability** | The same vectors serve the biodiversity team next door |
-
-<v-click>
-
-> Earth embeddings turn geospatial analytics from **fragmented, task-specific modelling** into a **reusable, general** framework. The paper posits they will become a dominant format of geospatial data in the AI age.
-
-</v-click>
-
-<!--
-Next: how does geographic information actually get into that vector?
--->
-
-
----
-layout: bonn-section
-sectionColor: "#00457c"
-section: learning
-sectionTitle: How to learn?
----
-
-# How do we learn Earth embeddings?
-
-<img class="bonn-section-image" src="./assets/earth-embeddings/fig4-a-methods.png" alt="Explicit feature extraction versus implicit neural representation" />
-
-<div class="bonn-section-citation">
-Figure 4(a) from Klemmer et al. (2026), CC BY 4.0
-</div>
-
----
-section: learning
-layout: bonn-two-cols-header
----
-
-# Two Routes into a Vector
-
-<img src="./assets/earth-embeddings/fig4-a-methods.png" class="w-full max-h-[240px] object-contain" alt="Figure 4a: explicit feature extraction encodes images from a database; implicit neural representation encodes coordinates" />
-
-::left::
-
-**Explicit:** look up the data at (lon, lat, time) in a database, then encode the **data** with an image (or time-series) encoder.
-
-::right::
-
-**Implicit:** encode the **coordinates themselves**; the knowledge about that place lives in the encoder’s weights.
-
-<div class="slide-citation">
-Figure 4(a) from Klemmer et al. (2026), CC BY 4.0
-</div>
-
----
-section: learning
-layout: bonn-two-cols-header
----
-
-# Explicit Feature Extraction
-
-::left::
-
-![Explicit feature extraction pipeline](./assets/earth-embeddings/fig4-a-explicit.png)
-
-Embed geospatial data directly with architectures and objectives from computer vision or time-series analysis. Since the inputs are geolocated, so are the embeddings.
-
-<div class="slide-citation">
-Figure 4(a, top) from Klemmer et al. (2026), CC BY 4.0
-</div>
-
-::right::
-
-Three families, from simple to large:
-
-1. **Random features:** MOSAIKS
-2. **Self-supervised encoders:** contrastive or masked models trained on BigEarthNet or SSL4EO Sentinel-2 imagery
-3. **Multimodal GeoFMs:** DOFA, Smarties, MMEarth, Galileo, AlphaEarth
-
-<!--
-Recall the deep-learning lectures: any encoder that maps an image patch to a vector is an explicit Earth embedding model once the patch has coordinates.
--->
-
----
-section: learning
----
-
-# Simplest Explicit Embedding: MOSAIKS
-
-<img src="./assets/tutorial/mosaiks-rcf.png" class="w-full max-h-[190px] object-contain" alt="MOSAIKS: sample K random patches, convolve them over each image, apply a nonlinearity, and average over pixels into a K-dimensional feature vector" />
-
-- Draw $K$ random patches from the image set and use them as **fixed convolution filters**: no training at all.
-- Convolve, apply a nonlinearity, average over pixels → a $K$-dimensional vector per image.
-- A **linear model** on top predicts forest cover, income, population, and more.
-
-> Even **random** features turn imagery into useful vectors: a strong baseline for every learned embedding.
-
-<div class="slide-citation">
-Rolf et al. (2021), “A generalizable and accessible approach to machine learning with global satellite imagery,” <em>Nature Communications</em>. Figure via the ISPRS 2026 tutorial.
-</div>
-
-<!--
-Demo 2 of the tutorial builds MOSAIKS random convolutional features from scratch and compares them with a pretrained SSL4EO-S12 ResNet-18.
--->
-
----
-section: learning
-layout: bonn-two-cols-header
----
-
-# Learned Features: Self-Supervised Encoders
-
-Instead of designing or sampling features, **learn** them on large unlabelled archives.
-
-::left::
-
-![Masked autoencoder: most image patches are masked, an encoder processes the visible ones, and a decoder reconstructs the image](./assets/tutorial/mae.png)
-
-**Masked autoencoder (MAE):** hide most patches, reconstruct them; the encoder output is the embedding.
-
-<div class="slide-citation">
-He et al. (2022), “Masked autoencoders are scalable vision learners,” CVPR.
-</div>
-
-::right::
-
-![MMEarth: one encoder, several decoders reconstructing optical, radar, elevation, land-cover and climate modalities](./assets/tutorial/mmearth.png)
-
-**Cross-modal autoencoding (MMEarth):** reconstruct *other* modalities (radar, elevation, land cover, climate) from one input → **fusion** built in.
-
-<div class="slide-citation">
-Nedungadi et al. (2024), “MMEarth: Exploring multi-modal pretext tasks for geospatial representation learning,” ECCV.
-</div>
-
-<!--
-Self-supervised learning is covered in more depth in its own lecture; here we only need the idea that the pretext task produces a general-purpose encoder.
--->
-
----
-section: learning
-layout: bonn-two-cols-header
----
-
-# Explicit Embeddings: Resolution and Modality
-
-::left::
-
-### Resolution
-
-- **Patch level:** one vector per image or tile (Clay, MMEarth)
-- **Pixel level:** one vector per pixel, e.g., 64-D every 10 m (AlphaEarth, Tessera)
-
-The embedding inherits the **extent**, **ground sample distance**, and **acquisition time** of its input.
-
-### Modality
-
-Which sensors went in? Optical-only vs. multimodal (radar, climate, elevation) can decide a task such as crop mapping.
-
-::right::
-
-<div class="blockquote2">
-
-✓ Well suited for geosemantic search and fine-grained prediction (land cover, land use)
-
-</div>
-
-<div class="blockquote4">
-
-✗ Less suited for geographic conditioning and data synthesis
-
-</div>
-
-> **Match the embedding to the task:** field boundaries need high resolution and the right modalities; a broad climate gradient may only need coarse, optical embeddings.
-
----
-section: learning
----
-
-# Worked Example: AlphaEarth Foundations (1/2)
-
-<img src="./assets/tutorial/alphaearth-architecture.png" class="w-full max-h-[230px] object-contain" alt="AlphaEarth Foundations architecture: multi-source inputs are encoded over time into a per-pixel embedding field and decoded back into the sources" />
-
-- An **embedding field model**: assimilates several sources (optical, radar, LiDAR, climate, …) over a time window into **one 64-D vector per 10 m pixel**.
-- Trained, among other objectives, to **reconstruct** its input sources from the embedding, so the vector summarises what was observed at that place in that year.
-- Designed for **sparse-label mapping**: a light classifier on top maps at scale.
-
-<div class="slide-citation">
-Brown et al. (2025), “AlphaEarth Foundations: An embedding field model for accurate and efficient global mapping from sparse label data,” arXiv:2507.22291.
-</div>
-
-<!--
-The explicit counterpart to the SatCLIP worked example later in this block.
--->
-
----
-section: learning
-layout: bonn-two-cols-header
----
-
-# Worked Example: AlphaEarth Foundations (2/2)
-
-::left::
-
-![Google Earth Engine catalogue entry for the Satellite Embedding V1 dataset with availability, provider and code snippet](./assets/tutorial/alphaearth-gee.png)
-
-<div class="slide-citation">
-Google Earth Engine data catalogue, via the ISPRS 2026 tutorial.
-</div>
-
-::right::
-
-Released as a **precomputed dataset**, not as a model:
-
-```js
-ee.ImageCollection(
-  "GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL")
-```
-
-- annual global layers, one 64-band image per year
-- users only **look up** vectors; no GPU, no imagery pipeline
-- the model weights are **not** released (more on openness in Block 4)
-
-<div class="blockquote2">
-
-**Forest example:** query the 64-D vector at each plot, train a classifier, apply it to every pixel.
-
-</div>
-
----
-section: learning
-layout: bonn-two-cols-header
----
-
-# Implicit Neural Representations
-
-::left::
-
-![Implicit neural representation: coordinates to location encoder to embedding](./assets/earth-embeddings/fig4-a-implicit.png)
-
-A **location encoder** takes coordinates (and possibly time) as input and outputs an embedding. Inspired by implicit neural representations in computer vision (SIREN, NeRF).
-
-<div class="slide-citation">
-Figure 4(a, bottom) from Klemmer et al. (2026), CC BY 4.0
-</div>
-
-::right::
-
-Two parts:
-
-1. **Positional encoding** $\mathrm{PE}(\lambda,\phi,t)$: a fixed function that expands coordinates into many features.
-2. **Neural network** $\mathrm{NN}_\theta$: a small MLP or SIREN that maps those features to $\mathbf{emb}$.
-
-$$
-\mathbf{emb} = \mathrm{NN}_\theta\big(\mathrm{PE}(\lambda,\phi,t)\big)
-$$
-
-Lightweight, open source, queryable anywhere. Examples: SatCLIP, GeoCLIP, SINR, Climplicit.
-
----
-section: learning
-layout: bonn-two-cols-header
----
-
-# Spatial Encodings: Respecting a Sphere
-
-::left::
-
-Raw (lon, lat) are a poor input: the network must learn that −180° and 180° are the same place, and a flat grid distorts the poles.
-
-**Spherical harmonics** $Y_\ell^m$ are the Fourier basis on the sphere:
-
-$$
-\mathrm{PE}(\lambda,\phi) = \big[\,Y_\ell^m(\lambda,\phi)\,\big]_{\ell=0,\dots,L;\; m=-\ell,\dots,\ell}
-$$
-
-$(L+1)^2$ features, smooth everywhere on the globe.
-
-::right::
-
-> **The degree $L$ sets the scale.** Low $L$ → only continent-scale patterns. High $L$ → finer detail, but harder to train and prone to overfitting.
-
-The encoding lets users **define the resolution** at which dynamics are modelled (metre vs. kilometre scale).
-
-Alternatives: multi-scale sinusoidal (Space2Vec, Sphere2Vec), random Fourier features (GeoCLIP).
-
-<div class="slide-citation">
-Rußwurm et al. (2024), “Geographic location encoding with spherical harmonics and sinusoidal representation networks,” ICLR.
-</div>
-
----
-section: learning
-layout: bonn-two-cols-header
----
-
-# Temporal Encodings: Periodic Processes
-
-::left::
-
-Many Earth processes are **periodic**: seasons (annual scale), day vs. night (daily scale).
-
-Encode time with Fourier functions of the relevant periods $P$:
-
-$$
-\mathrm{PE}(t) = \Big[\sin\tfrac{2\pi t}{P},\; \cos\tfrac{2\pi t}{P}\Big]_{P\,\in\,\{1\,\text{day},\,1\,\text{year},\,\dots\}}
-$$
-
-31 December and 1 January end up next to each other.
-
-::right::
-
-<svg viewBox="0 0 300 150" class="w-full h-[150px]">
-<line x1="10" y1="75" x2="290" y2="75" stroke="#ccc"/>
-<path d="M10.0,75.0 L12.8,71.5 L15.6,68.1 L18.4,64.7 L21.2,61.3 L24.0,58.0 L26.8,54.8 L29.6,51.6 L32.4,48.5 L35.2,45.5 L38.0,42.7 L40.8,39.9 L43.6,37.3 L46.4,34.9 L49.2,32.6 L52.0,30.5 L54.8,28.6 L57.6,26.8 L60.4,25.2 L63.2,23.9 L66.0,22.7 L68.8,21.7 L71.6,21.0 L74.4,20.4 L77.2,20.1 L80.0,20.0 L82.8,20.1 L85.6,20.4 L88.4,21.0 L91.2,21.7 L94.0,22.7 L96.8,23.9 L99.6,25.2 L102.4,26.8 L105.2,28.6 L108.0,30.5 L110.8,32.6 L113.6,34.9 L116.4,37.3 L119.2,39.9 L122.0,42.7 L124.8,45.5 L127.6,48.5 L130.4,51.6 L133.2,54.8 L136.0,58.0 L138.8,61.3 L141.6,64.7 L144.4,68.1 L147.2,71.5 L150.0,75.0 L152.8,78.5 L155.6,81.9 L158.4,85.3 L161.2,88.7 L164.0,92.0 L166.8,95.2 L169.6,98.4 L172.4,101.5 L175.2,104.5 L178.0,107.3 L180.8,110.1 L183.6,112.7 L186.4,115.1 L189.2,117.4 L192.0,119.5 L194.8,121.4 L197.6,123.2 L200.4,124.8 L203.2,126.1 L206.0,127.3 L208.8,128.3 L211.6,129.0 L214.4,129.6 L217.2,129.9 L220.0,130.0 L222.8,129.9 L225.6,129.6 L228.4,129.0 L231.2,128.3 L234.0,127.3 L236.8,126.1 L239.6,124.8 L242.4,123.2 L245.2,121.4 L248.0,119.5 L250.8,117.4 L253.6,115.1 L256.4,112.7 L259.2,110.1 L262.0,107.3 L264.8,104.5 L267.6,101.5 L270.4,98.4 L273.2,95.2 L276.0,92.0 L278.8,88.7 L281.6,85.3 L284.4,81.9 L287.2,78.5 L290.0,75.0" fill="none" stroke="#00457c" stroke-width="2.5"/>
-<path d="M10.0,20.0 L12.8,20.1 L15.6,20.4 L18.4,21.0 L21.2,21.7 L24.0,22.7 L26.8,23.9 L29.6,25.2 L32.4,26.8 L35.2,28.6 L38.0,30.5 L40.8,32.6 L43.6,34.9 L46.4,37.3 L49.2,39.9 L52.0,42.7 L54.8,45.5 L57.6,48.5 L60.4,51.6 L63.2,54.8 L66.0,58.0 L68.8,61.3 L71.6,64.7 L74.4,68.1 L77.2,71.5 L80.0,75.0 L82.8,78.5 L85.6,81.9 L88.4,85.3 L91.2,88.7 L94.0,92.0 L96.8,95.2 L99.6,98.4 L102.4,101.5 L105.2,104.5 L108.0,107.3 L110.8,110.1 L113.6,112.7 L116.4,115.1 L119.2,117.4 L122.0,119.5 L124.8,121.4 L127.6,123.2 L130.4,124.8 L133.2,126.1 L136.0,127.3 L138.8,128.3 L141.6,129.0 L144.4,129.6 L147.2,129.9 L150.0,130.0 L152.8,129.9 L155.6,129.6 L158.4,129.0 L161.2,128.3 L164.0,127.3 L166.8,126.1 L169.6,124.8 L172.4,123.2 L175.2,121.4 L178.0,119.5 L180.8,117.4 L183.6,115.1 L186.4,112.7 L189.2,110.1 L192.0,107.3 L194.8,104.5 L197.6,101.5 L200.4,98.4 L203.2,95.2 L206.0,92.0 L208.8,88.7 L211.6,85.3 L214.4,81.9 L217.2,78.5 L220.0,75.0 L222.8,71.5 L225.6,68.1 L228.4,64.7 L231.2,61.3 L234.0,58.0 L236.8,54.8 L239.6,51.6 L242.4,48.5 L245.2,45.5 L248.0,42.7 L250.8,39.9 L253.6,37.3 L256.4,34.9 L259.2,32.6 L262.0,30.5 L264.8,28.6 L267.6,26.8 L270.4,25.2 L273.2,23.9 L276.0,22.7 L278.8,21.7 L281.6,21.0 L284.4,20.4 L287.2,20.1 L290.0,20.0" fill="none" stroke="#B08900" stroke-width="2.5" stroke-dasharray="5 4"/>
-<text x="200" y="18" font-size="11" fill="#00457c">sin</text><text x="240" y="18" font-size="11" fill="#B08900">cos</text>
-<text x="12" y="145" font-size="11" fill="#555">Jan</text><text x="265" y="145" font-size="11" fill="#555">Dec</text>
-</svg>
-
-*Day of year as (sin, cos): every date gets a unique, periodic code.*
-
-<div class="blockquote2">
-
-**Forest example:** deciduous vs. evergreen forest differ mainly in their *seasonal* signal → time matters.
-
-</div>
-
----
-section: learning
----
-
-# Learning Objectives
-
-What signal teaches the encoder what makes a place distinctive?
-
-| | Supervised | Self-supervised (geolocalization) |
-|---|---|---|
-| **Idea** | Regress a location-specific value and interpolate between training points | Match a location to what is observed there: learn what makes a place **unique** |
-| **Examples** | Sea-ice thickness, housing prices, species presence (**SINR**) | **GeoCLIP** (ground-level Flickr photos), **SatCLIP**, **CSP** (satellite imagery) |
-| **Result** | Intermediate layers still encode general semantics (topography, biome boundaries) | General-purpose embeddings for many downstream tasks |
-
-Explicit models mostly *borrow* objectives from computer vision and NLP (masked autoencoding, contrastive learning). Objectives that exploit spatial autocorrelation or temporal dynamics are largely unexplored (Block 4).
-
----
-section: learning
----
-
-# Worked Example: SatCLIP (1/3) — Setup
-
-<img src="./assets/tutorial/satclip-contrastive.png" class="w-full max-h-[230px] object-contain" alt="SatCLIP: satellite images and their coordinates are encoded by an image encoder and a location encoder, and contrastive learning matches the two embeddings" />
-
-- **SatCLIP** (Klemmer et al., AAAI 2025): *Satellite Contrastive Location–Image Pretraining*. CLIP, with “caption” replaced by “coordinate”.
-- **Data:** ~100k Sentinel-2 tiles sampled across the global landmass (S2-100K), each with its centre coordinate.
-- **Encoders:** a pretrained image encoder $f$ (ResNet / ViT) and a location encoder $g$ (spherical harmonics + SIREN). After training, $f$ is discarded: **$g$ is the Earth embedding model**.
-
-<div class="slide-citation">
-Klemmer et al. (2025), “SatCLIP: Global, general-purpose location embeddings with satellite imagery,” AAAI. Figure from the ISPRS 2026 tutorial.
-</div>
-
----
-section: learning
-layout: bonn-two-cols-header
----
-
-# Worked Example: SatCLIP (2/3) — Contrastive Objective
-
-::left::
-
-For a batch of $B$ image–location pairs, with scaled cosine similarity $s_{ij} = \langle z^{\text{img}}_i, z^{\text{loc}}_j\rangle / \tau$:
-
-$$
-\mathcal{L} = -\frac{1}{B}\sum_{i=1}^{B}\log\frac{\exp(s_{ii})}{\sum_{j=1}^{B}\exp(s_{ij})}
-$$
-
-(symmetrised over images and locations, as in CLIP)
-
-::right::
-
-- **Positive pair:** an image and *its own* location.
-- **Negatives:** all other locations in the batch.
-
-> To pick its own image out of the batch, $g$ must learn **what the place looks like from space**: climate, vegetation, terrain, built-up area.
-
----
-section: learning
-layout: bonn-two-cols-header
----
-
-# Worked Example: SatCLIP (3/3) — What You Get
-
-::left::
-
-- A **global, continuous embedding field**: query any (lon, lat), even unseen locations.
-- Captures what large-scale overhead imagery shows: **climate zones, forest coverage**.
-- Does **not** capture what the imagery cannot see, e.g., **ocean currents** (and it was trained on land tiles only).
-- Low vs. high $L$ trades smoothness against detail.
-
-::right::
-
-<div class="blockquote2">
-
-**Forest example:** SatCLIP knows “this region is boreal / temperate / tropical”: a good **prior**. It cannot delineate a single forest stand; its effective resolution is far too coarse.
-
-</div>
-
-**Counterpart:** GeoCLIP is trained on ground-level Flickr images and captures patterns visible from the *street*. Same recipe, different data → different embedding.
-
-<!--
-Key lesson from the paper: general-purpose embeddings are fundamentally constrained by the raw data they are based on.
--->
-
----
-section: learning
----
-
-# Explicit vs. Implicit: A Comparison
-
-<div class="compact-table">
-
-| | Explicit feature extraction | Implicit neural representation |
-|---|---|---|
-| **Input at inference** | Data at the location (image, time series) | Coordinates (+ time) only |
-| **Where knowledge lives** | In the input data | In the network weights |
-| **Resolution** | High, native resolution of the input | Low, smooth field |
-| **Coverage** | Where and when data exist | Continuous in space and time |
-| **Model size** | Large, compute-intensive | Small, lightweight |
-| **Usual interface** | Database of precomputed vectors | Model |
-| **Best for** | Retrieval, fine-grained prediction (land cover) | Conditioning, synthesis, large-scale prediction (air quality, disease) |
-| **Examples** | MOSAIKS, Clay, MMEarth, AlphaEarth, Tessera | SatCLIP, GeoCLIP, SINR, CSP, Climplicit |
-
-</div>
-
----
-section: learning
-layout: bonn-two-cols-header
----
-
-# Hybrid Approaches
-
-Combine high-resolution explicit features with low-resolution implicit context.
-
-::left::
-
-### Simple: concatenation
-
-$[\,\mathbf{emb}_{\text{explicit}} \,\|\, \mathbf{emb}_{\text{implicit}}\,]$ won the NeuCo-Bench challenge at the 2025 CVPR EarthVision workshop.
-
-### Advanced: retrieval augmentation
-
-**RANGE** uses implicit embeddings as queries to retrieve suitable high-resolution image features.
-
-::right::
-
-> Good results in practice, at the cost of more methodological complexity.
-
-<div class="blockquote2">
-
-**Forest example:** pixel embeddings say “there are trees here”; the location embedding says “this is the boreal zone”. Together they help separate, e.g., plantations from natural forest.
-
-</div>
-
----
-section: learning
----
-
-# Check: Which Embedding for Our Forest Map?
-
-| Option | Embedding |
-|---|---|
-| **A** | SatCLIP embeddings at each plot |
-| **B** | 10 m pixel embeddings from a precomputed explicit database (e.g., AlphaEarth) |
-| **C** | Both, concatenated |
-
-<v-click>
-
-> **B** is the minimum: forest cover is a fine-grained, visual task → explicit, high-resolution features. **C** can help when the classes depend on regional context. **A** alone is too coarse to draw forest edges.
-
-</v-click>
-
-<!--
-Next: what do we actually do with the vectors once we have them?
--->
-
-
----
-layout: bonn-section
-sectionColor: "#00457c"
-section: using
-sectionTitle: How to use?
----
-
-# How do we use Earth embeddings?
-
-<img class="bonn-section-image" src="./assets/earth-embeddings/fig3-a-direct-prediction.png" alt="Earth embeddings used as input to predictive models of forest cover and population density" />
-
-<div class="bonn-section-citation">
-Figure 3(a) from Klemmer et al. (2026), CC BY 4.0
-</div>
-
----
-section: using
----
-
-# Four Ways to Use Earth Embeddings
-
-<img src="./assets/earth-embeddings/fig3.png" class="w-full max-h-[300px] object-contain" alt="Figure 3: direct prediction, conditioning predictive models, data synthesis and simulation, geosemantic search and retrieval" />
-
-Because embeddings are lightweight, all of this works **without processing or analysing raw data**.
-
-<div class="slide-citation">
-Figure 3 from Klemmer et al. (2026), CC BY 4.0
-</div>
-
----
-section: using
-layout: bonn-two-cols-header
----
-
-# 1 · Direct Prediction
-
-::left::
-
-![Direct prediction of forest cover and population density from Earth embeddings](./assets/earth-embeddings/fig3-a-direct-prediction.png)
-
-<div class="slide-citation">
-Figure 3(a) from Klemmer et al. (2026), CC BY 4.0
-</div>
-
-::right::
-
-Use embeddings as the **input features** of a model for a spatially distributed outcome:
-
-$$
-\hat{y}(\text{loc}) = h_\psi\big(E(\text{loc})\big)
-$$
-
-- temperature, species presence, population density, **forest cover**
-- competitive with hand-crafted features (e.g., random forests for tree-species identification)
-- **cheap:** preprocessing is already done, a linear model, $k$-NN or random forest often suffices, and no raw-data archive has to be queried
-
-> One embedding product → many task-specific heads $h_\psi$.
-
-<!--
-Recall the generalization lecture: few parameters + a good representation → better generalization from few labels.
-With a few hundred plots, a deep CNN on raw Sentinel-2 would overfit; a random forest on 64-D embeddings trains in seconds on a laptop.
--->
-
----
-section: using
-layout: bonn-two-cols-header
-columns: "minmax(0, 1.1fr) minmax(0, 1fr)"
----
-
-# Direct Prediction in Practice: Elevation from AlphaEarth
-
-::left::
-
-![Four maps: reference elevation and heights inferred from AlphaEarth embeddings with ridge regression, a U-Net, and a U-Net++](./assets/tutorial/aef-elevation.png)
-
-::right::
-
-- Target: a **reference elevation model**
-- Inputs: only the 64-D **AlphaEarth embeddings** per pixel
-- Models: from **ridge regression** to U-Net / U-Net++
-
-Even ridge regression recovers much of the terrain; deeper decoders mainly sharpen the details.
-
-> Lesson: before training a deep model on raw data, try a **simple head on embeddings**.
-
-<div class="slide-citation">
-Hamoudzadeh et al. (2026), arXiv. Figure via the ISPRS 2026 tutorial.
-</div>
-
-<!--
-Ask students: which panel is the reference, and which is the linear model? What does the linear model miss?
--->
-
----
-section: using
-layout: bonn-two-cols-header
----
-
-# 2 · Geographic Conditioning
-
-::left::
-
-![A location embedding conditions an image classifier to recognise an arctic fox](./assets/earth-embeddings/fig3-b-conditioning.png)
-
-<div class="slide-citation">
-Figure 3(b) from Klemmer et al. (2026), CC BY 4.0
-</div>
-
-::right::
-
-Earth embeddings as **geographic priors**: an auxiliary input that gives a model context about *where* it is operating.
-
-- **Fine-grained classification:** white fox in a snowy photo, arctic fox or pale red fox? Location disambiguates.
-- **Domain transfer:** helps a segmentation model trained in the USA work in Somalia.
-- **Limited labels and domain shift:** extra context boosts performance when data are scarce.
-
----
-section: using
-layout: bonn-two-cols-header
----
-
-# How Conditioning Works
-
-::left::
-
-### As a prior (late fusion)
-
-Combine an image classifier with a location model, assuming image and location are conditionally independent given the class:
-
-$$
-p(y \mid \text{img}, \text{loc}) \;\propto\; p(y \mid \text{img})\; p(y \mid \text{loc})
-$$
-
-Mac Aodha et al. (2019): presence-only geographical priors for fine-grained classification.
-
-::right::
-
-### As a feature (early fusion)
-
-Concatenate or add the location embedding to intermediate image features:
-
-$$
-\hat{y} = h\big([\, f(\text{img}) \,\|\, E(\text{loc}) \,]\big)
-$$
-
-Location encoders are small and differentiable → they can be trained end-to-end with the main model.
-
-::bottom::
-
-<div class="blockquote2">
-
-**Forest example:** condition the pixel classifier on SatCLIP → a dark-green patch in the Amazon and one in Scandinavia get different priors on forest type.
-
-</div>
-
----
-section: using
----
-
-# Conditioning in Practice: Super-Resolution
-
-<img src="./assets/tutorial/satclip-superres.png" class="w-full max-h-[250px] object-contain" alt="Super-resolution network: a Sentinel-2 image is upsampled by a RRDB network whose features are modulated by a SatCLIP location embedding" />
-
-- A super-resolution network turns **Sentinel-2** into a sharper image.
-- The **SatCLIP embedding** of the image’s coordinates is injected into the network as extra context.
-- Knowing *where* the image is (desert town vs. temperate farmland) helps it hallucinate **plausible local detail**.
-
-<div class="slide-citation">
-Panangian &amp; Bittner (2025), “Can location embeddings enhance super-resolution of satellite imagery?” WACV. Figure via the ISPRS 2026 tutorial.
-</div>
-
----
-section: using
-layout: bonn-two-cols-header
----
-
-# 3 · Geosemantic Search and Retrieval
-
-::left::
-
-![An anchor location is used to retrieve similar locations in embedding space](./assets/earth-embeddings/fig3-d-retrieval.png)
-
-<div class="slide-citation">
-Figure 3(d) from Klemmer et al. (2026), CC BY 4.0
-</div>
-
-::right::
-
-A **“queryable Earth”**: embeddings as a lookup table for specific concepts.
-
-1. Take the embedding of an image containing a **solar farm**.
-2. Compute the similarity to all other embeddings.
-3. Return the locations with the highest scores.
-
-Embeddings aligned with text spaces allow **text queries**. Their small size makes **global search** feasible, which would be infeasible on raw imagery.
-
----
-section: using
-layout: bonn-two-cols-header
----
-
-# Search in Practice: “Where Else Looks Like This?”
-
-::left::
-
-### Query by example or by concept
-
-<div class="grid grid-cols-3 gap-2">
-
-![Satellite image of the Arizona desert](./assets/tutorial/desert-arizona.jpg)
-
-![Satellite image of the Sahara desert](./assets/tutorial/desert-sahara.jpg)
-
-![Satellite image of the Arabian desert](./assets/tutorial/desert-arabian.jpg)
-
-</div>
-
-Arizona, Sahara, and Arabian desert land close together, and close to the text embedding of **“desert”**.
-
-Matching is just vector similarity: **global results in seconds**, and a wall-to-wall similarity map from a single reference point.
-
-::right::
-
-<video src="./assets/tutorial/earth-search-demo.mp4" controls muted class="w-full rounded"></video>
-
-Natural-language search over Earth embeddings: “Find new solar panels in Texas”.
-
-<div class="slide-citation">
-Images and demo video (LGND, lgnd.ai) from the ISPRS 2026 tutorial “Towards Geospatial Embeddings”.
-</div>
-
----
-section: using
-layout: bonn-two-cols-header
----
-
-# 4 · Data Synthesis and Simulation
-
-::left::
-
-![A generative model synthesises an image at time t+1 from an image at time t and an Earth embedding](./assets/earth-embeddings/fig3-c-synthesis.png)
-
-Earth embeddings as the **conditioning signal of generative models**: image synthesis reflecting ground conditions (e.g., flooding), geography-aware super-resolution, building blocks for **simulators**, forecasting, and scenario generation.
-
-<div class="slide-citation">
-Figure 3(c) from Klemmer et al. (2026), CC BY 4.0
-</div>
-
-::right::
-
-![GeoSynth: a latent diffusion model with ControlNet branches, conditioned on text, OpenStreetMap and SatCLIP location embeddings](./assets/tutorial/geosynth.png)
-
-**GeoSynth:** a diffusion model conditioned on text, OpenStreetMap, and a **SatCLIP location embedding** generates context-aware satellite imagery.
-
-> Embedding-conditioned simulators of physical processes **do not exist yet**: the goal is to integrate observations *and* scientific knowledge.
-
-<div class="slide-citation">
-Sastry et al. (2024), “GeoSynth: Contextually-aware high-resolution satellite image synthesis,” CVPR EarthVision Workshop.
-</div>
-
----
-section: using
----
-
-# Embeddings as Data: Who Needs Which Expertise?
-
-<img src="./assets/tutorial/schindler-pipeline.png" class="w-full max-h-[215px] object-contain" alt="A frozen foundation model turns a geospatial raster database into an embedding raster database once; downstream tasks only need linear regression or k-NN on top" />
-
-- **Once, by deep-learning experts:** load remote-sensing data, run a frozen foundation model, store compressed embeddings $e[\lambda,\phi]$.
-- **Many times, by domain experts:** linear regression or $k$-NN on top of the embedding database.
-
-<div class="slide-citation">
-Figure from the ISPRS 2026 tutorial, inspired by Konrad Schindler’s talk on foundation models at the ESA Living Planet Symposium 2025.
-</div>
-
----
-section: using
-layout: bonn-two-cols-header
----
-
-# Interfaces: Embedding Models vs. Embedding Databases
-
-::left::
-
-![Embedding model versus embedding database](./assets/earth-embeddings/fig4-b-interfaces.png)
-
-<div class="slide-citation">
-Figure 4(b) from Klemmer et al. (2026), CC BY 4.0
-</div>
-
-::right::
-
-### Embedding model
-
-Ship code + weights. You run inference yourself (ideally on a GPU). SatCLIP, Climplicit, GeoCLIP, AnySat, MMEarth, Galileo, MOSAIKS.
-
-### Embedding database
-
-Ship precomputed vectors at set locations. You query by location, as files or via Google Earth Engine. AlphaEarth, Tessera, Major TOM, MOSAIKS.
-
-> A location encoder is both: the model *is* the database.
-
----
-section: using
----
-
-# Model or Database? Trade-offs
-
-| | Embedding model | Embedding database |
-|---|---|---|
-| **User needs** | Deep-learning know-how, data pipeline, GPU | Only a location query |
-| **Flexibility** | Embed any self-compiled dataset; query any new point | Fixed locations, times, resolution |
-| **Inspect / adapt** | Grad-CAM, fine-tuning → often higher accuracy | Cannot run, alter, or inspect the model |
-| **Cost carried by** | The user (compute) | The producer (storage, bandwidth) |
-| **Typical for** | Small implicit location encoders | Large explicit models, expensive to run |
-
-> Databases open Earth embeddings to a **broad user base** beyond machine-learning experts, at the price of being static.
-
----
-section: using
-layout: bonn-two-cols-header
-columns: "minmax(0, .8fr) minmax(0, 1.2fr)"
----
-
-# Worked Workflow: From Sparse Labels to a Map
-
-::left::
-
-1. **Labels:** ~500 field plots (lon, lat, forest ∈ {0, 1}).
-2. **Look up** the embedding at every plot.
-3. **Train** a small classifier $h_\psi$ on (embedding, label).
-4. **Validate** with *spatial* cross-validation (blocks, not random splits).
-5. **Predict** on the embedding of every pixel → wall-to-wall map.
-6. **Inspect** errors: where does the map fail, and why?
-
-::right::
-
-```python
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.model_selection import GroupKFold, cross_val_score
-
-X = lookup_embeddings(plots)          # (500, 64)
-y = plots["forest"]
-blocks = spatial_blocks(plots, size_km=50)
-
-clf = RandomForestClassifier(n_estimators=300)
-print(cross_val_score(clf, X, y, groups=blocks,
-                      cv=GroupKFold(5)).mean())
-
-clf.fit(X, y)
-forest_map = clf.predict_proba(lookup_embeddings(grid))[:, 1]
-```
-
-`lookup_embeddings` and `spatial_blocks` are placeholders. **Demo 1** of the ISPRS 2026 tutorial runs this workflow end to end on free Colab: SatCLIP for biomes, AlphaEarth for crop types, leave-one-continent-out transfer.
 
 <style>
-.slidev-code { font-size: .58rem !important; line-height: 1.4 !important; }
+.arch-table { display: grid; grid-template-columns: 92px 1.15fr 1fr 1fr; font-size: .74rem; line-height: 1.3; color: #263c4f; }
+.arch-table > div { padding: 3px 8px; border-bottom: 1px solid #dbe5ee; }
+.arch-table .th { font-size: .66rem; font-weight: 700; color: #52697d; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1.5px solid #9aaaba; }
+.arch-table .arch { font-weight: 800; border-radius: 6px; margin: 2px 0; }
+.arch-table .arch.cnn { background: #fff6e0; color: #a97800; }
+.arch-table .arch.rnn { background: #ffead8; color: #9b4200; }
+.arch-table .arch.vit { background: #fbe6e6; color: #b3302f; }
 </style>
 
----
-section: using
----
-
-# Which Embedding Should I Use?
-
-| If you… | then… |
-|---|---|
-| want **a value per location** | direct prediction |
-| want to **improve an existing model** | conditioning |
-| want **a set of places** | retrieval |
-| want **new data or scenarios** | synthesis |
-| need **fine detail or search** | explicit (AlphaEarth, Clay): higher resolution localises features |
-| need **any-point queries** | implicit (SatCLIP, SINR): interpolates to places without data |
-| have **no GPU or ML pipeline** | an embeddings-as-data product you can download and query |
-| depend on **specific sensors** | check the modalities: optical-only vs. multimodal |
-
-> Always ask: **was the phenomenon I care about visible in the data the embedding was built from?**
-
----
-section: using
----
-
-# Exercise: Pick the Use Mode
-
-In pairs (3 min): for each task, choose **prediction, conditioning, retrieval, or synthesis**, and **explicit or implicit** embeddings.
-
-1. Find all open-pit mines in a continent, starting from one example.
-2. Improve a bird-sound classifier that knows where each recording was made.
-3. Map average air quality at 1 km for a country from 200 sensors.
-4. Generate a plausible post-flood image of a town for an emergency drill.
-
-<v-click>
-
-| Task | Use mode | Embedding |
-|---|---|---|
-| 1 | Retrieval | Explicit (fine-grained, visual objects) |
-| 2 | Conditioning | Implicit (location prior, e.g., SINR / SatCLIP) |
-| 3 | Direct prediction | Implicit or hybrid (smooth, large-scale field) |
-| 4 | Synthesis | Explicit image + implicit conditioning |
-
-</v-click>
-
 <!--
-Answers follow the paper's guidance on which embedding families suit which tasks. Several answers are defensible; ask students to justify.
+Headline: each architecture builds in an assumption about the structure of the data.
+Data has structure: images are grids with local correlations and patterns that can appear anywhere (which justifies sharing weights across positions); sequences are ordered, mostly smooth signals with specific events that may be far apart in time.
+The table:
+CNN: locality (small kernels) and weight sharing (the same filter everywhere) give translation equivariance (pooling adds approximate invariance) and a hierarchy of features; but context only grows slowly with depth (receptive field slide).
+RNN: the past is summarized in a fixed-size state that is updated step by step, which builds in order, memory and causality; but the state is a bottleneck and processing is sequential (BLEU plot).
+Transformer: any token may relate to any other, and which relations matter is learned from data; this gives global context and works for any modality that can be tokenized (words, patches, dates); but it needs much data, and order has to be added with positional encodings.
+The trade-off: An inductive bias is a prior: it helps when data is scarce and limits when data is plentiful. Dosovitskiy et al. (2020): pre-trained on ImageNet (1.3M images), ResNets outperform Vision Transformers; with ImageNet-21k (14M) they are on par; with JFT-300M (300M) the ViT is better. The plot is schematic. Link to Lecture 5: inductive biases select among interpolating solutions; scaling laws.
 -->
-
 
 ---
 layout: bonn-section
-sectionColor: "#00457c"
-section: evaluating
-sectionTitle: Evaluate & improve
+sectionColor: "#2e7d4f"
+section: ssl-motivation
+sectionTitle: Why Self-Supervision?
+navColor: "#2e7d4f"
 ---
 
-# How do we evaluate and improve them?
+# Supervised and Self-Supervised Learning
 
-<img class="bonn-section-image bonn-section-image-sm" src="./assets/earth-embeddings/fig2-d-interpolation.png" alt="Interpolating Earth embeddings to unseen locations" />
-
-<div class="bonn-section-citation">
-Figure 2(d) from Klemmer et al. (2026), CC BY 4.0
-</div>
-
----
-section: evaluating
-layout: bonn-two-cols-header
----
-
-# Constrained by the Raw Data
-
-“General-purpose” Earth embeddings are not tailored to any task, yet they are **fundamentally constrained by the data they are based on**.
-
-::left::
-
-### SatCLIP · multispectral satellite imagery
-
-- ✓ climate zones, forest coverage
-- ✗ ocean currents
-
-::right::
-
-### GeoCLIP · ground-level Flickr photos
-
-- ✓ patterns visible from the street
-- ✗ places where nobody takes photos
-
-::bottom::
-
-<div class="blockquote2">
-
-**Forest example:** understorey, forest age, or species mix under a closed canopy are hard to see from above. An embedding cannot encode what its inputs never observed.
-
-</div>
-
----
-section: evaluating
-layout: bonn-two-cols-header
----
-
-# Spatial and Temporal Generalization
-
-::left::
-
-Today’s GeoAI benchmarks are mostly **image** benchmarks. Earth embeddings need benchmarks where **location and time are the inputs**:
-
-- spatial **interpolation vs. extrapolation**
-- performance under different degrees of **spatial bias in the labels**
-- performance across **spatiotemporal scales**
-- interactions between processes (e.g., climate change ↔ migration)
-- utility for search and retrieval
-
-First steps: TorchSpatial, NeuCo-Bench, GeoT.
-
-::right::
-
-<svg viewBox="0 0 280 170" class="w-full h-[170px]">
-<rect x="5" y="5" width="270" height="160" rx="8" fill="#f9fafb" stroke="#ddd"/>
-<g fill="#00457c"><circle cx="40" cy="40" r="4"/><circle cx="60" cy="70" r="4"/><circle cx="80" cy="45" r="4"/><circle cx="55" cy="105" r="4"/><circle cx="95" cy="90" r="4"/><circle cx="110" cy="60" r="4"/></g>
-<circle cx="75" cy="75" r="6" fill="none" stroke="#16a34a" stroke-width="2.5"/>
-<text x="40" y="140" font-size="11" fill="#16a34a">interpolation</text>
-<circle cx="225" cy="110" r="6" fill="none" stroke="#dc2626" stroke-width="2.5"/>
-<text x="180" y="140" font-size="11" fill="#dc2626">extrapolation</text>
-</svg>
-
-*Random train/test splits measure only interpolation (generalization lecture).*
-
-<div class="blockquote2">
-
-**Forest example:** plots cluster near roads. Does the map hold in the roadless interior? Demo 1 of the tutorial tests exactly this with a leave-one-continent-out split.
-
-</div>
-
----
-section: evaluating
-layout: bonn-two-cols-header
----
-
-# Effective Resolution
-
-::left::
-
-SatCLIP can be queried at **infinitesimal** resolution, but its **effective** resolution is coarse, limited by
-
-- the **capacity** of the location encoder,
-- the **smoothness** enforced by the location–image matching objective.
-
-> Query resolution ≠ information resolution.
-
-::right::
-
-- **Regional encoders:** train on an area of interest, e.g., a SatCLIP-style encoder for Spain only.
-- **Explicit embeddings** are bound by input availability: NAIP + Clay for log-yard mapping works only in the US and for specific years.
-- Expect more **use-case-specialised products** for specific areas, periods, and resolutions.
-
----
-section: evaluating
-layout: bonn-two-cols-header
----
-
-# Modality and Sampling Biases
-
-::left::
-
-Current models use the **same number of parameters everywhere** in space and time. But information density is not uniform:
-
-- a satellite tile over New York City carries far more information than one over the Pacific → global models **over-smooth heterogeneous regions**
-- modalities matter differently by place and season: **radar** in cloudy areas or in arctic winter darkness
-
-Ideas: adaptive coordinate networks (ACORN), varying capacity by location.
-
-::right::
-
-### Data curation and scaling
-
-Does the spatial distribution of pretraining data matter? What is the marginal value of one more location, time step, or sensor? Should heterogeneous areas be **over-represented** or reweighted?
-
-<div class="blockquote2">
-
-**Forest example:** a tropical forest country under persistent clouds; optical-only embeddings are weakest exactly where deforestation is highest.
-
-</div>
-
----
-section: evaluating
-layout: bonn-two-cols-header
----
-
-# Interpretability
-
-::left::
-
-We usually do not know **which part of an embedding** represents a given ground condition (a tree, a building), or whether it captures that condition at all.
-
-- limits use for understanding drivers of variation (seasonal vs. geographic distance)
-- complicates **high-stakes decision making**
-- which **input modality** contributed to which part of the embedding?
-
-::right::
-
-**Models** can be probed (Grad-CAM, ablations). **Databases** cannot: the vectors are all you get.
-
-> Interpretability also needs **data provenance** and reporting standards.
-
-<div class="blockquote2">
-
-**Forest example:** a forest map from embeddings is accurate on test plots, but can we tell a ministry *why* a pixel is classified as forest?
-
-</div>
-
----
-section: evaluating
----
-
-# The Hidden Cost Is Storage, Not Compute
-
-| | Estimate |
-|---|---|
-| **Compute** | One V100 GPU, ~7 days: U-Net (EfficientNet-B7) over all land on Earth at 4.7 m (≈900,000 km²/h) → **~US$514** |
-| **Data volume** | 108 TB uncompressed PlanetScope input → **432 TB** of 64-D embeddings (1 byte per dimension) |
-| **Storage** | 432 TB in “hot” cloud storage: ~US$8,000/month → **~US$100,000/year** (Sept. 2025 prices) |
-| **AlphaEarth-like** | Multiyear 100 m database: ~475 TB for five time steps → ~US$9,500/month |
-| **Carbon** | ~50 kWh GPU / ~150 kWh facility → 10 kg (low-carbon grid) to 75 kg (world average) to >100 kg CO₂e, once; storage keeps drawing power |
-
-> **Storage and delivery**, not inference, dominate cost and sustainability → compression, caching, dynamic delivery, or **compute as a substitute for storage** (on-demand generation).
+<div class="self-center px-16 text-[1.15rem] leading-snug italic text-[#2e7d4f]">How can we learn from the data itself?</div>
 
 <!--
-Rough estimates from the paper, section "The Computational and Environmental Costs of Earth Embeddings". This explains why precomputed embeddings remain rare outside large corporations and space agencies.
+Learning objectives, separate from architecture. A CNN or transformer can be trained supervised, by reconstruction, contrastively or by self-distillation.
+Structure (28 slides, ~40–45 min): motivation (1–5) · Reconstruct (6–10) · Relate (11–16) · Discover (17–23) · Transfer (24–27) · Summary (28).
+Takeaway: the learning signal can be constructed from the data itself – exploiting structure in data. Multimodal learning (CLIP) and foundation models lead into Block III.
 -->
 
 ---
-section: evaluating
 layout: bonn-two-cols-header
+columns: "minmax(0, 1.45fr) minmax(0, 1fr)"
+section: ssl-motivation
 ---
 
-# Openness: Weights, Code, Data, Process
+# Recap: How do neural networks learn?
+
+## Prediction, loss, gradient: the label tells the network what to learn.
 
 ::left::
 
-The Marin foundation’s trichotomy of openness:
-
-| Level | Released |
-|---|---|
-| **Open weight** | weights, but no code or data |
-| **Open source** | weights, code, and data |
-| **Open process** | + process details and participation |
+<SupervisedLoop />
 
 ::right::
 
-- Most Earth embedding releases are **open weight** or **open source**.
-- **Major TOM** is uniquely open process, with a public standard and path to contributing.
-- MOSAIKS, Tessera, Clay, Presto release **both** model and embeddings.
-- **AlphaEarth** is more restrictive: **open output** (embeddings) but no model.
+<div class="text-[.95rem] leading-relaxed mt-4">
 
-> The authors’ position: sufficiently open sharing is a **prerequisite** for community-driven progress.
+$$\mathcal L = \operatorname{CE}\big(f_\theta(\mathbf x),\, y\big)$$
 
----
-section: evaluating
-layout: bonn-two-cols-header
----
+The label $y$ comes **from a human**.
 
-# Earth Embedding Cards
+Hidden representations are only a side effect of fitting $y$.
 
-::left::
-
-A reporting standard drawing on **datasheets for datasets** and **model cards**, because embeddings are both data and model output.
-
-> Releases should include exact recipes: code, configurations, hashes, container images, seeds, and evaluation suites.
-
-See the “Earth Embedding Card Template” in the paper.
-
-::right::
-
-1. **Who** made them? Authors, maintainers, funders, citation.
-2. **How accessed?** Model, dataset, or both public? Licence?
-3. **How generated?** Spatiotemporal resolution; data modalities and licences; explicit or implicit?
-4. **Intended use?** Designed-for tasks; tasks they should *not* be used for; tasks needing extra validation.
-5. **Space and time:** how encoded; smoothness and other assumptions.
-6. **Costs:** compute, storage, who pays, estimated carbon emissions.
-
----
-section: evaluating
----
-
-# The Research Agenda: Three Calls to Action
-
-| | Call to action |
-|---|---|
-| **Applications** | Better **benchmarks**; **interpretability**; products for specific areas, resolutions, and periods; learning **planetary processes** (a step toward digital twins) |
-| **Methods** | **Model capacity** (location encoders are small; borrow from transformers); **spatiotemporal encodings** that adapt to heterogeneity; data curation and **scaling**; geo-specific **objectives** (spatial autocorrelation, temporal dynamics) |
-| **Community** | **Interdisciplinarity**; traceable, affordable **infrastructure**; shared **standards and interfaces**; **reporting** with embedding cards |
-
-> Domain scientists (ecology, geology, oceanography, atmospheric science) and practitioners are needed to tell developers what the embeddings must deliver.
+</div>
 
 <!--
-Merges the paper's three "Call to Action" boxes and the tutorial's "Challenges & opportunities ahead" slide.
+Reuse the familiar training diagram from Lecture 4 and Lab 4 rather than introducing new notation.
+Bridge from Lecture 6: there we changed the architecture while keeping the learning objective fixed. Today we change the learning objective, while potentially keeping the architecture fixed.
+Lecture 6: exploit structure in the architecture (inductive biases). Lecture 7: exploit structure in the objective (supervision signals).
+Set up the question: everything here hinges on y. Where does y come from?
+-->
+
+---
+section: ssl-motivation
+---
+
+# The bottleneck of supervised learning
+
+## Data is abundant, labels are scarce.
+
+<div class="grid grid-cols-[1.25fr_1fr] gap-6 mt-3 items-center">
+<DataVsLabels />
+<div class="flex flex-col gap-3 text-[.85rem]">
+<div class="p-3 rounded-lg border border-slate-200 bg-slate-50">
+
+**Data: cheap**
+- Sentinel-2 revisits every few days
+- Petabytes of unlabeled imagery
+
+</div>
+<div class="p-3 rounded-lg border border-[#b0413e]/40 bg-[#f8e5e4]/50">
+
+**Labels: expensive**
+- Experts, field campaigns, crowd work
+- A new task needs new labels
+
+</div>
+</div>
+</div>
+
+<!--
+Particularly relevant in Earth observation: acquiring another satellite image is relatively easy compared with acquiring a reliable land-cover map, crop-type annotation or biodiversity observation.
+Visual: 50 Sentinel-2 patches, only 3 with a label (illustrative ratio; in practice the gap is many orders of magnitude).
+-->
+
+---
+section: ssl-motivation
+---
+
+# ImageNet: The effort behind the labels
+
+## Millions of images, thousands of categories, verified by humans.
+
+<div class="grid grid-cols-[1fr_1.1fr] gap-6 mt-4 text-[.92rem] items-center">
+<div>
+
+- **2009:** 3.2 M images in 5,247 categories, **verified by humans** (Mechanical Turk)
+- Later ~14 M images; challenge subset: 1.28 M images, 1,000 classes
+- **2012:** AlexNet wins – supervised ImageNet pre-training becomes the default
+- Repeat this for every sensor, region and task in EO?
+
+</div>
+<div>
+<ImageNetErrors />
+<div class="mt-1 text-[0.6rem] text-gray-500">Deng et al. (2009), CVPR · Russakovsky et al. (2015), IJCV (ILSVRC results, human estimate)</div>
+</div>
+</div>
+
+<!--
+Reference: Deng, J., Dong, W., Socher, R., Li, L.-J., Li, K. & Fei-Fei, L. (2009). ImageNet: A large-scale hierarchical image database. CVPR. (3.2 M images, 5,247 synsets in the CVPR 2009 paper.)
+The success of deep learning was built on an enormous labelling effort that is hard to repeat for every domain.
+Chart: ILSVRC top-5 error of the winning entries: 2010 28.2 %, 2011 25.8 %, 2012 16.4 % (AlexNet, first CNN winner), 2013 11.7 %, 2014 6.7 % (GoogLeNet), 2015 3.6 % (ResNet); human estimate about 5.1 % (Russakovsky et al. 2015).
+-->
+
+---
+layout: bonn-two-cols-header
+columns: "minmax(0, 1.3fr) minmax(0, 1fr)"
+section: ssl-motivation
+---
+
+# Can data supervise its own learning?
+
+## Self-supervised learning: construct the training signal from the data itself.
+
+::left::
+
+<SupervisedLoop :label="false" />
+
+::right::
+
+<div class="mt-4 text-[1.15rem] leading-snug italic text-[#00457c]">
+
+We have plenty of data. Why should learning be limited by our ability to label it?
+
+</div>
+
+<div v-click class="mt-6 text-[.9rem]">
+
+**Pretext task:** a task whose targets are derived automatically from unlabeled data.
+
+The pretext task is not the goal – the learned **representation** is.
+
+</div>
+
+<!--
+End the introduction with this single question. Then reveal the idea of a pretext task.
+Central idea of this lecture. Recurring theme: exploiting structure in data – the same theme as the inductive biases in Lecture 6, now on the level of the learning objective.
+-->
+
+---
+section: ssl-motivation
+---
+
+# Three families of self-supervised learning
+
+## They differ in where the learning signal comes from, not in architecture.
+
+<div class="mt-3">
+<SslOverview />
+</div>
+
+<!--
+Roadmap of the lecture: three intuitive verbs – Reconstruct, Relate, Discover – are more memorable than a succession of paper names; each is a fundamentally different way of obtaining supervision from data.
+The three families are a didactic taxonomy, not a strict scientific classification: modern methods such as DINOv2 combine ideas from several families.
+Cards link to the first slide of each family.
+-->
+
+---
+layout: bonn-section
+sectionColor: "#2e7d4f"
+section: reconstruct
+sectionTitle: Reconstruct
+navColor: "#2e7d4f"
+---
+
+# <span class="block text-[1.05rem] font-semibold opacity-75 mb-3">Self-Supervised Learning</span>Reconstruct
+
+<div class="self-center px-16 text-[1.15rem] leading-snug italic" style="color: #2e7d4f">Predict missing information – autoencoders, BERT, MAE</div>
+
+---
+section: reconstruct
+---
+
+# Autoencoders: Learning through compression
+
+## Encode into a small latent code, decode back – the bottleneck forces a summary.
+
+<div class="grid grid-cols-[1.6fr_1fr] gap-6 items-center mt-2">
+<AutoencoderDiagram />
+<div class="text-[.95rem]">
+
+$$\mathcal L = \lVert \mathbf x - g_\phi(f_\theta(\mathbf x)) \rVert^2$$
+
+The input is its own target: no label needed.
+
+$\dim \mathbf z \ll \dim \mathbf x$: the code must keep what matters most.
+
+</div>
+</div>
+
+<!--
+Most intuitive starting point: students already understand regression losses and dimensionality reduction.
+Reference: Hinton, G. E. & Salakhutdinov, R. R. (2006). Reducing the dimensionality of data with neural networks. Science.
+Demo idea: MNIST autoencoder with a 2-D latent space, coloured by the (unused) digit label.
+-->
+
+---
+clicks: 2
+section: reconstruct
+---
+
+# PCA is a linear autoencoder
+
+## Per pixel: 13 Sentinel-2 bands → $k$ components → 13 bands.
+
+<PcaSentinelAutoencoder class="mt-1 max-h-[300px]" />
+
+<div class="text-[.9rem] -mt-1">
+
+Encoder $\mathbf z = W^\top(\mathbf x - \boldsymbol\mu)$, decoder $\hat{\mathbf x} = W\mathbf z + \boldsymbol\mu$: one linear layer each ($W$ = top-$k$ eigenvectors). Correlated bands → few components suffice.
+
+</div>
+
+<!--
+Bridge from Lecture 3 (PCA) to autoencoders: the principal component transform (PCT) is the encoder, the inverse PCT the decoder, the principal components are the bottleneck z.
+Clicks: k = 2 (93 % explained variance), k = 3 (96 %), k = 6 (99 %). Ask students what is lost at k = 2: fine colour differences (red roofs, water), which carry little variance.
+PCA finds W in closed form (eigendecomposition); an autoencoder learns it by gradient descent on the reconstruction loss – and can add nonlinearities (next slide).
+-->
+
+---
+clicks: 1
+section: reconstruct
+---
+
+# Autoencoder neural networks
+
+## Encoder and decoder become learned, nonlinear networks.
+
+<MlpSentinelAutoencoder class="mt-1 max-h-[210px]" />
+
+<div v-click class="mt-1 text-[.72rem] leading-tight">
+
+| | PCA | Neural autoencoder |
+|---|---|---|
+| Encoder / decoder | $W^\top(\mathbf x-\boldsymbol\mu)$ / $W\mathbf z+\boldsymbol\mu$ — linear | $f_\theta$ / $g_\phi$ — layers with nonlinearities (ReLU) |
+| How it is fitted | closed form (eigenvectors of band covariance) | gradient descent on $\lVert \mathbf x - g_\phi(f_\theta(\mathbf x)) \rVert^2$ |
+| Code $\mathbf z$ | orthogonal, ordered by explained variance | unordered, entangled – but can follow curved structure |
+
+</div>
+
+<!--
+Direct continuation of the PCA slide: keep the per-pixel 13-band setting and k = 3, swap PCT / inverse PCT for small MLPs (13 → hidden → 3 → hidden → 13).
+The right image is the target, not a reconstruction: the input is its own label.
+With linear activations and squared loss the optimum spans the same subspace as PCA (Baldi & Hornik 1989, Neural networks and principal component analysis); the nonlinearities are what make the autoencoder more expressive.
+Per pixel only: spatial context needs convolutional encoders (CNN autoencoders, later MAE).
+Click: comparison table PCA vs. neural autoencoder.
+-->
+
+---
+section: reconstruct
+---
+
+# Demo: an autoencoder on MNIST
+
+## A 3-D code organizes the digits without seeing a single label.
+
+<MnistAutoencoderDemo class="mt-1" />
+
+<!--
+Live demo, trained in the browser (TensorFlow.js): 3000 MNIST digits, encoder 784 → 256 → 64 → 3, decoder 3 → 64 → 256 → 784, binary cross-entropy, Adam.
+Start: random weights – the digits form one mixed blob, reconstructions are grey noise.
+Press train: within a few epochs the digits spread out and form clusters by class, although the labels are only used for the colours. Reconstructions sharpen, the loss drops.
+Then draw a digit on the left: it is preprocessed like MNIST, encoded (yellow star) and reconstructed. Try ambiguous digits (4 vs 9, 3 vs 5) – they land between the clusters.
+"random weights" resets to the same initialisation; drawing also works mid-training.
+The 3-D code is the bottleneck itself – no t-SNE in between (it rotates slowly; drag to rotate). Cf. Hinton & Salakhutdinov (2006), Fig. 3. A 2-D code also works but separates the digits less well (5-NN label agreement 74 % vs. 82 % after 40 epochs).
+-->
+
+---
+layout: bonn-two-cols-header
+columns: "minmax(0, 1fr) minmax(0, 1fr)"
+section: reconstruct
+---
+
+# What if we hide parts of the input?
+
+## Hidden parts must be inferred from the rest of the data.
+
+::left::
+
+<AutoencoderDiagram />
+<AutoencoderDiagram masked class="mt-2" />
+
+::right::
+
+<div class="text-[.85rem]">
+
+| Method | Core idea |
+|---|---|
+| Classical autoencoder | Compress and reconstruct the input |
+| Denoising autoencoder | Recover the original from a corrupted input |
+| BERT (2018) | Predict missing words from their context |
+| MAE (2022) | Predict missing image patches |
+| SatMAE (2022) | Exploit spatial, temporal and spectral structure in satellite data |
+
+</div>
+
+<!--
+The main transition: from compression as a constraint to missing information as a learning signal.
+With masking, no bottleneck is needed: the identity function cannot fill in what it does not see.
+References: Vincent, P. et al. (2008). Denoising autoencoders. ICML. · Cong, Y. et al. (2022). SatMAE. NeurIPS.
+-->
+
+---
+section: reconstruct
+---
+
+# Masked language modeling and BERT
+
+## Hide part of the input, predict it from the context: the same task in every modality.
+
+<MaskedPrediction class="mt-4" />
+
+<div class="mt-4 grid grid-cols-2 gap-6 text-[.9rem]">
+<div>
+
+- **BERT:** mask ~15 % of the tokens, predict them from **both sides**
+- To fill the gap, the model must learn language and the world
+
+</div>
+<div>
+
+- Transformer encoder (Lecture 6)
+- Related: next-token prediction (GPT, Lecture 5)
+
+</div>
+</div>
+
+<!--
+Reference: Devlin, J. et al. (2019). BERT: Pre-training of deep bidirectional transformers for language understanding. NAACL.
+Visual: the same pretext task in three modalities: a masked word (BERT), a masked image patch (MAE), masked observations in an NDVI time series (as in self-supervised SITS models). The [CLS]-free bidirectional context is what distinguishes BERT from GPT-style next-token prediction.
+-->
+
+---
+section: reconstruct
+---
+
+# Masked image modeling and MAE
+
+## Mask 75 % of the patches; the encoder sees only the rest, a light decoder fills in.
+
+<div class="grid grid-cols-[1.35fr_1fr] gap-5 mt-2 items-center">
+<img src="./assets/ssl/mae-architecture.svg" class="w-full" alt="MAE architecture: masked patches, encoder on visible patches only, decoder reconstructs the image" />
+<div class="text-[.85rem]">
+
+- Images are redundant: a **high masking ratio** makes the task hard
+- Encoder processes only ~25 % of the patches → efficient
+- Loss only on the masked patches
+
+</div>
+</div>
+
+<div class="grid grid-cols-3 gap-3 mt-3">
+<img src="./assets/ssl/mae-sample-1.jpg" class="w-full rounded" alt="MAE example: masked, reconstruction, original" />
+<img src="./assets/ssl/mae-sample-2.jpg" class="w-full rounded" alt="MAE example: masked, reconstruction, original" />
+<img src="./assets/ssl/mae-sample-3.jpg" class="w-full rounded" alt="MAE example: masked, reconstruction, original" />
+</div>
+<div class="flex justify-between text-[0.6rem] text-gray-500 mt-1">
+<span>each: masked (80 %) · reconstruction · original</span>
+<span>He et al. (2022), Masked Autoencoders Are Scalable Vision Learners, CVPR, Figs. 1–2 (arXiv:2111.06377, CC BY 4.0)</span>
+</div>
+
+<!--
+Reference: He, K. et al. (2022). Masked autoencoders are scalable vision learners. CVPR.
+Geospatial variant: SatMAE adapts MAE to multispectral and temporal satellite data.
+Figures from the MAE paper (CC BY 4.0): Fig. 1 architecture, Fig. 2 examples on ImageNet validation images with 80 % masking (left: masked input, middle: reconstruction, right: original).
+-->
+
+---
+layout: bonn-section
+sectionColor: "#2e7d4f"
+section: relate
+sectionTitle: Relate
+navColor: "#2e7d4f"
+---
+
+# <span class="block text-[1.05rem] font-semibold opacity-75 mb-3">Self-Supervised Learning</span>Relate
+
+<div class="self-center px-16 text-[1.15rem] leading-snug italic" style="color: #2e7d4f">Learn relationships between samples – triplets, SimCLR, MoCo, CLIP</div>
+
+---
+section: relate
+---
+
+# Learning relationships between samples
+
+## No reconstruction: learn the geometry of the representation space directly.
+
+<div class="grid grid-cols-[1.35fr_1fr] gap-6 mt-4">
+<div class="text-[.85rem]">
+
+| Method | Source of the pairs |
+|---|---|
+| Spatial triplets (Tile2Vec) | Nearby vs. distant locations |
+| SimCLR (2020) | Two augmented views of the same image |
+| MoCo (2020) | Augmented views, momentum encoder, queue of negatives |
+| CLIP (2021) | Corresponding images and text descriptions |
+| SatCLIP (2024) | Corresponding locations and satellite images |
+
+</div>
+<div class="text-[.9rem]">
+
+**Progression:** from similarity within one modality to **alignment across modalities**.
+
+<div class="mt-4 p-3 rounded-lg bg-slate-50 border border-slate-200 text-[.82rem]">
+
+**Nuance:** triplets are self-supervised only if built without labels. CLIP uses naturally occurring image–text pairs.
+
+</div>
+</div>
+</div>
+
+<!--
+The objective changes fundamentally. Positive pairs should be close, negative pairs far apart.
+Geospatial intuition (Tobler's first law): nearby locations tend to be similar – a free source of positive pairs.
+-->
+
+---
+section: relate
+---
+
+# Triplet loss
+
+## The anchor must be closer to the positive than to the negative – by at least a margin $m$.
+
+<TripletSpace />
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Schroff et al. (2015), FaceNet, CVPR · Jean et al. (2019), Tile2Vec, AAAI · contains modified Copernicus Sentinel data (2025)</div>
+
+<!--
+Start with the triplet loss because its geometric interpretation is much easier to understand than InfoNCE.
+The three images are 1 km Sentinel-2 tiles of Bonn (same scene as the next demo): anchor in the city centre, positive = the adjacent tile (very nearby), negative = Venusberg forest, 3 km away. Nearby = positive, distant = negative is exactly the Tile2Vec idea (Tobler's first law).
+Interactive: let students drag the images until the loss is zero. The green dotted circle has radius d(a,p); the red dotted circle radius d(a,p) + m. The shaded ring is the margin: the negative must lie outside the red circle. Increase m with the slider – the ring grows and the loss becomes positive again; m = 0 would allow the negative to sit right next to the positive.
+Origin: face verification (FaceNet, Schroff et al., CVPR 2015). Tile2Vec (Jean et al., AAAI 2019) builds the triplets from geography, so no labels are needed.
+-->
+
+---
+section: relate
+---
+
+# Demo: Tile2Vec on Sentinel-2 tiles of Bonn
+
+## Geography gives the pairs: adjacent tiles are positives, distant tiles negatives.
+
+<div class="text-[.8rem] -mt-2 mb-1 h-[26px]">
+
+**Tile2Vec:** $\mathcal L = \max\big(0,\, d(\mathbf z_a, \mathbf z_p) - d(\mathbf z_a, \mathbf z_n) + m\big)$ · one positive, one negative per triplet
+
+</div>
+
+<Tile2VecSimclrDemo mode="triplet" />
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Jean et al. (2019), Tile2Vec: Unsupervised Representation Learning for Spatially Distributed Data, AAAI · contains modified Copernicus Sentinel data (2025)</div>
+
+<!--
+Live demo, trained in the browser: a Sentinel-2 scene of Bonn (6 × 6 km, 10 m) cut into 6 × 6 tiles of 1 km. Every training step uses all 36 tiles at once (full batch), so the tiles move smoothly; the highlighted example only shows one anchor. A small encoder maps every tile to a point in 2-D; the plane shows the tiles at their embedding. No labels anywhere. Landmarks (yellow) only help to read the plane.
+Tile2Vec (Jean et al., AAAI 2019): every tile is an anchor; its adjacent tiles are positives, tiles at least 3 tiles away are negatives. The supervision is geography (Tobler: nearby things are similar). Press train: the tiles arrange themselves roughly like the map.
+Limitation to set up SimCLR: Tile2Vec also pulls neighbours with different content together (a riverbank tile next to a city tile), and each triplet compares against only one negative.
+-->
+
+---
+section: relate
+---
+
+# SimCLR and data augmentation
+
+## Two augmentations of one image are a positive pair; the rest of the batch are negatives.
+
+<SimclrDiagram class="mt-3" />
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Framework after Chen et al. (2020), A Simple Framework for Contrastive Learning of Visual Representations, ICML, Fig. 2 · redrawn with a Sentinel-2 patch</div>
+
+<!--
+Reference: Chen, T. et al. (2020). A simple framework for contrastive learning of visual representations. ICML.
+Geospatial variant: SeCo (Mañas et al., 2021) uses the same location at different seasons as positives.
+Augmentation gallery: crops, flips/90° rotations and blur are usually harmless for satellite images (no canonical orientation). Colour jitter and grayscale change or remove the spectral signal that often carries the class information (e.g. vegetation in the near infrared) – augmentations are an inductive bias and must fit the data.
+-->
+
+---
+section: relate
+---
+
+# SimCLR loss = classification over the batch
+
+<SimclrLossMatrix>
+<div class="text-[.7rem] -mt-3 -mb-1">
+
+$$
+\ell_{i,j} = -\log \frac{\overbrace{\exp\big(\mathrm{sim}(\mathbf z_i, \mathbf z_j)/\tau\big)}^{\text{logit of the correct class (partner } j)}}{\underbrace{\textstyle\sum_{k \neq i} \exp\big(\mathrm{sim}(\mathbf z_i, \mathbf z_k)/\tau\big)}_{\text{all other views in the batch = all classes}}}
+$$
+
+</div>
+<div class="text-[.8rem] text-slate-600 -mt-1 mb-2">= cross-entropy with a softmax over the 2N − 1 other views</div>
+</SimclrLossMatrix>
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Chen et al. (2020), A Simple Framework for Contrastive Learning of Visual Representations, ICML, Eq. 1 (NT-Xent) · numbers illustrative</div>
+
+<!--
+Reference: Chen, T., Kornblith, S., Norouzi, M. & Hinton, G. (2020). A simple framework for contrastive learning of visual representations. ICML. The loss is called NT-Xent (normalized temperature-scaled cross-entropy); sim is the cosine similarity, tau the temperature.
+Read the formula as ordinary softmax cross-entropy: the logits are the similarities to all other views divided by tau, the classes are the other 2N − 1 views in the batch, and the label is "the other view of my own image". No human label is needed – the batch defines the classes.
+Matrix: a batch of N = 3 images gives 2N = 6 views; every row is one classification problem; the diagonal (a view with itself) is excluded; the green cells are the correct classes. The total loss averages over all rows (both directions of every positive pair).
+Click a row: the bars on the right are the softmax of that row; the loss is minus the log of the green probability. Bigger batches = more classes = a harder task with more negatives – one reason SimCLR needs large batches (and MoCo keeps a queue).
+-->
+
+---
+section: relate
+---
+
+# Demo: SimCLR on the same tiles
+
+## Augmentation gives the pairs: two views of a tile are positives, all other views negatives.
+
+<Tile2VecSimclrDemo mode="simclr" />
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Chen et al. (2020), A Simple Framework for Contrastive Learning of Visual Representations, ICML · contains modified Copernicus Sentinel data (2025)</div>
+
+<!--
+Same 36 tiles and the same random initial weights as the Tile2Vec demo.
+SimCLR (Chen et al., ICML 2020): in every step, each tile gets two random views (crop 60–100 %, flips / 90° rotations); the two views of a tile are the positive pair, the other 70 views are negatives – one positive against many negatives (InfoNCE).
+Compare with Tile2Vec: Tile2Vec arranged the tiles roughly like the map (geography was the only supervision); SimCLR groups tiles by what they look like (forest, city, bright commercial areas), regardless of where they are. It only enforces invariance to the augmentations.
+Technical detail: in 2-D, SimCLR uses a Cauchy kernel 1/(1 + d²) as similarity (t-SimCNE, Böhm, Berens & Kobak, ICLR 2023) – the formula on the slide is the standard cosine-similarity form.
+Temperature τ: low τ sharpens the softmax so the hardest negatives dominate (the earlier InfoNCE slider demo, components/ssl/InfoNce.vue, is no longer on a slide).
+-->
+
+---
+section: relate
+---
+
+# InfoNCE and NT-Xent
+
+<div class="grid grid-cols-2 gap-8 -mt-2">
+<div>
+
+**InfoNCE:** queries $\mathbf q$ vs. keys $\mathbf k$
+
+<div class="text-[.7rem] -my-2">
+
+$$
+\mathcal L_q = -\log \frac{\exp(\mathbf q \cdot \mathbf k^{+}/\tau)}{\sum_{i=0}^{K} \exp(\mathbf q \cdot \mathbf k_i/\tau)}
+$$
+
+</div>
+
+<div class="flex items-center gap-5">
+<InfoNceLossMatrix />
+<div style="font-size: 11px; line-height: 1.35; color: #263c4f">
+<table style="border-collapse: collapse; margin: 0; white-space: nowrap; width: auto; font-size: 10.5px">
+<tr><td></td><td style="padding: 2px 6px; font-weight: 700">InfoNCE</td><td style="padding: 2px 6px; font-weight: 700">NT-Xent</td></tr>
+<tr><td style="padding: 2px 6px; color: #52697d">matrix</td><td style="padding: 2px 6px">N × N</td><td style="padding: 2px 6px">2N × 2N</td></tr>
+<tr><td style="padding: 2px 6px; color: #52697d">negatives</td><td style="padding: 2px 6px">N − 1</td><td style="padding: 2px 6px">2N − 2</td></tr>
+<tr><td style="padding: 2px 6px; color: #52697d">keys</td><td style="padding: 2px 6px">any set</td><td style="padding: 2px 6px">own batch</td></tr>
+</table>
+<div style="margin-top: 8px; font-size: 10.5px"><b>InfoNCE = top-right quarter of NT-Xent.</b><br>NT-Xent adds the same-side views as negatives.<br>Separate keys → MoCo's queue.</div>
+</div>
+</div>
+
+</div>
+<div>
+
+**NT-Xent (SimCLR):** every view is query *and* key
+
+<div class="text-[.7rem] -my-2">
+
+$$
+\ell_{i,j} = -\log \frac{\exp(\mathrm{sim}(\mathbf z_i, \mathbf z_j)/\tau)}{\sum_{k \neq i} \exp(\mathrm{sim}(\mathbf z_i, \mathbf z_k)/\tau)}
+$$
+
+</div>
+
+<SimclrLossMatrix matrix-only show-info-nce />
+
+</div>
+</div>
+
+<div class="mt-1 text-[0.6rem] text-gray-500">van den Oord et al. (2018), Contrastive Predictive Coding, arXiv:1807.03748 · Chen et al. (2020), SimCLR, ICML · numbers illustrative</div>
+
+<!--
+Both losses are softmax cross-entropy where the correct class is the positive (another view of the same image). Same three Bonn images (forest, river, city) as on the NT-Xent slide.
+InfoNCE (van den Oord, Li & Vinyals, 2018): a query q is compared with a set of keys – one positive key k+ and K negative keys. Queries and keys are separate sets: here 3 queries (first views) × 3 keys (second views), positives on the diagonal.
+InfoNCE is exactly the top-right quarter of the NT-Xent matrix (first views vs. second views; the bottom-left quarter is the same in the other direction). NT-Xent (Chen et al., 2020) is InfoNCE inside one batch where every view is both query and key, so the two same-side quarters add extra negatives – the softmax denominators differ, hence the different colours of the same numbers: a 2N × 2N matrix; a view is not compared with itself (grey diagonal), the partner sits on the shifted diagonals. "NT" = normalized (cosine) similarity, temperature-scaled.
+Because InfoNCE separates queries from keys, the keys do not have to come from the current batch – that is exactly what MoCo exploits next.
+-->
+
+---
+section: relate
+---
+
+# MoCo and momentum encoders
+
+<div class="grid grid-cols-[1.35fr_1fr] gap-6 -mt-2 items-center">
+<MocoDiagram />
+<div class="text-[.8rem] leading-snug">
+
+1. **More negatives** give better representations – but the batch matrix grows with $N^2$.
+2. **Queue of past batches** as extra negatives, encoded by a slowly changing **momentum encoder** $\theta_k \leftarrow m\,\theta_k + (1-m)\,\theta_q$ – so old keys stay comparable.
+
+<div style="width: 205px" class="mt-1"><MomentumWeights /></div>
+
+</div>
+</div>
+
+<MocoQueueMatrix class="mt-1" />
+
+<div class="mt-1 text-[0.6rem] text-gray-500">After He et al. (2020), MoCo, CVPR, Fig. 1 (redrawn)</div>
+
+<!--
+Treat MoCo as a historical stepping stone – no need to understand it mathematically in detail.
+Reference: He, K. et al. (2020). Momentum contrast for unsupervised visual representation learning. CVPR.
+The momentum (EMA) encoder reappears as the teacher in DINO.
+Weight-space sketch: the query encoder theta_q takes noisy SGD steps (orange); the key encoder theta_k is an exponential moving average – an exponentially decaying weighting of all past theta_q (dot size = weight (1 − m) m^age) – so it moves slowly and smoothly. Keys in the queue were encoded at different times; because theta_k changes slowly they stay comparable. The queue itself is first-in-first-out: the keys are not weighted, the oldest batch simply leaves. m = 0.999 in MoCo (the sketch uses 0.8 for visibility).
+Diagram redrawn after MoCo Fig. 1: the query encoder is trained by backpropagation; the key encoder is a moving average of it (no gradient), which keeps the keys in the queue comparable over many batches.
+-->
+
+---
+section: relate
+---
+
+# Seasonal Contrast (SeCo)
+
+## One encoder, three heads: each subspace is invariant to different changes.
+
+<SecoDiagram class="mt-1" />
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Redrawn after Mañas et al. (2021), Seasonal Contrast: Unsupervised Pre-Training from Uncurated Remote Sensing Data, ICCV, Fig. 2 · images: contains modified Copernicus Sentinel data 2024–2025, Bonn</div>
+
+<!--
+Reference: Mañas, O., Lacoste, A., Giró-i-Nieto, X., Vázquez, D. & Rodríguez, P. (2021). Seasonal Contrast: Unsupervised pre-training from uncurated remote sensing data. ICCV, pp. 9394–9403. arXiv:2103.16607.
+A geospatial version of SimCLR/MoCo: SeCo uses the MoCo-v2 setup, but the positive pairs come from time. The query is a location at one date; the keys are the same location at other dates (plus the usual artificial augmentations). Negatives are other locations.
+Data: ~200 K locations around populated areas worldwide, 5 Sentinel-2 images per location, dates about 3 months apart, 1 M images in total (comparable to ImageNet).
+The three heads (idea from LooC, Xiao et al. 2021, "What should not be contrastive in contrastive learning"): one shared encoder f, three projection heads h0, h1, h2, each defining its own embedding subspace with its own positives:
+- k0 = T0(x): another date AND artificial augmentation (colour jitter, crop, flip); k1 = T1(x): another date only; k2 = T2(x): the same date with artificial augmentation only.
+- Z0 (head h0): invariant to everything – q, k0, k1, k2 are all positives; only other places are negatives (standard MoCo).
+- Z1 (head h1): invariant to the seasons, sensitive to artificial augmentation – positives q and k1 (season changed only); k0 and k2 (artificially changed) are negatives.
+- Z2 (head h2): invariant to artificial augmentation, sensitive to the seasons – positives q and k2 (augmentation only); k0 and k1 (other season) are negatives.
+Downstream, the shared features of f (before the heads) are used, so they keep both the seasonal information (needed e.g. for crop or change detection) and the augmentation information – a single invariant space would throw one of them away.
+Images on the slide: Sentinel-2 L2A true colour, 2.8 km × 2.8 km southwest of Bonn (centre 50.664° N, 6.997° E; lakes, forest, fields), tile 32ULB: 20 Jul 2024, 4 Nov 2024, 17 Feb 2025, 28 Apr 2025. The negative is the course's usual Sentinel-2 patch.
+-->
+
+---
+section: relate
+---
+
+# CLIP: Aligning different modalities
+
+## Image–text pairs: maximise the similarity of matching pairs along the diagonal.
+
+<ClipOverview class="mt-2" />
+
+<div class="mt-2 text-[.8rem] text-slate-600">~400 M image–text pairs from the web · the matrix is a symmetric InfoNCE loss between images and texts</div>
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Redrawn after Radford et al. (2021), Learning Transferable Visual Models From Natural Language Supervision, ICML, Fig. 1 · photo: Poppelsdorf Palace, Bonn</div>
+
+<!--
+Reference: Radford, A. et al. (2021). Learning transferable visual models from natural language supervision. ICML (arXiv:2103.00020). Figure 1 redrawn from the arXiv source; the paper's dog photos are replaced by a photo of Poppelsdorf Palace and the example texts adapted ("Pepper the aussie pup" → "Poppelsdorf Palace, Bonn", "dog" → "castle").
+(1) Contrastive pre-training: an image encoder and a text encoder map N image–text pairs into one shared space; the N × N matrix of dot products I_i · T_j is trained with a symmetric cross-entropy (InfoNCE in both directions, image → text and text → image) – the matching pairs on the diagonal are the positives.
+(2) At test time, class names are turned into sentences ("A photo of a {object}.") and embedded with the text encoder – this is a linear classifier built from text, no training.
+(3) Zero-shot prediction: embed the image and pick the class whose sentence has the highest similarity.
+Brings us back to the central topic of Geospatial Representation Learning: representation spaces in which very different modalities can be compared. Geospatial: RemoteCLIP (image–text), SatCLIP (image–location), next slides. Location encoders: Lecture 7.
+-->
+
+---
+layout: bonn-two-cols-header
+columns: "minmax(0, 1.55fr) minmax(0, 1fr)"
+section: relate
+---
+
+# SatCLIP: images ↔ locations
+
+## Teaching a neural network to play GeoGuessr: which image belongs to which place on Earth?
+
+::left::
+
+<img src="./assets/ssl/satclip/satclip-training.png" class="w-full mt-2" alt="Satellite image patches and their coordinates are encoded by an image encoder and a location encoder; contrastive learning matches image and location embeddings" />
+
+::right::
+
+<div class="text-[.8rem]">
+
+- **Pairs:** a Sentinel-2 image and its coordinates (lat, lon)
+- 100 K images, spread evenly over all land (S2-100K)
+- Image encoder: pre-trained on Sentinel-2, kept frozen
+- Location encoder: spherical harmonics + a small network
+- **Result:** an embedding for any point on Earth (Lecture 7)
+
+</div>
+
+::bottom::
+
+<div class="text-[0.6rem] text-gray-500">Klemmer, Rolf, Robinson, Mackey &amp; Rußwurm (2025), SatCLIP: Global, General-Purpose Location Embeddings with Satellite Imagery, AAAI</div>
+
+<!--
+Reference: Klemmer, K., Rolf, E., Robinson, C., Mackey, L. & Rußwurm, M. (2025). SatCLIP: Global, general-purpose location embeddings with satellite imagery. AAAI 39(4), 4347–4355. arXiv:2311.17179.
+Pairs: coordinate c_i ↔ Sentinel-2 image I_i at that location; the other pairs in the batch are negatives; symmetric CLIP loss.
+Data: S2-100K, 100,000 Sentinel-2 L2A tiles (256 × 256 px, 12 bands), sampled uniformly over land.
+Image encoder: ResNet-18, ResNet-50 or ViT-16 pre-trained with MoCo on Sentinel-2 (SSL4EO-S12, Wang et al. 2022), frozen except for the last projection layer.
+Location encoder: spherical harmonics positional encoding (L = 10 or 40 Legendre polynomials) followed by a SIREN network.
+After training, the image encoder is thrown away: the location encoder alone turns any (lat, lon) into a 256-d embedding that summarises what satellites see there. More in Lecture 7.
+Thumbnails: Amazon near Manaus, Nile delta, Namib sand sea, central Tokyo (Sentinel-2 L2A, 2024, 2.56 km wide).
+-->
+
+---
+section: relate
+---
+
+# SatCLIP's mental map of similar places
+
+<SatclipSimilarity />
+
+<div class="absolute left-14 bottom-4 right-40 text-[0.6rem] text-gray-500">Live: SatCLIP location encoder, 0.5° land grid, cosine similarity · Klemmer et al. (2025), SatCLIP: Global, General-Purpose Location Embeddings with Satellite Imagery, AAAI</div>
+
+<!--
+Interactive – works offline (all data is in the slide, about 5 MB). Taken from the Dies Academicus 2026 talk.
+Before clicking, the colours show the first three principal components of the location embeddings: similar colours = similar places.
+Click any place on land (or use the buttons: Bonn, Sahara, Amazon, Himalaya): every other place is coloured by its cosine similarity to the selected place – red = similar, blue = dissimilar. Hover to see the value. Drag the globe to rotate it, or switch to the flat map.
+Story: click Bonn – the similar places are not only near Bonn but also in other temperate, densely populated regions (far but similar). The location encoder has learned what makes each place unique from image–location pairs alone, without any labels. Location encoders in detail: Lecture 7.
+-->
+
+---
+section: relate
+---
+
+# GeoCLIP: photos ↔ GPS
+
+## Where on Earth was this photo taken? Retrieve the most similar location from a GPS gallery.
+
+<img src="./assets/ssl/geoclip/geoclip-inference.png" class="w-full mt-2 rounded" alt="GeoCLIP: (A) problem setup – a query image is matched against a gallery of GPS coordinates; (B) approach – a location encoder embeds the GPS gallery, a CLIP image encoder embeds the query image, and the most similar location is retrieved" />
+
+<div class="mt-2 text-[.8rem] text-slate-600">Pairs: a Flickr photo and its GPS tag (4.7 M photos) · image encoder: frozen CLIP + small trainable layers · location encoder: Fourier features at several scales</div>
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Vivanco Cepeda, Nayak &amp; Shah (2023), GeoCLIP: Clip-Inspired Alignment between Locations and Images for Effective Worldwide Geo-localization, NeurIPS · figure: github.com/VicenteVivan/geo-clip (MIT licence)</div>
+
+<!--
+Reference: Vivanco Cepeda, V., Nayak, G. K. & Shah, M. (2023). GeoCLIP: Clip-inspired alignment between locations and images for effective worldwide geo-localization. NeurIPS. arXiv:2309.16020.
+Pairs: each image ↔ its own GPS coordinate; other GPS coordinates in the batch plus a queue of extra GPS coordinates are negatives (MoCo idea). GPS gets a little Gaussian noise during training.
+Data: MP-16 (MediaEval Placing Task 2016), about 4.72 M geotagged Flickr images.
+Image encoder: pre-trained CLIP ViT-L/14, frozen, plus two trainable linear layers. Location encoder: Equal Earth projection, then random Fourier features at three scales, one MLP each, outputs summed.
+Inference: embed a GPS gallery (e.g. 100 K coordinates from the training set) once, then retrieve the most similar location for a query photo.
+Compared with SatCLIP: same loss and the same kind of location encoder, but the other side is a ground-level photo instead of a satellite image.
+-->
+
+---
+layout: bonn-section
+sectionColor: "#2e7d4f"
+section: discover
+sectionTitle: Discover
+navColor: "#2e7d4f"
+---
+
+# <span class="block text-[1.05rem] font-semibold opacity-75 mb-3">Self-Supervised Learning</span>Discover
+
+<div class="self-center px-16 text-[1.15rem] leading-snug italic" style="color: #2e7d4f">Bootstrap structure in the representations – DeepCluster, SeLa, SwAV, DINO</div>
+
+---
+section: discover
+---
+
+# There is structure even before training
+
+## A random, untrained CNN already gives meaningful features.
+
+<div class="grid grid-cols-[1.2fr_1fr] gap-6 mt-4 text-[.95rem] items-center">
+<div>
+
+- The architecture encodes assumptions: **locality, hierarchy, shared patterns** (Lecture 6)
+- Can we **amplify** this weak structure through learning?
+
+</div>
+<div>
+<RandomCnnBars />
+<div class="mt-1 text-[0.6rem] text-gray-500">Caron et al. (2018), Deep Clustering for Unsupervised Learning of Visual Features, ECCV</div>
+</div>
+</div>
+
+<!--
+Potentially the most intellectually interesting family: it connects back to the inductive biases of the first half.
+Evidence: DeepCluster (Caron et al., 2018) reports a linear classifier on a random AlexNet far above chance on ImageNet. Related: Deep Image Prior (Ulyanov et al., 2018).
+The number on the slide is from the DeepCluster introduction: "a multilayer perceptron classifier on top of the last convolutional layer of a random AlexNet achieves 12% in accuracy on ImageNet while the chance is at 0.1%".
+-->
+
+---
+section: discover
+---
+
+# Pixel Embedding through Random Convolutional Filters
+
+## No training: three random conv layers already separate river, forest and city.
+
+<RandomCnnFeatures class="mt-3" />
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Sentinel-2 L2A, Bonn, 11 Aug 2025 · contains modified Copernicus Sentinel data (2025)</div>
+
+<!--
+The inductive bias of convolutions, made visible: the whole Bonn scene goes through three randomly initialised 5 × 5 conv layers (16 channels, ReLU, no pooling, so every pixel keeps its own 16-D feature). For each layer, the features of all pixels are reduced to their first three principal components and shown as RGB.
+Nothing is trained, yet the feature maps already separate the Rhine, the Venusberg forest, the dense city and the fields – and they get smoother and more texture-based with depth (receptive field 5 → 9 → 13 px = 100 → 260 m at the 20 m working resolution).
+"new random weights": the colours change (PCA directions are arbitrary), the structure stays. This is the structure DeepCluster amplifies on the next slide.
+-->
+
+---
+layout: bonn-two-cols-header
+columns: "minmax(0, 1.25fr) minmax(0, 1fr)"
+section: discover
+---
+
+# DeepCluster: Amplifying structure
+
+## Cluster the features, use the cluster ids as labels, train, and repeat.
+
+::left::
+
+<DeepClusterLoop />
+
+::right::
+
+<div class="text-[.9rem]">
+
+Every component is already known:
+
+- CNN feature extraction
+- k-means clustering
+- classification with cross-entropy
+- backpropagation
+
+The innovation is the **feedback loop**.
+
+<div class="mt-3 p-3 rounded-lg bg-slate-50 border border-slate-200 text-[.82rem]">
+
+We recover the missing labels – by **generating them ourselves**.
+
+</div>
+</div>
+
+<div class="mt-3 text-[0.6rem] text-gray-500">Caron, Bojanowski, Joulin &amp; Douze (2018), Deep Clustering for Unsupervised Learning of Visual Features, ECCV</div>
+
+<!--
+DeepCluster alternates between clustering the representations and using the cluster assignments as classification targets.
+Pitfalls: empty clusters, one giant cluster absorbing everything (degenerate solutions) – motivates SeLa.
+Reference: Caron, M., Bojanowski, P., Joulin, A. & Douze, M. (2018). Deep clustering for unsupervised learning of visual features. ECCV.
+-->
+
+---
+section: discover
+---
+
+# Demo: DeepCluster on Sentinel-2 tiles of Bonn
+
+## Embed → cluster → train on the clusters → repeat.
+
+<DeepClusterDemo class="mt-2" />
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Caron, Bojanowski, Joulin &amp; Douze (2018), Deep Clustering for Unsupervised Learning of Visual Features, ECCV · contains modified Copernicus Sentinel data (2025)</div>
+
+<!--
+Live demo (TensorFlow.js): the central 6 × 6 km of the Bonn scene, 8 × 8 tiles of 750 m. A small, randomly initialised CNN (two conv layers, global average pooling, 16-D features) embeds every tile; the plane shows the first two principal components of the features.
+Step 1 (start): even the random CNN already separates forest, water and city in the PCA – the inductive bias of convolutions (previous slide: random CNNs are far above chance).
+Step 2: k-means on the 16-D features → pseudo-labels (colours in the plane and on the map).
+Step 3: a fresh linear classifier on top of the CNN is trained to predict the pseudo-labels; the CNN weights change, the features are recomputed – the clusters become tighter. Then repeat.
+"next step" advances one step, "▶ play" runs the loop automatically, "↺ random CNN" starts over, k = 3 … 6 sets the number of clusters.
+Talking points: the clusters are not land-cover classes, but they often look like them; empty or giant clusters are the classic failure mode (class-balanced training here, SeLa next).
+-->
+
+---
+section: discover
+---
+
+# Self-Labelling (SeLa) through Optimal Transport
+
+<SinkhornDemo class="-mt-1" />
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Asano, Rupprecht &amp; Vedaldi (2020), Self-labelling via simultaneous clustering and representation learning, ICLR · Cuturi (2013), Sinkhorn Distances, NeurIPS</div>
+
+<!--
+Treat SeLa (and SwAV) as historical stepping stones rather than methods students must understand mathematically.
+Reference: Asano, Y. M., Rupprecht, C. & Vedaldi, A. (2020). Self-labelling via simultaneous clustering and representation learning. ICLR. Sinkhorn for optimal transport: Cuturi, M. (2013). Sinkhorn distances: lightspeed computation of optimal transport. NeurIPS.
+Optimal transport in one sentence: move goods from suppliers to consumers so that every supplier ships what it has, every consumer gets what it needs, and the total cost is minimal. Here: 8 Sentinel-2 tiles (2 forest, 2 Rhine, 2 city, 2 fields) each supply one label; each of the 4 clusters must receive 2 tiles; the cost of sending tile i to cluster k is −log P(k | i).
+Step 0: the network's predictions P favour cluster c1 – most of the mass flows into c1, its bin overflows (numbers = expected tiles per cluster, red when over capacity). That is the collapse that DeepCluster suffers from.
+Sinkhorn-Knopp: the assignment matrix Q must follow two distributions – its row sums must be 1 (every tile gets one label) and its column sums N/K = 2 (every cluster gets the same number of tiles). Start from the raw P^lambda (lambda = 3): neither the rows nor the columns are on target (all red; c1 has far too much). The button alternates: "rescale columns" divides every column by its sum and multiplies by 2 – now the columns are right but the rows are off; "rescale rows" fixes the rows and disturbs the columns a little less. After a few rounds both marginals hold (all green). Strength of optimal transport: the column distribution does not have to be uniform. With − / + under "column targets" you set how many tiles each cluster should receive (e.g. more city than forest, a prior on the class distribution); the Σ col targets, the bin capacities and the result follow. "uniform" goes back to 2 per cluster. The highlighted box shows which marginal was just enforced; the transport view on the right shows the same matrix as flows into cluster bins.
+-->
+
+---
+section: discover
+---
+
+# Demo: SeLa on Sentinel-2 tiles of Bonn
+
+## Embed → self-labels with fixed cluster sizes (Sinkhorn) → train on them → repeat.
+
+<DeepClusterDemo method="sela" class="mt-2" />
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Asano, Rupprecht &amp; Vedaldi (2020), Self-labelling via simultaneous clustering and representation learning, ICLR · contains modified Copernicus Sentinel data (2025)</div>
+
+<!--
+Same tiles, same random CNN and the same three steps as the DeepCluster demo – only step 2 changes.
+Step 2 (SeLa): a classifier head on top of the CNN predicts a distribution P over k clusters for every tile. Instead of taking the argmax (which can collapse onto one cluster), Sinkhorn-Knopp rescales P^lambda so that every cluster receives the same number of tiles (64 / k) – the self-labels Q. The bars show the cluster sizes: always equal here, unequal for k-means in the DeepCluster demo.
+Step 3: CNN and head are trained with cross-entropy to predict Q; the head is kept between rounds (unlike DeepCluster, where the cluster ids change every round).
+The vertical sliders set the target size of each cluster (the column marginal of Sinkhorn); equal by default, "=" resets. New targets apply at the next Sinkhorn step – e.g. make one cluster large if one land-cover type dominates the region.
+Talking point: the equal-size constraint prevents degenerate solutions, but it also forces equal clusters where the data are not balanced (e.g. little water in Bonn) – a trade-off.
+-->
+
+---
+section: discover
+---
+
+# SwAV: Swapping Assignments between Views
+
+## Predict the cluster code of one view from the features of the other view.
+
+<div class="grid grid-cols-[1.3fr_1fr] gap-5 items-center -mt-2">
+<img src="./assets/ssl/swav/swav-animated.gif" class="w-full" alt="SwAV animation: two augmented views of an image are encoded, their features are assigned to prototypes on the unit sphere, and each view predicts the code of the other view" />
+<div class="text-[.74rem] leading-snug">
+
+**Prototypes** $C=[\mathbf c_1,\dots,\mathbf c_K]$: learnable cluster centres (a last linear layer)
+
+**Prediction:** softmax over the $K$ prototypes (InfoNCE against prototypes, not samples):
+$\ p_t^{(k)} = \dfrac{\exp(\mathbf z_t^\top \mathbf c_k/\tau)}{\sum_{k'} \exp(\mathbf z_t^\top \mathbf c_{k'}/\tau)}$
+
+**Target code** $\mathbf q_s$: Sinkhorn on the batch scores $C^\top Z$ – every prototype used equally (SeLa, but per batch, soft, no gradient)
+
+**Swapped cross-entropy:**
+$\ \mathcal L = \ell(\mathbf z_1, \mathbf q_2) + \ell(\mathbf z_2, \mathbf q_1),\quad \ell(\mathbf z_t, \mathbf q_s) = -\sum_k q_s^{(k)} \log p_t^{(k)}$
+
+</div>
+</div>
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Caron, Misra, Mairal, Goyal, Bojanowski &amp; Joulin (2020), Unsupervised Learning of Visual Features by Contrasting Cluster Assignments, NeurIPS · animation: github.com/facebookresearch/swav (CC BY-NC 4.0)</div>
+
+<!--
+Reference: Caron, M., Misra, I., Mairal, J., Goyal, P., Bojanowski, P. & Joulin, A. (2020). Unsupervised learning of visual features by contrasting cluster assignments. NeurIPS. arXiv:2006.09882.
+SwAV combines the two previous ideas: the views of SimCLR and the balanced cluster assignments of SeLa.
+Animation: two augmentations of one image are encoded by the same network; the features lie on the unit sphere together with K prototypes (cluster centres). Each view gets a code q – its soft assignment to the prototypes, computed with a few Sinkhorn iterations so that the batch is split equally over the prototypes (avoids collapse). The loss swaps the codes: the features of view 1 must predict the code of view 2 (softmax over prototype similarities, cross-entropy) and vice versa.
+Instead of comparing every pair of views (SimCLR needs many negatives), each view is compared with K prototypes – cheaper, works with smaller batches. Multi-crop adds small low-resolution crops at low cost.
+Details (Caron et al. 2020): z and prototypes are L2-normalised; tau = 0.1; codes from 3 Sinkhorn iterations on exp(C^T Z / epsilon), epsilon = 0.05; K = 3000 prototypes on ImageNet; soft codes work better than rounded hard codes. With multi-crop, codes are computed only for the two large crops; all crops predict them.
+Numeric example (K = 4): q2 = (0.7, 0.1, 0.1, 0.1), p1 = (0.5, 0.2, 0.2, 0.1) → l = −(0.7 ln 0.5 + 0.1 ln 0.2 + 0.1 ln 0.2 + 0.1 ln 0.1) ≈ 1.04.
+Bridge to the next slide: from hard cluster labels to soft targets predicted by the network itself (self-distillation, DINO).
+-->
+
+---
+section: discover
+---
+
+# DINO: Self-Distillation with No Labels
+
+<div class="grid grid-cols-[1.3fr_1fr] gap-5 items-center mt-2">
+<img src="./assets/ssl/dino/dino-animated.webp" class="w-full" alt="DINO animation: two views of an image go through a student and a teacher network; the teacher output is centred and sharpened, the student is trained with cross-entropy to match it, and the teacher is an exponential moving average of the student" />
+<div class="text-[.76rem] leading-snug">
+
+$$\theta_t \leftarrow \lambda\,\theta_t + (1-\lambda)\,\theta_s$$
+
+- **Student** and **teacher**: same network, different crops; teacher = EMA of the student (as in MoCo), no gradients
+- Outputs: $P_s = \mathrm{softmax}(g_{\theta_s}(x)/\tau_s)$, $P_t = \mathrm{softmax}((g_{\theta_t}(x)-\mathbf c)/\tau_t)$
+- Loss: cross-entropy $-\sum_k P_t^{(k)} \log P_s^{(k)}$ – the teacher output is the target
+- **No negative examples**; centring ($-\mathbf c$) and sharpening (small $\tau_t$) prevent collapse
+
+</div>
+</div>
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Caron, Touvron, Misra, Jégou, Mairal, Bojanowski &amp; Joulin (2021), Emerging Properties in Self-Supervised Vision Transformers, ICCV · animation: github.com/facebookresearch/dino (Apache 2.0)</div>
+
+<!--
+Reference: Caron, M., Touvron, H., Misra, I., Jégou, H., Mairal, J., Bojanowski, P. & Joulin, A. (2021). Emerging properties in self-supervised vision transformers. ICCV. arXiv:2104.14294.
+DINO = self-DIstillation with NO labels. Knowledge distillation: a student mimics the output distribution of a teacher; here the teacher is built from the student itself.
+Walk through the animation: an image gives several crops; global crops go to the teacher, all crops to the student. Both produce a K-dimensional output (K = 65536); the teacher output is centred (subtract a running mean c over the batch) and sharpened (temperature tau_t ≈ 0.04 vs. tau_s = 0.1), then both go through a softmax. The loss is the cross-entropy −P_t log P_s between teacher and student for all pairs of different crops. Only the student gets an SGD update; the teacher follows as an exponential moving average (lambda from 0.996 to 1), like MoCo's momentum encoder.
+Multi-crop: the teacher sees only global crops, the student sees global and local crops → local-to-global correspondence.
+Compared with SwAV: the target is not computed with Sinkhorn but simply the (centred, sharpened) teacher output. Centring alone would push towards a uniform output, sharpening alone towards one dominating dimension – together they avoid collapse.
+-->
+
+---
+section: discover
+---
+
+# Emergent semantic structures
+
+## Without any labels, DINO's attention maps segment objects.
+
+<img src="./assets/ssl/dino-attention.jpg" class="w-full mt-3 rounded" alt="Images and the self-attention of the class token in DINO's last layer: the attention outlines the main objects" />
+
+<div class="grid grid-cols-2 gap-6 mt-3 text-[.88rem]">
+<div>
+
+- Self-attention of the **[CLS] token**, last layer: it outlines objects – never trained to segment
+
+</div>
+<div>
+
+- Frozen features work well for **k-NN** classification
+
+</div>
+</div>
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Caron et al. (2021), Emerging Properties in Self-Supervised Vision Transformers, ICCV, Fig. 1 (arXiv:2104.14294, CC BY 4.0)</div>
+
+<!--
+Climax of the Discover family. Ties back to the ViT attention slides of Lecture 6.
+Figure: DINO Fig. 1 (CC BY 4.0): self-attention of the [CLS] token on the heads of the last layer of a ViT-S/8 trained without labels.
+-->
+
+---
+section: discover
+---
+
+# DINOv3: dense features at scale
+
+<div class="text-[.8rem] text-slate-600 -mt-1 mb-1">Four years after DINO – PCA of the patch features (RGB), no labels: photos (left) and aerial images (right)</div>
+
+<div class="grid grid-cols-4 gap-2">
+<img src="./assets/ssl/dinov3/pca-cat-1.jpg" class="w-full h-[150px] object-cover rounded" alt="PCA of DINOv3 patch features of a high-resolution photo of a cat" />
+<img src="./assets/ssl/dinov3/pca-cat-2.jpg" class="w-full h-[150px] object-cover rounded" alt="PCA of DINOv3 patch features of a second cat photo" />
+<img src="./assets/ssl/dinov3/pca-aerial-1.jpg" class="w-full h-[150px] object-cover rounded" alt="PCA of DINOv3 satellite-model patch features of an aerial image of a town" />
+<img src="./assets/ssl/dinov3/pca-aerial-2.jpg" class="w-full h-[150px] object-cover rounded" alt="PCA of DINOv3 satellite-model patch features of an aerial image of fields" />
+</div>
+
+<div class="grid grid-cols-2 gap-6 mt-2 text-[.72rem] leading-tight">
+<div>
+
+**Same as DINO:** student–teacher self-distillation, EMA teacher, multi-crop
+
+**Added on the way (DINOv2):** masked patch prediction (iBOT), KoLeo spreading, Sinkhorn-Knopp centring (from SwAV)
+
+**New in DINOv3:** *Gram anchoring* keeps the patch features sharp in long training
+
+</div>
+<div>
+
+**Model:** ViT-S/B (≤ 86 M parameters) → ViT-**7B** teacher, distilled into smaller ViTs and ConvNeXts
+
+**Data:** ImageNet (1.3 M) → **1.7 B** curated web images; satellite model on **493 M** Maxar images at 0.6 m
+
+**Resolution:** RoPE positions + high-resolution adaptation
+
+</div>
+</div>
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Siméoni et al. (2025), DINOv3, arXiv:2508.10104, Fig. 1</div>
+
+<!--
+Jump from DINO (2021) to DINOv3 (Meta AI, August 2025). Images: Fig. 1 (c) and (d) of the DINOv3 paper – the first three principal components of the patch features shown as RGB, for high-resolution natural photos (left, DINOv3 7B) and aerial images (right, DINOv3 7B satellite model trained on SAT-493M, Maxar RGB at 0.6 m). Same visualisation as our random-CNN and DeepCluster demos – but now with sharp, semantic parts: cat body parts, roofs, roads, trees, field types.
+What changed from DINO to DINOv3? Not "the same architecture with more data": the training idea (self-distillation from an EMA teacher, multi-crop augmentation) is the same, but
+- objectives: DINOv2 added a patch-level masked-image-modelling loss (iBOT), a KoLeo regulariser that spreads the features, and Sinkhorn-Knopp centring of the teacher (SwAV's balanced assignment); DINOv3 adds Gram anchoring – a loss that keeps the similarity structure (Gram matrix) of the patch features close to that of an earlier checkpoint, because dense features degraded during long training of large models;
+- scale: a 7-billion-parameter ViT teacher, distilled into a family of smaller models (ViT-S to ViT-H+, ConvNeXt);
+- data: LVD-1689M, 1.7 billion images curated from 17 B web images (clustering + retrieval); a separate satellite model on SAT-493M;
+- architecture details: rotary position embeddings (RoPE), register tokens, a high-resolution adaptation phase; augmentations stay essentially multi-crop.
+Image licence: arXiv non-exclusive licence – used here as a quotation for teaching with full citation.
+-->
+
+---
+section: discover
+---
+
+# DINOv3: which patches are similar?
+
+## Pick a patch – all patches are coloured by their cosine similarity in DINOv3's feature space.
+
+<div class="mt-2 flex justify-center">
+<img src="./assets/ssl/dinov3/dinov3-patch-similarity.webp" class="h-[300px] w-[372px] object-cover rounded-xl" alt="DINOv3 interactive patch cosine similarity: selecting a patch on one cat highlights the patches of both cats" />
+</div>
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Demo: github.com/devMuniz02/DINOv3-Interactive-Patch-Cosine-Similarity (same clip as Lecture 1) · Siméoni et al. (2025), DINOv3, arXiv:2508.10104</div>
+
+<!--
+Same clip as in Lecture 1 – now students know where the features come from: a ViT trained with self-distillation on 1.7 B unlabelled images.
+Selecting a patch on one cat lights up both cats (and the matching body parts), the blanket and the remote controls stay dark – semantic correspondence without a single label. Compare with our random CNN: there the similarity was colour and texture; here it is "cat".
 -->
 
 ---
@@ -1613,28 +1179,171 @@ section: closing
 sectionTitle: Closing
 ---
 
-# The Forest Map, One More Time
+# Why does the representation not collapse?
 
-| Block | Forest-cover map |
+## A constant output minimises many SSL losses – every method needs a safeguard.
+
+<div class="mt-4 text-[.92rem]">
+
+If two views must match, the trivial solution maps **everything to one vector**.
+
+| Family | Safeguard |
 |---|---|
-| **1 · Why** | One vector per location replaces pipelines of heterogeneous data and expertise |
-| **2 · How learned** | Explicit pixel embeddings (AlphaEarth) for detail; implicit location encoders (SatCLIP) for context |
-| **3 · How used** | Direct prediction from a few hundred plots with a small classifier → wall-to-wall map |
-| **4 · Where it fails** | Unseen under-canopy properties, cloudy regions, clustered plots, black-box vectors |
+| Reconstruction | Bottleneck, corruption and the reconstruction requirement |
+| Contrastive learning | Negative samples |
+| Clustering | Non-degenerate (balanced) cluster assignments |
+| Self-distillation | Teacher dynamics (EMA, stop-gradient), centering and sharpening |
 
-> Earth embeddings are a new **data format** for geospatial information: compact, fused, queryable anywhere, and interoperable with other AI models, provided we know what is (and is not) inside them.
+<div class="mt-4 text-[1.05rem] italic text-[#00457c]">The goal: informative, not trivial, structure.</div>
+
+</div>
+
+<!--
+Unifying slide for the three families.
+Related: VICReg (Bardes, Ponce & LeCun, 2022) – explicit variance and covariance regularisation.
+-->
 
 ---
 section: closing
 ---
 
-# Discussion
+# Pre-trained models: download, don't annotate
 
-1. Should Earth embeddings be **public infrastructure**, like a national mapping agency’s base map? Who should pay for the storage?
-2. Would you trust a forest-cover map built on an embedding whose **model you cannot inspect** for an EU deforestation regulation decision?
-3. If you could add **one modality** to a global embedding, which would add the most information, and where?
+## The models of this lecture are free to download – start from their features.
 
-> You don’t need to be a machine-learning expert: if you can run a regression, you can use Earth embeddings.
+<div class="grid grid-cols-[1fr_1.15fr] gap-6 mt-1">
+<div>
+<table style="border-collapse: collapse; width: 100%; font-size: 11.5px; line-height: 1.3; margin: 0">
+<tr style="color: #123b65; font-weight: 700"><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed">Model</td><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed">Pre-training</td></tr>
+<tr><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed; font-weight: 700; white-space: nowrap">DINOv2 / DINOv3</td><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed">self-distillation</td></tr>
+<tr><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed; font-weight: 700; white-space: nowrap">CLIP / OpenCLIP</td><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed">image–text contrastive</td></tr>
+<tr><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed; font-weight: 700; white-space: nowrap">MAE</td><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed">masked autoencoder</td></tr>
+<tr><td colspan="2" style="padding: 5px 8px 1px; font-size: 10px; font-weight: 700; color: #52697d">Earth observation</td></tr>
+<tr><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed; font-weight: 700; white-space: nowrap">SeCo</td><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed">seasonal contrast (S2)</td></tr>
+<tr><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed; font-weight: 700; white-space: nowrap">SSL4EO-S12</td><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed">MoCo / DINO / MAE on S1 + S2</td></tr>
+<tr><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed; font-weight: 700; white-space: nowrap">SatCLIP</td><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed">image–location contrastive</td></tr>
+<tr><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed; font-weight: 700; white-space: nowrap">DINOv3 satellite</td><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed">self-distillation (Maxar)</td></tr>
+<tr><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed; font-weight: 700; white-space: nowrap">Prithvi-EO</td><td style="padding: 3px 8px; border-bottom: 1px solid #e3e8ed">masked autoencoder (HLS)</td></tr>
+</table>
+<div style="font-size: 10px; color: #52697d; margin-top: 6px">All on Hugging Face, torch.hub, GitHub or TorchGeo</div>
+</div>
+<div>
+
+```python
+import torch
+# general-purpose vision features
+dino = torch.hub.load("facebookresearch/dinov2",
+                      "dinov2_vits14")
+
+# Sentinel-2 features (TorchGeo)
+from torchgeo.models import resnet18, ResNet18_Weights
+seco = resnet18(ResNet18_Weights.SENTINEL2_RGB_SECO)
+```
+
+<div class="mt-3 p-3 rounded-lg bg-slate-50 border border-slate-200 text-[.8rem]">
+
+**Labels: orders of magnitude fewer.** Others pre-train once on millions of unlabelled images; a frozen encoder + linear head needs hundreds, not millions, of labels.
+
+</div>
+</div>
+</div>
+
+<!--
+Practical message of the section: nobody has to repeat the expensive pre-training. The weights of all major self-supervised models are public; typical use is to download an encoder, freeze it and train a small head (linear probing) or fine-tune it with a few labelled examples.
+Sources: DINOv2 / DINOv3 – Meta (github.com/facebookresearch/dinov2, /dinov3; DINOv3 weights require accepting a licence on Hugging Face); CLIP – OpenAI, OpenCLIP – LAION; MAE – Meta; SeCo – ServiceNow (github.com/ServiceNow/seasonal-contrast), also in TorchGeo; SSL4EO-S12 – Wang et al. (2023), MoCo/DINO/MAE weights for Sentinel-1/2 in TorchGeo; SatCLIP – Microsoft (github.com/microsoft/satclip); DINOv3 satellite – trained on SAT-493M (Maxar, 0.6 m); Prithvi-EO-2.0 – NASA/IBM, pre-trained on Harmonized Landsat Sentinel-2 data.
+"Orders of magnitude": ImageNet supervision needs 1.28 M labelled images; with self-supervised pre-training, 1 % of the labels (≈13 k) already gives competitive accuracy (SimCLR: 1 % labels → 48–63 % top-1 vs. 25 % supervised; CPC v2, Hénaff et al. 2020), and in practice EO tasks are often solved with a few hundred labelled samples on top of frozen features.
+-->
+
+---
+section: closing
+---
+
+# From representations to foundation models
+
+## Large-scale pre-training yields models that serve many tasks.
+
+<div class="grid grid-cols-[1fr_1.15fr] gap-6 mt-2 text-[.86rem] items-center">
+<div>
+
+- **Foundation model:** trained on broad data, adaptable to a wide range of downstream tasks
+- Ingredients: architecture (Lecture 6) + self-supervised objective (today) + large, diverse data
+- Examples: BERT / GPT (language), CLIP, MAE, DINOv3 (vision)
+
+<div class="mt-3 p-3 rounded-lg bg-slate-50 border border-slate-200 text-[.78rem]">
+
+**SAM 2** (right): click once, the object is tracked. Trained on over a billion masks (not purely self-supervised), with an MAE-pre-trained encoder – and it generalises without task-specific training.
+
+</div>
+</div>
+<img src="./assets/ssl/sam2/sam2-football.webp" class="w-full rounded-xl" alt="SAM 2: a click selects a person juggling a football and the ball; both are outlined and tracked through the video" />
+</div>
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Kirillov et al. (2023), Segment Anything, ICCV · Ravi et al. (2024), SAM 2: Segment Anything in Images and Videos · clip: sam2.metademolab.com (same as Lecture 1)</div>
+
+<!--
+References: Bommasani, R. et al. (2021). On the opportunities and risks of foundation models. arXiv:2108.07258. · Kirillov, A. et al. (2023). Segment Anything. ICCV.
+Geospatial foundation models and their Earth embeddings follow in Lecture 7.
+-->
+
+---
+section: closing
+---
+
+# From text to segmentation: SAM 3
+
+## Type a phrase – get the masks of every matching instance.
+
+<div class="grid grid-cols-2 gap-3 mt-1">
+<img src="./assets/ssl/sam3/sam3-dog.webp" class="w-full h-[168px] object-contain rounded-lg" alt="SAM 3 video demo: all dogs matching a text prompt are segmented and tracked" />
+<img src="./assets/ssl/sam3/sam3-player.webp" class="w-full h-[168px] object-contain rounded-lg" alt="SAM 3 video demo: football players matching a text prompt are segmented and tracked" />
+</div>
+
+<div class="grid grid-cols-[1.5fr_1fr] gap-5 mt-2 items-center">
+<img src="./assets/ssl/sam3/sam3-model.png" class="w-full" alt="SAM 3 architecture: text and image encoders from the Perception Encoder, a detector, and the SAM 2 tracker with a memory bank" />
+<div class="text-[.72rem] leading-snug">
+
+- **Text + image encoder**: CLIP-style (Perception Encoder)
+- **Detector** finds all instances of the phrase, the **SAM 2 tracker** follows them through the video
+- Open vocabulary: "a player in white" vs. "a player in red"
+
+</div>
+</div>
+
+<div class="mt-1 text-[0.6rem] text-gray-500">Carion et al. (2025), SAM 3: Segment Anything with Concepts, arXiv:2511.16719 · media: facebookresearch/sam3</div>
+
+<!--
+SAM 3 (Meta, November 2025) adds text prompts to Segment Anything: given a short noun phrase ("dog", "a player in white") or an image exemplar, it detects, segments and tracks ALL matching instances in images and videos ("promptable concept segmentation").
+How it fits the lecture: the text and image encoders come from Meta's Perception Encoder, a CLIP-style model trained contrastively on image–text pairs (Relate family) – the shared embedding space makes text and image regions comparable. A DETR-style detector (new in SAM 3) uses this to find every instance; the SAM 2 tracker with its memory bank propagates the masks through the video. A "presence token" decides whether the concept is in the image at all, which helps to tell close prompts apart.
+Training data: a data engine with humans and AI annotators produced over 4 M unique concepts (SA-Co); SAM 3 reaches 75–80 % of human performance on the SA-Co benchmark (270 K concepts).
+Videos: the two clips from the official repository (dogs, football players). Licence: SAM License (Meta) – used here as a cited quotation for teaching.
+-->
+
+---
+section: closing
+---
+
+# Summary: Exploiting structure in data
+
+## Better representations, fewer labels.
+
+<div class="grid grid-cols-2 gap-6 mt-6">
+<div class="p-4 rounded-lg border border-slate-200 bg-slate-50">
+<div class="font-semibold text-[1.1rem] text-[#00457c]">Structure in the architecture</div>
+<div class="text-sm italic opacity-80 mb-2">How should the model process data?</div>
+<div class="text-[.92rem] leading-relaxed">CNNs – spatial locality<br>RNNs – sequential dependencies<br>Transformers – interactions</div>
+<div class="mt-3 text-sm font-semibold text-[#00457c]">→ inductive biases</div>
+</div>
+<div class="p-4 rounded-lg border border-slate-200 bg-slate-50">
+<div class="font-semibold text-[1.1rem] text-[#00457c]">Structure in the objective</div>
+<div class="text-sm italic opacity-80 mb-2">How should the model learn from data?</div>
+<div class="text-[.92rem] leading-relaxed">Reconstruct – missing information<br>Relate – similarities<br>Discover – emerging patterns</div>
+<div class="mt-3 text-sm font-semibold text-[#00457c]">→ self-supervision</div>
+</div>
+</div>
+
+<!--
+Brings Lectures 6 and 7 together and reinforces the central message of the course: we do not always need to teach a model how to solve a specific problem. We can first teach it how to represent the world, and then use that representation to solve many problems.
+-->
 
 ---
 layout: learning-outcomes
@@ -1644,30 +1353,3 @@ section: closing
 ---
 
 # Revisit the learning outcomes
-
----
-section: closing
-layout: bonn-two-cols-header
----
-
-# Reading and Resources
-
-::left::
-
-### Core reading
-
-K. Klemmer, E. Rolf, M. Rußwurm, G. Camps-Valls, M. Czerkawski, S. Ermon, A. Francis, N. Jacobs, H. Kerner, L. Mackey, G. Mai, O. Mac Aodha, M. Reichstein, C. Robinson, D. Rolnick, E. Shelhamer, V. Sitzmann, D. Tuia, X. Zhu. **“Earth Embeddings: Toward artificial intelligence-centric representations of our planet.”** *IEEE Geoscience and Remote Sensing Magazine*, 2026. doi:10.1109/MGRS.2026.3710416
-
-### Hands-on
-
-ISPRS 2026 tutorial notebooks, [github.com/konstantinklemmer/isprs26-embeddings-tutorial](https://github.com/konstantinklemmer/isprs26-embeddings-tutorial). Demo 1 uses SatCLIP and AlphaEarth; Demo 2 builds MOSAIKS features and similarity maps. Both run on free Colab.
-
-::right::
-
-### Further reading
-
-- Klemmer et al., “SatCLIP: Global, general-purpose location embeddings with satellite imagery,” AAAI 2025.
-- Rußwurm et al., “Geographic location encoding with spherical harmonics and sinusoidal representation networks,” ICLR 2024.
-- Brown et al., “AlphaEarth Foundations,” arXiv:2507.22291, 2025.
-- Rolf et al., “A generalizable and accessible approach to machine learning with global satellite imagery” (MOSAIKS), *Nature Communications*, 2021.
-- TorchGeo: datasets, pretrained models, and tooling for geospatial deep learning.

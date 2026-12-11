@@ -6,7 +6,7 @@ export default {
   'lecture-4': true,
   'lecture-5': true,
   'lecture-6': true,
-  'lecture-7': false,
+  'lecture-7': true,
   'lab-1': true,
   'lab-2': true,
   'lab-3': true,

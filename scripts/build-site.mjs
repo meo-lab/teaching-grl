@@ -34,7 +34,7 @@ const decks = [
   },
   {
     entry: 'slides/lecture-7/slides.md',
-    slug: '7-earth-embeddings',
+    slug: '7-self-supervised-learning',
   },
   {
     entry: 'slides/lecture-8/slides.md',

@@ -17,7 +17,7 @@ This checklist tracks the remaining work required to prepare the course.
 - [x] Lecture 4 — Machine Learning on Data Representations
 - [x] Lecture 5 — Generalization
 - [ ] Lecture 6 — Learning from Structured Data
-- [ ] Lecture 7 — Earth Embeddings
+- [x] Lecture 7 — Self-Supervised Learning (Part 2 of the former Lecture 6; Earth Embeddings deck backed up in `slides/lecture-7-earth-embeddings-backup/`, not built)
 - [ ] Lecture 8 — Self-Supervised Deep Learning (placeholder)
 - [ ] Lecture 9 — Geospatial Embeddings (placeholder)
 - [ ] Lecture 10 — Synthesis: Choosing the Right Representation (placeholder, confirm course scope)
