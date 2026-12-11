@@ -54,7 +54,7 @@ jobs:
             4-machine-learning-on-data-representations \
             5-generalization \
             6-self-supervised-learning \
-            7-earth-embeddings \
+            7-self-supervised-learning \
             8-self-supervised-deep-learning \
             9-geospatial-embeddings \
             10-synthesis-choosing-the-right-representation
